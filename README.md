@@ -37,7 +37,7 @@ npm run build    # lager ferdig versjon i dist/
 | `src/data/fortellinger.json` | **Alle fortellinger** (stedsnavn og lokalhistorie). Legg til nye her |
 | `src/data/veinett.json` | Veier og stier fra OpenStreetMap |
 | `src/data/turer.json` | De ferdige turene |
-| `scripts/lag-veinett.mjs` | Henter veinettet på nytt fra OpenStreetMap, uten private veier |
+| `scripts/lag-veinett.mjs` | Henter veinettet på nytt fra OpenStreetMap |
 
 ## Legge til et sted
 

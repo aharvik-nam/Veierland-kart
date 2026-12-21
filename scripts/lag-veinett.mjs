@@ -3,8 +3,7 @@
  *
  *   node scripts/lag-veinett.mjs
  *
- * Tar bare med det man faktisk har lov til å gå på: private veier, innkjørsler og
- * veier stengt for gående filtreres bort. Veier som mest ligger på fastlandet droppes.
+ * Alle veier og stier på øya tas med. Veier som mest ligger på fastlandet droppes.
  */
 import { writeFileSync } from 'fs';
 
@@ -14,15 +13,6 @@ const VEITYPER = 'path|track|footway|service|unclassified|residential|steps|tert
 
 // Grovt omriss av Veierland [lng, lat]
 const OY = [[10.33789, 59.16842], [10.36339, 59.16944], [10.37303, 59.13686], [10.33108, 59.1317], [10.33789, 59.16842]];
-
-const PRIVAT = ['private', 'no'];
-
-function erLovligAGa(tags = {}) {
-  if (PRIVAT.includes(tags.foot)) return false;
-  if (PRIVAT.includes(tags.access) && !['yes', 'designated', 'permissive'].includes(tags.foot)) return false;
-  if (['driveway', 'parking_aisle'].includes(tags.service)) return false;
-  return true;
-}
 
 function paOya(lat, lng) {
   let inne = false;
@@ -56,8 +46,7 @@ const pa = veier.filter((w) => {
   const g = w.geometry ?? [];
   return g.length && g.filter((p) => paOya(p.lat, p.lon)).length / g.length > 0.5;
 });
-const lovlige = pa.filter((w) => erLovligAGa(w.tags));
-console.log(`${veier.length} veier fra OSM, ${pa.length} på øya, ${pa.length - lovlige.length} private fjernet`);
+console.log(`${veier.length} veier fra OSM, ${pa.length} på øya`);
 
 const nodes = [];
 const indeks = new Map();
@@ -70,7 +59,7 @@ const node = (p) => {
   return indeks.get(n);
 };
 const edges = [];
-for (const w of lovlige) {
+for (const w of pa) {
   const g = w.geometry;
   for (let i = 1; i < g.length; i++) {
     const m = avstand(g[i - 1], g[i]);
