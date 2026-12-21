@@ -5,6 +5,7 @@ import { turer, vanskelighetFarge, type Tur } from './ferdigeTurer';
 import { interesse } from './interesser';
 import { steder, type Startpunkt } from './steder';
 import type { PlanlagtTur } from './planlegg';
+import type { Posisjon } from './avspilling';
 
 export type Fane = 'planlegg' | 'ferdige';
 
@@ -14,17 +15,23 @@ type Props = {
   velgTur: (id: string) => void;
   planlagt: PlanlagtTur | null;
   start: Startpunkt;
+  avspilling: Posisjon | null;
+  stoppAvspilling: () => void;
 };
 
 const VEIERLAND: L.LatLngTuple = [59.152, 10.35];
 
-export default function Kart({ fane, valgtTur, velgTur, planlagt, start }: Props) {
+export default function Kart({ fane, valgtTur, velgTur, planlagt, start, avspilling, stoppAvspilling }: Props) {
   const elRef = useRef<HTMLDivElement>(null);
   const kartRef = useRef<L.Map | null>(null);
   const turLagRef = useRef<L.LayerGroup | null>(null);
   const linjerRef = useRef<Map<string, L.Polyline>>(new Map());
   const planLagRef = useRef<L.LayerGroup | null>(null);
   const posisjonRef = useRef<L.CircleMarker | null>(null);
+  const ruteRef = useRef<L.Polyline | null>(null);
+  const stoppMarkorerRef = useRef<L.Marker[]>([]);
+  const gaendeRef = useRef<L.Marker | null>(null);
+  const forrigeStoppRef = useRef<number | null>(null);
 
   // Opprett kartet én gang
   useEffect(() => {
@@ -109,6 +116,8 @@ export default function Kart({ fane, valgtTur, velgTur, planlagt, start }: Props
     const kart = kartRef.current!;
     const lag = planLagRef.current!;
     lag.clearLayers();
+    ruteRef.current = null;
+    stoppMarkorerRef.current = [];
     if (fane !== 'planlegg') return;
 
     L.marker([start.lat, start.lng], {
@@ -119,20 +128,53 @@ export default function Kart({ fane, valgtTur, velgTur, planlagt, start }: Props
     if (!planlagt || planlagt.linje.length < 2) return;
 
     const linje = L.polyline(planlagt.linje, { color: '#1f5f4a', weight: 5, opacity: 0.9 }).addTo(lag);
-    planlagt.stopp.forEach((s, n) => {
+    ruteRef.current = linje;
+    stoppMarkorerRef.current = planlagt.stopp.map((s, n) => {
       const i = interesse(s.sted.interesse);
-      L.marker([s.sted.lat, s.sted.lng], {
+      return L.marker([s.sted.lat, s.sted.lng], {
         icon: L.divIcon({
           className: 'stopp-ikon',
           html: `<span style="background:${i.farge}">${n + 1}</span>`,
           iconSize: [26, 26],
         }),
       })
+        .bindTooltip(`${n + 1}. ${s.sted.navn}`, { direction: 'top', offset: [0, -14] })
         .bindPopup(`<strong>${n + 1}. ${s.sted.navn}</strong><br><small>${i.ikon} ${i.navn}${s.sted.anbefalt ? ' · ★ Anbefalt' : ''}</small><p>${s.sted.beskrivelse}</p>`)
         .addTo(lag);
     });
     kart.fitBounds(linje.getBounds(), { padding: [30, 30] });
   }, [planlagt, start, fane]);
+
+  // Avspilling: en gående figur følger ruten, og kartet følger med
+  useEffect(() => {
+    const kart = kartRef.current!;
+    if (!avspilling) {
+      if (gaendeRef.current) {
+        gaendeRef.current.remove();
+        gaendeRef.current = null;
+        stoppMarkorerRef.current.forEach((m) => m.closeTooltip());
+        if (ruteRef.current) kart.fitBounds(ruteRef.current.getBounds(), { padding: [30, 30] });
+      }
+      forrigeStoppRef.current = null;
+      return;
+    }
+    if (!gaendeRef.current) {
+      gaendeRef.current = L.marker(avspilling.pos, {
+        icon: L.divIcon({ className: 'gaende-ikon', html: '<span>🚶</span>', iconSize: [34, 34] }),
+        zIndexOffset: 1000,
+      }).addTo(kart);
+      kart.setView(avspilling.pos, 16);
+    } else {
+      gaendeRef.current.setLatLng(avspilling.pos);
+      kart.panTo(avspilling.pos, { animate: false });
+    }
+    if (avspilling.stopp !== forrigeStoppRef.current) {
+      kart.closePopup();
+      stoppMarkorerRef.current.forEach((m) => m.closeTooltip());
+      if (avspilling.stopp !== null) stoppMarkorerRef.current[avspilling.stopp]?.openTooltip();
+      forrigeStoppRef.current = avspilling.stopp;
+    }
+  }, [avspilling]);
 
   const visMinPosisjon = () => {
     const kart = kartRef.current;
@@ -158,6 +200,15 @@ export default function Kart({ fane, valgtTur, velgTur, planlagt, start }: Props
   return (
     <div className="kart-wrap">
       <div ref={elRef} className="kart" />
+      {avspilling && (
+        <div className="avspilling">
+          <span>
+            {avspilling.minutt} min · {(avspilling.meter / 1000).toFixed(1).replace('.', ',')} km
+            {avspilling.stopp !== null && planlagt && ` · ${avspilling.stopp + 1}. ${planlagt.stopp[avspilling.stopp].sted.navn}`}
+          </span>
+          <button onClick={stoppAvspilling} title="Stopp avspillingen">■</button>
+        </div>
+      )}
       <button className="posisjon-knapp" onClick={visMinPosisjon} title="Vis min posisjon">
         ◎
       </button>

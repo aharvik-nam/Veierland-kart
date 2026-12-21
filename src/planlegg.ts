@@ -20,6 +20,8 @@ export type Stopp = {
   sted: Sted;
   /** Minutter fra start til man er fremme */
   ankomst: number;
+  /** Meter gått fra start til man er fremme */
+  meter: number;
   opphold: number;
 };
 
@@ -117,7 +119,7 @@ export function planleggTur(valg: Valg, steder: Sted[] = alleSteder, graf: Graf 
     linje.push(...graf.sti(veier[fra], punkter[til].node), punkter[til].pos);
     const sted = punkter[til].sted;
     if (sted) {
-      stopp.push({ sted, ankomst: Math.round(klokke), opphold: punkter[til].opphold });
+      stopp.push({ sted, ankomst: Math.round(klokke), meter: Math.round(totalMeter), opphold: punkter[til].opphold });
       klokke += punkter[til].opphold;
     }
   }

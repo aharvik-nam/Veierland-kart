@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Kart, { type Fane } from './Kart';
 import PlanleggTur from './PlanleggTur';
 import FerdigeTurer from './FerdigeTurer';
@@ -6,6 +6,7 @@ import { turer } from './ferdigeTurer';
 import { fergekaier } from './steder';
 import { planleggTur, type Valg } from './planlegg';
 import { fraLenke, tilLenke } from './lenke';
+import { posisjonEtter, type Posisjon } from './avspilling';
 
 const standardValg: Valg = { start: fergekaier[0], interesser: [], minutter: 120, variant: 0 };
 
@@ -18,6 +19,27 @@ export default function App() {
   const velgTur = useCallback((id: string | null) => setValgtId(id), []);
   const planlagt = useMemo(() => (valg.interesser.length ? planleggTur(valg) : null), [valg]);
 
+  // Avspilling av den planlagte turen i kartet
+  const [avspilling, setAvspilling] = useState<Posisjon | null>(null);
+  const rammeRef = useRef(0);
+  const stoppAvspilling = useCallback(() => {
+    cancelAnimationFrame(rammeRef.current);
+    setAvspilling(null);
+  }, []);
+  const spillAv = () => {
+    if (!planlagt) return;
+    cancelAnimationFrame(rammeRef.current);
+    const startet = performance.now();
+    const steg = (na: number) => {
+      const p = posisjonEtter(planlagt, (na - startet) / 1000);
+      setAvspilling(p);
+      if (p.ferdig) rammeRef.current = requestAnimationFrame(() => setAvspilling(null));
+      else rammeRef.current = requestAnimationFrame(steg);
+    };
+    rammeRef.current = requestAnimationFrame(steg);
+  };
+  useEffect(() => stoppAvspilling, [planlagt, fane, stoppAvspilling]);
+
   // Adressen speiler valgene, så turen kan deles eller lagres som bokmerke
   useEffect(() => {
     history.replaceState(null, '', valg.interesser.length ? tilLenke(valg) : location.pathname);
@@ -25,7 +47,15 @@ export default function App() {
 
   return (
     <div className="app">
-      <Kart fane={fane} valgtTur={valgtTur} velgTur={velgTur} planlagt={planlagt} start={valg.start} />
+      <Kart
+        fane={fane}
+        valgtTur={valgtTur}
+        velgTur={velgTur}
+        planlagt={planlagt}
+        start={valg.start}
+        avspilling={avspilling}
+        stoppAvspilling={stoppAvspilling}
+      />
       <aside className="panel">
         <nav className="faner">
           <button aria-pressed={fane === 'planlegg'} onClick={() => setFane('planlegg')}>
@@ -36,7 +66,7 @@ export default function App() {
           </button>
         </nav>
         {fane === 'planlegg' ? (
-          <PlanleggTur valg={valg} settValg={setValg} planlagt={planlagt} />
+          <PlanleggTur valg={valg} settValg={setValg} planlagt={planlagt} spillAv={spillAv} />
         ) : (
           <FerdigeTurer valgtTur={valgtTur} velgTur={velgTur} />
         )}

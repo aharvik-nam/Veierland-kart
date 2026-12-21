@@ -8,9 +8,10 @@ type Props = {
   valg: Valg;
   settValg: (v: Valg) => void;
   planlagt: PlanlagtTur | null;
+  spillAv: () => void;
 };
 
-export default function PlanleggTur({ valg, settValg, planlagt }: Props) {
+export default function PlanleggTur({ valg, settValg, planlagt, spillAv }: Props) {
   const [henterPosisjon, setHenterPosisjon] = useState(false);
   const [melding, setMelding] = useState('');
 
@@ -105,6 +106,7 @@ export default function PlanleggTur({ valg, settValg, planlagt }: Props) {
             startNavn={valg.start.navn}
             annetForslag={() => settValg({ ...valg, variant: valg.variant + 1 })}
             delTur={delTur}
+            spillAv={spillAv}
           />
         )
       )}
@@ -117,11 +119,13 @@ function Resultat({
   startNavn,
   annetForslag,
   delTur,
+  spillAv,
 }: {
   planlagt: PlanlagtTur;
   startNavn: string;
   annetForslag: () => void;
   delTur: () => void;
+  spillAv: () => void;
 }) {
   const startTid = useMemo(() => {
     const d = new Date();
@@ -137,6 +141,8 @@ function Resultat({
 
   return (
     <section className="resultat">
+      <button className="spill-av" onClick={spillAv}>▶ Spill av turen</button>
+
       <dl className="fakta-rad">
         <div><dt>Lengde</dt><dd>{(planlagt.meter / 1000).toFixed(1).replace('.', ',')} km</dd></div>
         <div><dt>Tid</dt><dd>{varighet(planlagt.minutter)}</dd></div>

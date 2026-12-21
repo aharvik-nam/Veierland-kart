@@ -69,7 +69,7 @@ describe('planleggTur med lite veinett', () => {
     const tur = planleggTur({ start, interesser: ['historie'], minutter: 60, variant: 0 }, [sted('Midt', 10.0175)], graf);
     expect(tur.meter).toBe(2000);
     expect(tur.minutter).toBe(35);
-    expect(tur.stopp).toEqual([{ sted: sted('Midt', 10.0175), ankomst: 15, opphold: 5 }]);
+    expect(tur.stopp).toEqual([{ sted: sted('Midt', 10.0175), ankomst: 15, meter: 1000, opphold: 5 }]);
   });
 
   it('dropper steder langt fra sti', () => {
