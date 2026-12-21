@@ -37,6 +37,13 @@
     "lng": 10.35136
   },
   {
+    "navn": "Jutodden",
+    "interesse": "bading",
+    "beskrivelse": "Badeplass helt nord på øya, ikke langt fra Vestgården fergeleie. Et dansk skip skal ha gått ned utenfor her.",
+    "lat": 59.168866,
+    "lng": 10.347387
+  },
+  {
     "navn": "Kongshavn badeplass",
     "interesse": "bading",
     "beskrivelse": "Badeplass sørvest på øya.",
