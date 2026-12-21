@@ -6,6 +6,8 @@ import { TIDER, tilLenke } from './lenke';
 import type { Underveis } from './fortellinger';
 import { Ikon } from './ikoner';
 import LesOppKnapp from './LesOppKnapp';
+import BildeMedKreditt from './BildeMedKreditt';
+import { bildeUrl } from './bilder';
 import { km, varighet } from './format';
 
 type Props = {
@@ -218,6 +220,7 @@ function Resultat({
                   <summary>
                     <Ikon id="fortelling" storrelse={15} /> {rad.fortelling.navn}
                   </summary>
+                  {rad.fortelling.bilde && <BildeMedKreditt bilde={rad.fortelling.bilde} alt={rad.fortelling.navn} />}
                   <p>{rad.fortelling.tekst}</p>
                   <LesOppKnapp fortelling={rad.fortelling} />
                 </details>
@@ -244,6 +247,7 @@ function Resultat({
                 <span className="nr" style={{ background: i.farge }}>{n + 1}</span>
               )}
               <span>
+                {s.sted.bilde && <img className="miniatyr" src={bildeUrl(s.sted.bilde)} alt="" loading="lazy" />}
                 <strong>{s.sted.navn}</strong>
                 <small>
                   {i.navn} · {s.opphold} min{s.sted.anbefalt && ' · ★ Anbefalt'}

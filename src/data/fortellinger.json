@@ -320,6 +320,12 @@
   {
     "navn": "Skolebakken",
     "tekst": "Etter skolen som holdt til på dagens posthus inntil 1918. Her foregikk også 17. mai-feiringene.",
+    "bilde": {
+      "fil": "posthuset.jpg",
+      "fotograf": "Peter Fiskerstrand",
+      "lisens": "CC BY-SA 4.0",
+      "kilde": "https://commons.wikimedia.org/wiki/File:Veierland_postkontor.jpg"
+    },
     "lat": 59.154346,
     "lng": 10.352564
   },

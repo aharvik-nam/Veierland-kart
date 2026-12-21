@@ -2,11 +2,13 @@
 // Alle ligger i src/data/fortellinger.json. Legg til nye der.
 import fortellingerJson from './data/fortellinger.json';
 import type { PlanlagtTur } from './planlegg';
+import type { Bilde } from './bilder';
 import { linjelengde, passeringer } from './veinett';
 
 export type Fortelling = {
   navn: string;
   tekst: string;
+  bilde?: Bilde;
   lat: number;
   lng: number;
 };

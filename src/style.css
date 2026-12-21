@@ -407,3 +407,13 @@ h2 { font-size: 0.72rem; margin: 18px 0 8px; color: var(--rust); font-weight: 70
 .avhuking { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 12px 0 0; color: var(--dempet); font-size: 0.9rem; }
 .stopp-ikon.besokt span { filter: saturate(0.35); opacity: 0.75; }
 .stopp-ikon.besokt i { background: #15803d !important; color: #fff !important; font-style: normal; font-size: 11px; font-weight: 700; }
+
+/* Bilder av steder og fortellinger */
+.bilde { margin: 0 0 8px; }
+.bilde img { display: block; width: 100%; height: 140px; object-fit: cover; border-radius: 10px; background: var(--sand); }
+.bilde figcaption { margin-top: 3px; font-size: 0.72rem; color: var(--dempet); }
+.bilde figcaption a { color: inherit; }
+.sted-kort .bilde { margin: -4px -4px 8px; }
+.fortelling-kort .bilde { margin-top: 8px; }
+.fortelling-kort .bilde img { height: 120px; }
+.stopp-liste .miniatyr { float: right; width: 44px; height: 44px; margin-left: 8px; border-radius: 8px; object-fit: cover; background: var(--sand); }

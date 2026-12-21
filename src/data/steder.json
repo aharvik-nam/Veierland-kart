@@ -3,6 +3,12 @@
     "navn": "Veierland kirke",
     "interesse": "historie",
     "beskrivelse": "Laftet trekirke fra 1905, en av de siste bygde i Vestfold. Alterbilde av Maria Vigeland (Kristus til sjøs). Gravlund ved siden av.",
+    "bilde": {
+      "fil": "veierland-kirke.jpg",
+      "fotograf": "Peter Fiskerstrand",
+      "lisens": "CC BY-SA 4.0",
+      "kilde": "https://commons.wikimedia.org/wiki/File:Veierland_kirke_2.jpg"
+    },
     "lat": 59.162598,
     "lng": 10.346188
   },
@@ -33,6 +39,12 @@
     "navn": "Hvervodden",
     "interesse": "bading",
     "beskrivelse": "Øyas største badeplass, sør på øya. Sandbunn og brygge. Et vakkert sted – i det fjerne ser du Stauper.",
+    "bilde": {
+      "fil": "hvervodden.jpg",
+      "fotograf": "Peter Fiskerstrand",
+      "lisens": "CC BY-SA 4.0",
+      "kilde": "https://commons.wikimedia.org/wiki/File:Hvervodden,_Veierland.jpg"
+    },
     "anbefalt": true,
     "lat": 59.145489,
     "lng": 10.35136
@@ -62,6 +74,12 @@
     "navn": "Albykilen – Veierland Båtforening",
     "interesse": "havn",
     "beskrivelse": "Gjestehavn ved Alby. Servicebygg og strøm til båt.",
+    "bilde": {
+      "fil": "albykilen.jpg",
+      "fotograf": "PeterFisk",
+      "lisens": "CC BY-SA 4.0",
+      "kilde": "https://commons.wikimedia.org/wiki/File:Albykilen_gjestehavn.jpg"
+    },
     "nettside": "https://www.norskhavneguide.no/no/havn/albykilen-veierland-batforening",
     "lat": 59.165599,
     "lng": 10.356444
@@ -70,6 +88,12 @@
     "navn": "Tangen Bryggesameie",
     "interesse": "havn",
     "beskrivelse": "Gjestehavn ved Tangen.",
+    "bilde": {
+      "fil": "tangen-brygge.jpg",
+      "fotograf": "PeterFisk",
+      "lisens": "CC BY-SA 4.0",
+      "kilde": "https://commons.wikimedia.org/wiki/File:Tangen_brygge,_Veierland.jpg"
+    },
     "nettside": "https://www.norskhavneguide.no/no/havn/tangen-bryggesameie-veierland",
     "lat": 59.15364,
     "lng": 10.33694

@@ -1,6 +1,7 @@
 // Alle steder ligger i src/data/steder.json. Legg til nye der.
 import stederJson from './data/steder.json';
 import type { InteresseId } from './interesser';
+import type { Bilde } from './bilder';
 
 export type Sted = {
   /** Fast id laget av navnet, brukt i delelenker */
@@ -9,6 +10,7 @@ export type Sted = {
   interesse: InteresseId;
   beskrivelse: string;
   nettside?: string;
+  bilde?: Bilde;
   /** Velges foran nærmere steder med samme interesse når tiden rekker */
   anbefalt?: boolean;
   lat: number;

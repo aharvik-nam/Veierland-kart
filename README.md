@@ -37,6 +37,8 @@ npm run build    # lager ferdig versjon i dist/
 | `src/fortellinger.ts` | Finner fortellingene turen går forbi |
 | `src/avspilling.ts` | Hvor man er på turen under avspilling |
 | `src/lenke.ts` | Delelenke: valgene lagres i nettadressen |
+| `src/bilder.ts` | Bilder av steder og fortellinger, med fotograf og lisens |
+| `public/bilder/` | Bildefilene |
 | `src/besokt.ts` | Avhuking av stopp, husket resten av dagen |
 | `src/opplesning.ts` | Leser fortellinger høyt med telefonens talestemme |
 | `src/brukHjemskjerm.ts` | Tipset om å legge appen på hjemskjermen |
@@ -59,3 +61,13 @@ Legg til en linje i `src/data/steder.json`:
 Legg til `"anbefalt": true` for steder som er verdt en omvei. De velges foran nærmere steder når tiden rekker.
 
 `interesse` er en av `historie`, `bading`, `mat`, `natur` og `havn`. Steder lenger enn 150 m fra en sti blir ikke med i planlagte turer.
+
+## Legge til et bilde
+
+Legg bildefilen i `public/bilder/` (helst ca. 960 px bred JPEG) og legg til `bilde` på stedet i `src/data/steder.json` eller fortellingen i `src/data/fortellinger.json`:
+
+```json
+"bilde": { "fil": "kjolholmasen.jpg", "fotograf": "Ditt navn" }
+```
+
+For bilder fra andre, ta med lisens og hvor det er hentet fra, f.eks. `"lisens": "CC BY-SA 4.0", "kilde": "https://commons.wikimedia.org/wiki/File:…"`. Fotograf og lisens vises under bildet. Bildene som er med nå, er fra Wikimedia Commons.

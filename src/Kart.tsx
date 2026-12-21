@@ -9,6 +9,8 @@ import { interesse, type InteresseId } from './interesser';
 import { steder, type Sted, type Startpunkt } from './steder';
 import { kanNas, type PlanlagtTur } from './planlegg';
 import LesOppKnapp from './LesOppKnapp';
+import BildeMedKreditt from './BildeMedKreditt';
+import { bildeHtml } from './bilder';
 import { Ikon, ikonHtml } from './ikoner';
 import type { Fortelling, Underveis } from './fortellinger';
 import type { LatLng } from './veinett';
@@ -226,6 +228,7 @@ export default function Kart(props: Props) {
       const kort = document.createElement('div');
       kort.className = 'sted-kort';
       kort.innerHTML =
+        (sted.bilde ? bildeHtml(sted.bilde, sted.navn) : '') +
         `<div class="sted-type" style="color:${i.farge}">${ikonHtml(sted.interesse, 14)} ${i.navn}${sted.anbefalt ? ' · ★ Anbefalt' : ''}</div>` +
         `<strong>${n !== undefined ? `${n + 1}. ` : ''}${sted.navn}</strong><p>${sted.beskrivelse}</p>` +
         (sted.nettside ? `<a href="${sted.nettside}" target="_blank" rel="noreferrer">Nettside</a>` : '');
@@ -376,6 +379,7 @@ export default function Kart(props: Props) {
           <strong>
             <Ikon id="fortelling" storrelse={18} /> {folger.fortelling.navn}
           </strong>
+          {folger.fortelling.bilde && <BildeMedKreditt bilde={folger.fortelling.bilde} alt={folger.fortelling.navn} />}
           <p>{folger.fortelling.tekst}</p>
           <LesOppKnapp fortelling={folger.fortelling} leserNa={folger.leserOpp} />
         </div>
