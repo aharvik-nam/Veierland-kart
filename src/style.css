@@ -215,7 +215,7 @@ h2 { font-size: 0.72rem; margin: 18px 0 8px; color: var(--rust); font-weight: 70
   position: absolute;
   left: 10px;
   right: 64px;
-  top: 10px;
+  top: calc(10px + env(safe-area-inset-top, 0px));
   z-index: 1000;
   max-height: calc(100% - 90px);
   overflow-y: auto;
@@ -342,3 +342,60 @@ h2 { font-size: 0.72rem; margin: 18px 0 8px; color: var(--rust); font-weight: 70
 }
 .klynge-ikon b { font-weight: 800; }
 .klynge-ikon.bleik { opacity: 0.7; }
+
+/* Opplesning av fortellinger */
+.les-opp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--hav);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--hav);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.les-opp[aria-pressed='true'] { background: var(--hav); color: #fff; }
+.statuslinje button svg { vertical-align: middle; }
+.statuslinje button[aria-pressed='false'] { color: var(--dempet); }
+
+/* Tips om å legge appen på hjemskjermen */
+.hjemskjerm-tips {
+  position: relative;
+  margin: 20px 0 8px;
+  padding: 12px 40px 12px 14px;
+  background: var(--sand);
+  border-radius: 14px;
+  font-size: 0.9rem;
+}
+.hjemskjerm-tips strong { font-family: var(--serif); color: var(--hav); }
+.hjemskjerm-tips p { margin: 4px 0 0; }
+.hjemskjerm-tips p svg { vertical-align: -3px; color: var(--hav); }
+.hjemskjerm-tips .lukk {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--dempet);
+  font-size: 16px;
+  cursor: pointer;
+}
+.hjemskjerm-tips .legg-til {
+  margin-top: 10px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 999px;
+  background: var(--korall-mork);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

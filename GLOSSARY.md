@@ -43,8 +43,12 @@ Et stedsnavn eller litt lokalhistorie knyttet til et punkt på øya. Den vises n
 _Unngå_: Trivia, stedsnavn, funfact
 
 **På tur**:
-Mens man går en **Planlagt tur** med telefonen: appen følger posisjonen, viser neste **Stopp** og hvor langt det er igjen, og viser hver **Fortelling** én gang når man kommer forbi.
+Mens man går en **Planlagt tur** med telefonen: appen følger posisjonen, viser neste **Stopp** og hvor langt det er igjen, og viser hver **Fortelling** én gang når man kommer forbi – og leser den høyt, hvis opplesning er slått på.
 _Unngå_: Navigasjon, GPS-modus, live
+
+**Opplesning**:
+At en **Fortelling** leses høyt med telefonens talestemme, av seg selv **På tur** eller med «Les opp».
+_Unngå_: Lydguide, tale, TTS
 
 ### Ferdige turer
 

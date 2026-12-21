@@ -5,6 +5,7 @@ import { erPaVeierland, type PlanlagtTur, type Valg } from './planlegg';
 import { TIDER, tilLenke } from './lenke';
 import type { Underveis } from './fortellinger';
 import { Ikon } from './ikoner';
+import LesOppKnapp from './LesOppKnapp';
 import { km, varighet } from './format';
 
 type Props = {
@@ -213,6 +214,7 @@ function Resultat({
                     <Ikon id="fortelling" storrelse={15} /> {rad.fortelling.navn}
                   </summary>
                   <p>{rad.fortelling.tekst}</p>
+                  <LesOppKnapp fortelling={rad.fortelling} />
                 </details>
               </li>
             );

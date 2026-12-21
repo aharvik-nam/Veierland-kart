@@ -13,6 +13,17 @@ import { UTENFOR_RUTEN } from './paTur';
 import { brukArk } from './brukArk';
 import TurLinje from './TurLinje';
 import { avstandTekst, km } from './format';
+import { brukHjemskjerm } from './brukHjemskjerm';
+import { Ikon } from './ikoner';
+import {
+  kanLeseOpp,
+  lagreOpplesning,
+  lagretOpplesning,
+  lesOpp,
+  opplesningstekst,
+  stoppOpplesning,
+  vekkTalen,
+} from './opplesning';
 
 const standardValg: Valg = { start: fergekaier[0], interesser: [], minutter: 120, variant: 0 };
 
@@ -28,6 +39,7 @@ export default function App() {
     [valg],
   );
   const ark = brukArk();
+  const hjemskjerm = brukHjemskjerm();
 
   // Endringer fra panelet gir et nytt forslag og viser hele turen i kartet.
   // Endringer fra kartet (legg til eller fjern et sted) lar kartet ligge der det er.
@@ -72,7 +84,39 @@ export default function App() {
   const startTuren = () => {
     ark.settHoyde('lav');
     stoppAvspilling();
+    if (lydPa) vekkTalen(); // iPhone leser bare opp etter et trykk
     startPaTur();
+  };
+
+  // Opplesning: fortellinger som dukker opp på tur, leses høyt av seg selv
+  const [lydPa, setLydPa] = useState(lagretOpplesning);
+  const [leserOpp, setLeserOpp] = useState(false);
+  const paTurFortelling = paTur?.fortelling ?? null;
+  useEffect(() => {
+    if (paTurFortelling === null || !lydPa) return;
+    const f = underveis[paTurFortelling]?.fortelling;
+    if (!f) return;
+    setLeserOpp(true);
+    lesOpp(opplesningstekst(f), () => setLeserOpp(false));
+    // Bare når en ny fortelling dukker opp, ikke når lyden slås av og på
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paTurFortelling]);
+  // Stilne når fortellingen lukkes, turen avsluttes eller avspillingen stopper
+  const visesFortelling = !!(paTurFortelling !== null || avspilling?.fortelling != null);
+  useEffect(() => {
+    if (!visesFortelling) {
+      stoppOpplesning();
+      setLeserOpp(false);
+    }
+  }, [visesFortelling]);
+  const veksleLyd = () => {
+    const pa = !lydPa;
+    setLydPa(pa);
+    lagreOpplesning(pa);
+    if (!pa) {
+      stoppOpplesning();
+      setLeserOpp(false);
+    }
   };
 
   // Det kartet følger: figuren i avspillingen, eller deg på tur
@@ -107,6 +151,8 @@ export default function App() {
       stopp: s?.vedStopp ?? s?.nesteStopp ?? null,
       fortelling: paTur.fortelling !== null ? underveis[paTur.fortelling]?.fortelling ?? null : null,
       lukkFortelling,
+      leserOpp,
+      lyd: kanLeseOpp() ? { pa: lydPa, veksle: veksleLyd } : undefined,
       status,
       varsel,
       avslutt: avsluttPaTur,
@@ -176,6 +222,27 @@ export default function App() {
             />
           ) : (
             <FerdigeTurer valgtTur={valgtTur} velgTur={velgTur} />
+          )}
+          {hjemskjerm.vis && (
+            <aside className="hjemskjerm-tips">
+              <button className="lukk" onClick={hjemskjerm.skjul} aria-label="Ikke vis igjen" title="Ikke vis igjen">
+                ✕
+              </button>
+              <strong>Legg Veierland på hjemskjermen</strong>
+              {hjemskjerm.installer ? (
+                <>
+                  <p>Da åpnes den som en vanlig app, i fullskjerm.</p>
+                  <button className="legg-til" onClick={hjemskjerm.installer}>
+                    Legg til
+                  </button>
+                </>
+              ) : (
+                <p>
+                  Trykk på Del-knappen <Ikon id="del" storrelse={16} /> i Safari og velg «Legg til på
+                  Hjem-skjerm». Da åpnes den som en vanlig app, i fullskjerm.
+                </p>
+              )}
+            </aside>
           )}
         </div>
         {fane === 'planlegg' && planlagt ? (

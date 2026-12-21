@@ -2,7 +2,7 @@
 // Brukes både i kartet (som HTML) og i panelet (som React).
 import type { InteresseId } from './interesser';
 
-export type IkonId = InteresseId | 'fortelling';
+export type IkonId = InteresseId | 'fortelling' | 'del' | 'lyd' | 'lydAv';
 
 const tegning: Record<IkonId, string> = {
   // Søylebygning
@@ -17,6 +17,11 @@ const tegning: Record<IkonId, string> = {
   havn: 'M12 8v12.5M12 8a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4M8 11.5h8M4.5 13.5a7.5 7.5 0 0 0 15 0M4.5 13.5 3 15M4.5 13.5 6.5 15M19.5 13.5 21 15M19.5 13.5 17.5 15',
   // Oppslått bok
   fortelling: 'M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-13c-4 0-6.5.5-8 2zM12 6.5v13',
+  // Del-knappen i Safari: boks med pil opp
+  del: 'M12 3v12M8 7l4-4 4 4M7 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1',
+  // Høyttaler med og uten lyd
+  lyd: 'M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',
+  lydAv: 'M4 9h4l5-4v14l-5-4H4zM17 9.5l5 5M22 9.5l-5 5',
 };
 
 const attrs = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';

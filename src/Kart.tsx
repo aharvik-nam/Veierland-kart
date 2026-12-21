@@ -8,6 +8,7 @@ import { turer, vanskelighetFarge, type Tur } from './ferdigeTurer';
 import { interesse, type InteresseId } from './interesser';
 import { steder, type Sted, type Startpunkt } from './steder';
 import { kanNas, type PlanlagtTur } from './planlegg';
+import LesOppKnapp from './LesOppKnapp';
 import { Ikon, ikonHtml } from './ikoner';
 import type { Fortelling, Underveis } from './fortellinger';
 import type { LatLng } from './veinett';
@@ -27,6 +28,10 @@ export type Folger = {
   stopp: number | null;
   fortelling: Fortelling | null;
   lukkFortelling?: () => void;
+  /** Om fortellingen som vises leses opp akkurat nå */
+  leserOpp?: boolean;
+  /** Bryter for å lese fortellingene høyt av seg selv (på tur) */
+  lyd?: { pa: boolean; veksle: () => void };
   status: string;
   /** Vis statusen som en advarsel */
   varsel?: boolean;
@@ -364,11 +369,22 @@ export default function Kart(props: Props) {
             <Ikon id="fortelling" storrelse={18} /> {folger.fortelling.navn}
           </strong>
           <p>{folger.fortelling.tekst}</p>
+          <LesOppKnapp fortelling={folger.fortelling} leserNa={folger.leserOpp} />
         </div>
       )}
       {folger && (
         <div className={folger.varsel ? 'statuslinje varsel' : 'statuslinje'}>
           <span>{folger.status}</span>
+          {folger.lyd && (
+            <button
+              onClick={folger.lyd.veksle}
+              aria-pressed={folger.lyd.pa}
+              title={folger.lyd.pa ? 'Ikke les opp fortellingene' : 'Les opp fortellingene'}
+              aria-label={folger.lyd.pa ? 'Ikke les opp fortellingene' : 'Les opp fortellingene'}
+            >
+              <Ikon id={folger.lyd.pa ? 'lyd' : 'lydAv'} storrelse={18} />
+            </button>
+          )}
           <button onClick={folger.avslutt} title={folger.avsluttTittel}>■</button>
         </div>
       )}
