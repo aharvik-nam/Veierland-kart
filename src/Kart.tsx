@@ -2,8 +2,10 @@ import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 
 import 'leaflet/dist/leaflet.css';
+import 'leaflet.markercluster';
+import 'leaflet.markercluster/dist/MarkerCluster.css';
 import { turer, vanskelighetFarge, type Tur } from './ferdigeTurer';
-import { interesse } from './interesser';
+import { interesse, type InteresseId } from './interesser';
 import { steder, type Sted, type Startpunkt } from './steder';
 import { kanNas, type PlanlagtTur } from './planlegg';
 import { Ikon, ikonHtml } from './ikoner';
@@ -59,6 +61,7 @@ export default function Kart(props: Props) {
   const linjerRef = useRef<Map<string, L.Polyline>>(new Map());
   const planLagRef = useRef<L.LayerGroup | null>(null);
   const stederLagRef = useRef<L.LayerGroup | null>(null);
+  const klyngeRef = useRef<L.MarkerClusterGroup | null>(null);
   const posisjonRef = useRef<L.CircleMarker | null>(null);
   const ruteRef = useRef<L.Polyline | null>(null);
   const stoppMarkorerRef = useRef<L.Marker[]>([]);
@@ -106,6 +109,19 @@ export default function Kart(props: Props) {
     turLagRef.current = turLag;
 
     stederLagRef.current = L.layerGroup().addTo(kart);
+    // Steder som ligger tett slås sammen til én markør med antall, og deles når man zoomer inn
+    klyngeRef.current = L.markerClusterGroup({
+      maxClusterRadius: 50,
+      showCoverageOnHover: false,
+      zoomToBoundsOnClick: false,
+      iconCreateFunction: lagKlyngeIkon,
+    }).addTo(kart);
+    // Trykk på en klynge zoomer inn over arket; er man helt inne, spres stedene ut
+    klyngeRef.current.on('clusterclick', (e: L.LeafletEvent) => {
+      const klynge = (e as L.LeafletEvent & { layer: L.MarkerCluster }).layer;
+      if (kart.getZoom() >= kart.getMaxZoom() - 0.01) klynge.spiderfy();
+      else kart.fitBounds(klynge.getBounds(), { ...kant(), maxZoom: kart.getMaxZoom() });
+    });
 
     kart.on('movestart', () => {
       if (Date.now() - autoRef.current > 600) selvFlyttetRef.current = true;
@@ -151,8 +167,11 @@ export default function Kart(props: Props) {
   // når det finnes en tur, men kan fortsatt trykkes på og legges til.
   useEffect(() => {
     const lag = stederLagRef.current!;
+    const klynge = klyngeRef.current!;
     lag.clearLayers();
+    klynge.clearLayers();
     stoppMarkorerRef.current = [];
+    const iKlynge: L.Marker[] = [];
     if (fane === 'ferdige' && valgtTur) return;
     const redigerbar = fane === 'planlegg';
     const nummer = new Map(redigerbar ? planlagt?.stopp.map((s, n) => [s.sted.id, n]) : []);
@@ -173,19 +192,30 @@ export default function Kart(props: Props) {
               html: `<span style="background:${farge}">${ikonHtml(sted.interesse, harTur ? 12 : 15)}</span>`,
               iconSize: harTur ? [22, 22] : [28, 28],
             });
-      const markor = L.marker([sted.lat, sted.lng], { icon, title: sted.navn, zIndexOffset: n !== undefined ? 500 : 0 })
+      const markor = L.marker([sted.lat, sted.lng], {
+        icon,
+        title: sted.navn,
+        zIndexOffset: n !== undefined ? 500 : 0,
+        // Leses av klyngeikonet
+        interesse: sted.interesse,
+        bleik: harTur,
+      } as L.MarkerOptions)
         .bindPopup(() => stedKort(sted, n, redigerbar), {
           maxWidth: 260,
           autoPanPaddingTopLeft: [20, 20],
           autoPanPaddingBottomRight: [20, sist.current.bunn + 20],
         })
-        .on('click', () => sist.current.stedTrykket())
-        .addTo(lag);
+        .on('click', () => sist.current.stedTrykket());
+      // Turens stopp står alltid for seg selv, med nummer
+      if (n !== undefined) markor.addTo(lag);
+      else iKlynge.push(markor);
       if (n !== undefined) {
         markor.bindTooltip(`${n + 1}. ${sted.navn}`, { direction: 'top', offset: [0, -16] });
         stoppMarkorerRef.current[n] = markor;
       }
     }
+
+    klynge.addLayers(iKlynge);
 
     // Kortet som åpnes når man trykker på et sted
     function stedKort(sted: Sted, n: number | undefined, redigerbar: boolean) {
@@ -347,4 +377,20 @@ export default function Kart(props: Props) {
       </button>
     </div>
   );
+}
+
+/** Klynge: hvit med farget kant og antall, så den ikke forveksles med turens nummererte stopp.
+ *  Fargen er typens hvis alle stedene er like, ellers havblått. */
+function lagKlyngeIkon(klynge: L.MarkerCluster) {
+  const valg = klynge.getAllChildMarkers().map((m) => m.options as L.MarkerOptions & { interesse: InteresseId; bleik: boolean });
+  const typer = new Set(valg.map((o) => o.interesse));
+  const enType = typer.size === 1 ? valg[0].interesse : null;
+  const farge = enType ? interesse(enType).farge : HAV;
+  const bleik = valg.every((o) => o.bleik);
+  const antall = klynge.getChildCount();
+  return L.divIcon({
+    className: bleik ? 'klynge-ikon bleik' : 'klynge-ikon',
+    html: `<span style="--farge:${farge}">${enType ? ikonHtml(enType, 12) : ''}<b>${antall}</b></span>`,
+    iconSize: bleik ? [30, 30] : [36, 36],
+  });
 }
