@@ -5,10 +5,25 @@ import { turer, vanskelighetFarge, type Tur } from './ferdigeTurer';
 import { interesse } from './interesser';
 import { steder, type Startpunkt } from './steder';
 import type { PlanlagtTur } from './planlegg';
-import type { Posisjon } from './avspilling';
-import type { Underveis } from './fortellinger';
+import type { Fortelling, Underveis } from './fortellinger';
+import type { LatLng } from './veinett';
 
 export type Fane = 'planlegg' | 'ferdige';
+
+/** Noe kartet følger langs turen: figuren i avspillingen, eller deg selv på tur */
+export type Folger = {
+  pos: LatLng;
+  ikon: 'gaende' | 'meg';
+  /** Indeks i turens stopp som skal fremheves, ellers null */
+  stopp: number | null;
+  fortelling: Fortelling | null;
+  lukkFortelling?: () => void;
+  status: string;
+  /** Vis statusen som en advarsel */
+  varsel?: boolean;
+  avslutt: () => void;
+  avsluttTittel: string;
+};
 
 type Props = {
   fane: Fane;
@@ -17,13 +32,12 @@ type Props = {
   planlagt: PlanlagtTur | null;
   underveis: Underveis[];
   start: Startpunkt;
-  avspilling: Posisjon | null;
-  stoppAvspilling: () => void;
+  folger: Folger | null;
 };
 
 const VEIERLAND: L.LatLngTuple = [59.152, 10.35];
 
-export default function Kart({ fane, valgtTur, velgTur, planlagt, underveis, start, avspilling, stoppAvspilling }: Props) {
+export default function Kart({ fane, valgtTur, velgTur, planlagt, underveis, start, folger }: Props) {
   const elRef = useRef<HTMLDivElement>(null);
   const kartRef = useRef<L.Map | null>(null);
   const turLagRef = useRef<L.LayerGroup | null>(null);
@@ -32,7 +46,7 @@ export default function Kart({ fane, valgtTur, velgTur, planlagt, underveis, sta
   const posisjonRef = useRef<L.CircleMarker | null>(null);
   const ruteRef = useRef<L.Polyline | null>(null);
   const stoppMarkorerRef = useRef<L.Marker[]>([]);
-  const gaendeRef = useRef<L.Marker | null>(null);
+  const folgerRef = useRef<L.Marker | null>(null);
   const forrigeStoppRef = useRef<number | null>(null);
 
   // Opprett kartet én gang
@@ -152,36 +166,37 @@ export default function Kart({ fane, valgtTur, velgTur, planlagt, underveis, sta
     kart.fitBounds(linje.getBounds(), { padding: [30, 30] });
   }, [planlagt, underveis, start, fane]);
 
-  // Avspilling: en gående figur følger ruten, og kartet følger med
+  // Kartet følger figuren i avspillingen, eller deg selv på tur
   useEffect(() => {
     const kart = kartRef.current!;
-    if (!avspilling) {
-      if (gaendeRef.current) {
-        gaendeRef.current.remove();
-        gaendeRef.current = null;
+    if (!folger) {
+      if (folgerRef.current) {
+        folgerRef.current.remove();
+        folgerRef.current = null;
         stoppMarkorerRef.current.forEach((m) => m.closeTooltip());
         if (ruteRef.current) kart.fitBounds(ruteRef.current.getBounds(), { padding: [30, 30] });
       }
       forrigeStoppRef.current = null;
       return;
     }
-    if (!gaendeRef.current) {
-      gaendeRef.current = L.marker(avspilling.pos, {
-        icon: L.divIcon({ className: 'gaende-ikon', html: '<span>🚶</span>', iconSize: [34, 34] }),
+    if (!folgerRef.current) {
+      const html = folger.ikon === 'gaende' ? '<span>🚶</span>' : '<span></span>';
+      folgerRef.current = L.marker(folger.pos, {
+        icon: L.divIcon({ className: `${folger.ikon}-ikon`, html, iconSize: [34, 34] }),
         zIndexOffset: 1000,
       }).addTo(kart);
-      kart.setView(avspilling.pos, 16);
+      kart.setView(folger.pos, folger.ikon === 'meg' ? 17 : 16);
     } else {
-      gaendeRef.current.setLatLng(avspilling.pos);
-      kart.panTo(avspilling.pos, { animate: false });
+      folgerRef.current.setLatLng(folger.pos);
+      kart.panTo(folger.pos, { animate: folger.ikon === 'meg' });
     }
-    if (avspilling.stopp !== forrigeStoppRef.current) {
+    if (folger.stopp !== forrigeStoppRef.current) {
       kart.closePopup();
       stoppMarkorerRef.current.forEach((m) => m.closeTooltip());
-      if (avspilling.stopp !== null) stoppMarkorerRef.current[avspilling.stopp]?.openTooltip();
-      forrigeStoppRef.current = avspilling.stopp;
+      if (folger.stopp !== null) stoppMarkorerRef.current[folger.stopp]?.openTooltip();
+      forrigeStoppRef.current = folger.stopp;
     }
-  }, [avspilling]);
+  }, [folger]);
 
   const visMinPosisjon = () => {
     const kart = kartRef.current;
@@ -207,19 +222,19 @@ export default function Kart({ fane, valgtTur, velgTur, planlagt, underveis, sta
   return (
     <div className="kart-wrap">
       <div ref={elRef} className="kart" />
-      {avspilling?.fortelling != null && underveis[avspilling.fortelling] && (
+      {folger?.fortelling && (
         <div className="fortelling-kort">
-          <strong>📜 {underveis[avspilling.fortelling].fortelling.navn}</strong>
-          <p>{underveis[avspilling.fortelling].fortelling.tekst}</p>
+          {folger.lukkFortelling && (
+            <button className="lukk" onClick={folger.lukkFortelling} title="Lukk">✕</button>
+          )}
+          <strong>📜 {folger.fortelling.navn}</strong>
+          <p>{folger.fortelling.tekst}</p>
         </div>
       )}
-      {avspilling && (
-        <div className="avspilling">
-          <span>
-            {avspilling.minutt} min · {(avspilling.meter / 1000).toFixed(1).replace('.', ',')} km
-            {avspilling.stopp !== null && planlagt && ` · ${avspilling.stopp + 1}. ${planlagt.stopp[avspilling.stopp].sted.navn}`}
-          </span>
-          <button onClick={stoppAvspilling} title="Stopp avspillingen">■</button>
+      {folger && (
+        <div className={folger.varsel ? 'statuslinje varsel' : 'statuslinje'}>
+          <span>{folger.status}</span>
+          <button onClick={folger.avslutt} title={folger.avsluttTittel}>■</button>
         </div>
       )}
       <button className="posisjon-knapp" onClick={visMinPosisjon} title="Vis min posisjon">

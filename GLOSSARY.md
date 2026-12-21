@@ -38,6 +38,10 @@ _Unngå_: Utgangspunkt, hjem
 Et stedsnavn eller litt lokalhistorie knyttet til et punkt på øya. Den vises når en **Planlagt tur** går forbi, uten å være et **Stopp**.
 _Unngå_: Trivia, stedsnavn, funfact
 
+**På tur**:
+Mens man går en **Planlagt tur** med telefonen: appen følger posisjonen, viser neste **Stopp** og hvor langt det er igjen, og viser hver **Fortelling** én gang når man kommer forbi.
+_Unngå_: Navigasjon, GPS-modus, live
+
 ### Ferdige turer
 
 **Ferdig tur**:

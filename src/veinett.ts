@@ -31,6 +31,39 @@ export function avstand(a: LatLng, b: LatLng): number {
   return 2 * R * Math.asin(Math.sqrt(s));
 }
 
+export type Passering = {
+  /** Meter langs linjen (i luftlinje mellom punktene) til punktet nærmest p */
+  meter: number;
+  /** Meter fra p til linjen der */
+  avstand: number;
+};
+
+/** For hver strekning i linjen: hvor nær p den kommer, og hvor langt ut langs linjen det er */
+export function passeringer(linje: LatLng[], p: LatLng): Passering[] {
+  const ut: Passering[] = [];
+  let gatt = 0;
+  for (let i = 1; i < linje.length; i++) {
+    const [a, b] = [linje[i - 1], linje[i]];
+    const lengde = avstand(a, b);
+    // Nærmeste punkt på strekningen, i en flat tilnærming som holder over korte avstander
+    const k = Math.cos((p[0] * Math.PI) / 180);
+    const [dx, dy] = [(b[1] - a[1]) * k, b[0] - a[0]];
+    const l2 = dx * dx + dy * dy;
+    const andel = l2 ? Math.min(1, Math.max(0, ((p[1] - a[1]) * k * dx + (p[0] - a[0]) * dy) / l2)) : 0;
+    const punkt: LatLng = [a[0] + (b[0] - a[0]) * andel, a[1] + (b[1] - a[1]) * andel];
+    ut.push({ meter: gatt + lengde * andel, avstand: avstand(p, punkt) });
+    gatt += lengde;
+  }
+  return ut;
+}
+
+/** Linjens lengde i luftlinje mellom punktene */
+export function linjelengde(linje: LatLng[]): number {
+  let sum = 0;
+  for (let i = 1; i < linje.length; i++) sum += avstand(linje[i - 1], linje[i]);
+  return sum;
+}
+
 export function lagGraf(nett: Veinett): Graf {
   const naboer: [number, number][][] = nett.nodes.map(() => []);
   for (const [a, b, m] of nett.edges) {

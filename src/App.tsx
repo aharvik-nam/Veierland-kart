@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Kart, { type Fane } from './Kart';
+import Kart, { type Fane, type Folger } from './Kart';
 import PlanleggTur from './PlanleggTur';
 import FerdigeTurer from './FerdigeTurer';
 import { turer } from './ferdigeTurer';
@@ -8,6 +8,8 @@ import { planleggTur, type Valg } from './planlegg';
 import { fraLenke, tilLenke } from './lenke';
 import { posisjonEtter, type Posisjon } from './avspilling';
 import { fortellingerLangs } from './fortellinger';
+import { brukPaTur } from './brukPaTur';
+import { UTENFOR_RUTEN } from './paTur';
 
 const standardValg: Valg = { start: fergekaier[0], interesser: [], minutter: 120, variant: 0 };
 
@@ -30,6 +32,7 @@ export default function App() {
   }, []);
   const spillAv = () => {
     if (!planlagt) return;
+    avsluttPaTur();
     cancelAnimationFrame(rammeRef.current);
     const startet = performance.now();
     const steg = (na: number) => {
@@ -41,6 +44,53 @@ export default function App() {
     rammeRef.current = requestAnimationFrame(steg);
   };
   useEffect(() => stoppAvspilling, [planlagt, fane, stoppAvspilling]);
+
+  // På tur: følg posisjonen og vis fortellingene underveis
+  const { paTur, start: startPaTur, avslutt: avsluttPaTur, lukkFortelling } = brukPaTur(planlagt, underveis);
+  useEffect(() => avsluttPaTur, [fane, avsluttPaTur]);
+  const startTuren = () => {
+    stoppAvspilling();
+    startPaTur();
+  };
+
+  // Det kartet følger: figuren i avspillingen, eller deg på tur
+  let folger: Folger | null = null;
+  if (avspilling && planlagt) {
+    const ved = avspilling.stopp;
+    folger = {
+      pos: avspilling.pos,
+      ikon: 'gaende',
+      stopp: ved,
+      fortelling: avspilling.fortelling !== null ? underveis[avspilling.fortelling]?.fortelling ?? null : null,
+      status:
+        `${avspilling.minutt} min · ${km(avspilling.meter)}` +
+        (ved !== null ? ` · ${ved + 1}. ${planlagt.stopp[ved].sted.navn}` : ''),
+      avslutt: stoppAvspilling,
+      avsluttTittel: 'Stopp avspillingen',
+    };
+  } else if (paTur && planlagt) {
+    const s = paTur.status;
+    let status = 'Finner posisjonen din …';
+    let varsel = false;
+    if (paTur.feil) [status, varsel] = [paTur.feil, true];
+    else if (s && s.avvik > UTENFOR_RUTEN) [status, varsel] = [`Du er ${avstandTekst(s.avvik)} fra ruten`, true];
+    else if (s && s.vedStopp !== null) status = `Du er ved ${s.vedStopp + 1}. ${planlagt.stopp[s.vedStopp].sted.navn}`;
+    else if (s && s.nesteStopp !== null)
+      status = `Neste: ${s.nesteStopp + 1}. ${planlagt.stopp[s.nesteStopp].sted.navn} · ${avstandTekst(s.igjen)} · ca. ${s.minutterIgjen} min`;
+    else if (s && s.igjen < 50) status = 'Fremme! Turen er ferdig.';
+    else if (s) status = `Tilbake til start: ${avstandTekst(s.igjen)} · ca. ${s.minutterIgjen} min`;
+    folger = {
+      pos: paTur.pos ?? [valg.start.lat, valg.start.lng],
+      ikon: 'meg',
+      stopp: s?.vedStopp ?? s?.nesteStopp ?? null,
+      fortelling: paTur.fortelling !== null ? underveis[paTur.fortelling]?.fortelling ?? null : null,
+      lukkFortelling,
+      status,
+      varsel,
+      avslutt: avsluttPaTur,
+      avsluttTittel: 'Avslutt turen',
+    };
+  }
 
   // Adressen speiler valgene, så turen kan deles eller lagres som bokmerke
   useEffect(() => {
@@ -56,8 +106,7 @@ export default function App() {
         planlagt={planlagt}
         underveis={underveis}
         start={valg.start}
-        avspilling={avspilling}
-        stoppAvspilling={stoppAvspilling}
+        folger={folger}
       />
       <aside className="panel">
         <nav className="faner">
@@ -69,7 +118,15 @@ export default function App() {
           </button>
         </nav>
         {fane === 'planlegg' ? (
-          <PlanleggTur valg={valg} settValg={setValg} planlagt={planlagt} underveis={underveis} spillAv={spillAv} />
+          <PlanleggTur
+            valg={valg}
+            settValg={setValg}
+            planlagt={planlagt}
+            underveis={underveis}
+            spillAv={spillAv}
+            startTuren={startTuren}
+            paTur={!!paTur}
+          />
         ) : (
           <FerdigeTurer valgtTur={valgtTur} velgTur={velgTur} />
         )}
@@ -77,3 +134,6 @@ export default function App() {
     </div>
   );
 }
+
+const km = (meter: number) => `${(meter / 1000).toFixed(1).replace('.', ',')} km`;
+const avstandTekst = (meter: number) => (meter < 1000 ? `${Math.round(meter / 10) * 10} m` : km(meter));

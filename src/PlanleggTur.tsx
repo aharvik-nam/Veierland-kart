@@ -11,9 +11,11 @@ type Props = {
   planlagt: PlanlagtTur | null;
   underveis: Underveis[];
   spillAv: () => void;
+  startTuren: () => void;
+  paTur: boolean;
 };
 
-export default function PlanleggTur({ valg, settValg, planlagt, underveis, spillAv }: Props) {
+export default function PlanleggTur({ valg, settValg, planlagt, underveis, spillAv, startTuren, paTur }: Props) {
   const [henterPosisjon, setHenterPosisjon] = useState(false);
   const [melding, setMelding] = useState('');
 
@@ -110,6 +112,8 @@ export default function PlanleggTur({ valg, settValg, planlagt, underveis, spill
             annetForslag={() => settValg({ ...valg, variant: valg.variant + 1 })}
             delTur={delTur}
             spillAv={spillAv}
+            startTuren={startTuren}
+            paTur={paTur}
           />
         )
       )}
@@ -124,6 +128,8 @@ function Resultat({
   annetForslag,
   delTur,
   spillAv,
+  startTuren,
+  paTur,
 }: {
   planlagt: PlanlagtTur;
   underveis: Underveis[];
@@ -131,6 +137,8 @@ function Resultat({
   annetForslag: () => void;
   delTur: () => void;
   spillAv: () => void;
+  startTuren: () => void;
+  paTur: boolean;
 }) {
   const startTid = useMemo(() => {
     const d = new Date();
@@ -152,7 +160,10 @@ function Resultat({
 
   return (
     <section className="resultat">
-      <button className="spill-av" onClick={spillAv}>▶ Spill av turen</button>
+      <div className="hovedknapper">
+        <button onClick={startTuren} disabled={paTur}>{paTur ? 'På tur …' : '🚶 Start turen'}</button>
+        <button onClick={spillAv}>▶ Spill av</button>
+      </div>
 
       <dl className="fakta-rad">
         <div><dt>Lengde</dt><dd>{(planlagt.meter / 1000).toFixed(1).replace('.', ',')} km</dd></div>

@@ -137,9 +137,12 @@ h2 { font-size: 0.85rem; margin: 16px 0 6px; color: var(--dempet); font-weight: 
 .start-ikon span { background: #111827; font-size: 16px; }
 .kopier { margin-top: 6px; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--gronn); background: #fff; color: var(--gronn); cursor: pointer; }
 
-.spill-av { width: 100%; margin-bottom: 14px; padding: 12px; border: none; border-radius: 10px; background: var(--gronn); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.hovedknapper { display: flex; gap: 8px; margin-bottom: 14px; }
+.hovedknapper button { flex: 1; padding: 12px; border: 1px solid var(--gronn); border-radius: 10px; background: #fff; color: var(--gronn); font: inherit; font-weight: 700; cursor: pointer; }
+.hovedknapper button:first-child { flex: 1.4; background: var(--gronn); color: #fff; }
+.hovedknapper button:disabled { opacity: 0.7; }
 
-.avspilling {
+.statuslinje {
   position: absolute;
   left: 10px;
   right: 64px;
@@ -154,8 +157,11 @@ h2 { font-size: 0.85rem; margin: 16px 0 6px; color: var(--dempet); font-weight: 
   box-shadow: 0 1px 5px rgba(0, 0, 0, 0.3);
   font-size: 0.9rem;
 }
-.avspilling span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.avspilling button { width: 32px; height: 32px; border: none; border-radius: 8px; background: #f1f5f9; cursor: pointer; }
+.statuslinje span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.statuslinje button { width: 32px; height: 32px; border: none; border-radius: 8px; background: #f1f5f9; cursor: pointer; }
+.statuslinje.varsel { background: #fef3c7; }
+.meg-ikon span { display: block; width: 100%; height: 100%; border-radius: 50%; background: #2563eb; border: 4px solid #fff; box-shadow: 0 0 0 8px rgba(37, 99, 235, 0.25), 0 1px 5px rgba(0, 0, 0, 0.4); }
+.fortelling-kort .lukk { float: right; margin: -4px -6px 0 8px; width: 28px; height: 28px; border: none; border-radius: 6px; background: none; font-size: 16px; cursor: pointer; }
 .gaende-ikon span { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: #fff; border: 3px solid var(--gronn); font-size: 18px; box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4); }
 
 .stopp-liste li.fortelling { padding: 4px 0; font-size: 0.9rem; color: #78350f; }

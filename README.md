@@ -6,6 +6,7 @@ Planlegg en gåtur på Veierland etter hva dere er interessert i, eller velg en 
   Appen lager en rundtur langs veier og stier, med stopp, klokkeslett og opphold. Turen kan deles som lenke.
 - **Fortellinger underveis:** stedsnavn og lokalhistorie langs ruten står mellom stoppene i lista.
 - **Spill av turen:** en gående figur følger ruten i kartet og stopper ved stopp og fortellinger.
+- **På tur:** «Start turen» følger posisjonen din (GPS), viser neste stopp og avstand, sier fra om du er kommet bort fra ruten, og viser fortellingene når du går forbi (med en kort vibrering). Skjermen holdes våken mens du går.
 - **Ferdige turer:** de 6 turene fra den forrige versjonen av appen, med høydeprofil.
 - Hold fingeren på kartet (eller høyreklikk) for å se koordinatene til et punkt.
 
