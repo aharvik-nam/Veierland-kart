@@ -1,0 +1,37 @@
+# Turer på Veierland
+
+En app der besøkende på Veierland planlegger en gåtur etter hva de er interessert i, eller velger en av de ferdige turene.
+
+## Språk
+
+### Planlegging
+
+**Planlagt tur**:
+En rundtur til fots som appen setter sammen fra et **Startpunkt**, innom **Stopp** som passer valgte **Interesser**, innenfor tiden man har.
+_Unngå_: Rute, forslag, generert tur
+
+**Interesse**:
+En av fem ting man kan velge å oppleve på tur: historie og kulturminner, bading, mat og kafé, natur og friluft, eller havn og sjø.
+_Unngå_: Kategori, tema
+
+**Sted**:
+Et punkt på øya som hører til nøyaktig én **Interesse** og kan bli et **Stopp**.
+_Unngå_: POI, severdighet, punkt
+
+**Stopp**:
+Et **Sted** som er med i en **Planlagt tur**, med plass i rekkefølgen og et **Opphold**.
+_Unngå_: Waypoint, besøk
+
+**Opphold**:
+Tiden man blir på et **Stopp**, fast per **Interesse**. Den teller med i turens tid.
+_Unngå_: Pause, ventetid
+
+**Startpunkt**:
+Der en **Planlagt tur** starter og slutter: en fergekai på øya eller ens egen posisjon.
+_Unngå_: Utgangspunkt, hjem
+
+### Ferdige turer
+
+**Ferdig tur**:
+En av de faste, navngitte turene med beskrivelse og høydeprofil, hentet fra Veierland-kart.
+_Unngå_: Turforslag, løype

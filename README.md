@@ -1,40 +1,44 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Turer på Veierland
 
-# Run and deploy your AI Studio app
+Planlegg en gåtur på Veierland etter hva dere er interessert i, eller velg en av de ferdige turene.
 
-This contains everything you need to run your app locally.
+- **Planlegg tur:** velg startpunkt (Vestgården, Tangen eller min posisjon), interesser og tid (1–4 t).
+  Appen lager en rundtur langs veier og stier, med stopp, klokkeslett og opphold. Turen kan deles som lenke.
+- **Ferdige turer:** de 6 turene fra den forrige versjonen av appen, med høydeprofil.
+- Hold fingeren på kartet (eller høyreklikk) for å se koordinatene til et punkt.
 
-View your app in AI Studio: https://ai.studio/apps/b6b22ff7-7955-411a-8042-717893b99f9d
+Ordene appen bruker står i [GLOSSARY.md](GLOSSARY.md).
 
-## Run Locally
+## Kom i gang
 
-**Prerequisites:**  Node.js
+```bash
+npm install
+npm run dev      # åpner appen på http://localhost:5173
+npm test         # kjører testene
+npm run build    # lager ferdig versjon i dist/
+```
 
+## Oppbygning
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+| Fil | Innhold |
+| --- | --- |
+| `src/planlegg.ts` | Lager en planlagt tur ut fra startpunkt, interesser og tid |
+| `src/veinett.ts` | Veinettet og korteste vei mellom to punkter |
+| `src/interesser.ts` | De 5 interessene, med farge, ikon og opphold |
+| `src/steder.ts` | Stedene og fergekaiene |
+| `src/lenke.ts` | Delelenke: valgene lagres i nettadressen |
+| `src/App.tsx`, `src/PlanleggTur.tsx`, `src/FerdigeTurer.tsx`, `src/Kart.tsx` | Skjermbildene |
+| `src/data/steder.json` | **Alle steder.** Legg til nye her |
+| `src/data/veinett.json` | Veier og stier fra OpenStreetMap |
+| `src/data/turer.json` | De ferdige turene |
+| `scripts/lag-veinett.mjs` | Henter veinettet på nytt fra OpenStreetMap, uten private veier |
 
-## Sol- og vindforhold (DOM-høydedata)
+## Legge til et sted
 
-Kart-appen viser sol/skygge- og vind/le-lag over hele øya, og sol/le/badetemp
-på hver badeplass. Terrenget ligger i `src/data/dom_grid.json`.
+Legg til en linje i `src/data/steder.json`:
 
-**Ferdig i repoet:** en terreng-fallback bygget fra flood-konturene (Kartverkets
-DTM, bar bakke) — generert med `python scripts/generate_dtm_grid_from_flood.py`.
-Den gir fungerende sol/skygge og landformbasert le med en gang.
+```json
+{ "navn": "Navn på stedet", "interesse": "bading", "beskrivelse": "Kort tekst.", "lat": 59.15, "lng": 10.35 }
+```
 
-**Oppgradering med trær og bygninger (DOM):** for mer presis skygge (skogbelter
-og hus kaster også skygge) last ned DOM (overflatemodell) for Veierland som
-GeoTIFF fra <https://hoydedata.no>, så:
-
-1. `pip install rasterio numpy`
-2. `python scripts/generate_dom_grid.py <sti/til/dom.tif>`  (overskriver samme fil)
-
-Hvis `dom_grid.json` settes til `{"empty": true}` skjuler appen sol/vind-knappene
-automatisk (badetemperatur vises fortsatt). Vær og sjøtemperatur hentes live fra
-MET (api.met.no, ingen nøkkel nødvendig).
+`interesse` er en av `historie`, `bading`, `mat`, `natur` og `havn`. Steder lenger enn 150 m fra en sti blir ikke med i planlagte turer.

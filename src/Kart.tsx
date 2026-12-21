@@ -1,0 +1,166 @@
+import { useEffect, useRef } from 'react';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import { turer, vanskelighetFarge, type Tur } from './ferdigeTurer';
+import { interesse } from './interesser';
+import { steder, type Startpunkt } from './steder';
+import type { PlanlagtTur } from './planlegg';
+
+export type Fane = 'planlegg' | 'ferdige';
+
+type Props = {
+  fane: Fane;
+  valgtTur: Tur | null;
+  velgTur: (id: string) => void;
+  planlagt: PlanlagtTur | null;
+  start: Startpunkt;
+};
+
+const VEIERLAND: L.LatLngTuple = [59.152, 10.35];
+
+export default function Kart({ fane, valgtTur, velgTur, planlagt, start }: Props) {
+  const elRef = useRef<HTMLDivElement>(null);
+  const kartRef = useRef<L.Map | null>(null);
+  const turLagRef = useRef<L.LayerGroup | null>(null);
+  const linjerRef = useRef<Map<string, L.Polyline>>(new Map());
+  const planLagRef = useRef<L.LayerGroup | null>(null);
+  const posisjonRef = useRef<L.CircleMarker | null>(null);
+
+  // Opprett kartet én gang
+  useEffect(() => {
+    const kart = L.map(elRef.current!, { zoomControl: false }).setView(VEIERLAND, 14);
+    L.control.zoom({ position: 'topright' }).addTo(kart);
+
+    L.tileLayer('https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/{z}/{y}/{x}.png', {
+      maxZoom: 18,
+      attribution: '&copy; <a href="https://www.kartverket.no/">Kartverket</a>, &copy; OpenStreetMap',
+    }).addTo(kart);
+
+    const turLag = L.layerGroup();
+    for (const tur of turer) {
+      const linje = L.polyline(tur.linje, { color: '#1f5f4a', weight: 4, opacity: 0.35 })
+        .bindTooltip(tur.navn, { sticky: true })
+        .on('click', () => velgTur(tur.id))
+        .addTo(turLag);
+      linjerRef.current.set(tur.id, linje);
+    }
+    turLagRef.current = turLag;
+
+    for (const sted of steder) {
+      const i = interesse(sted.interesse);
+      const lenke = sted.nettside ? `<br><a href="${sted.nettside}" target="_blank" rel="noreferrer">Nettside</a>` : '';
+      L.circleMarker([sted.lat, sted.lng], { radius: 5, color: '#fff', weight: 2, fillColor: i.farge, fillOpacity: 0.9 })
+        .bindPopup(`<strong>${sted.navn}</strong><br><small>${i.ikon} ${i.navn}</small><p>${sted.beskrivelse}</p>${lenke}`)
+        .addTo(kart);
+    }
+
+    planLagRef.current = L.layerGroup().addTo(kart);
+
+    // Hold fingeren på kartet (eller høyreklikk) for å se koordinatene
+    kart.on('contextmenu', (e: L.LeafletMouseEvent) => {
+      const tekst = `${e.latlng.lat.toFixed(6)}, ${e.latlng.lng.toFixed(6)}`;
+      const knapp = document.createElement('button');
+      knapp.className = 'kopier';
+      knapp.textContent = 'Kopier';
+      knapp.onclick = () => {
+        navigator.clipboard?.writeText(tekst).then(() => (knapp.textContent = 'Kopiert!'));
+      };
+      const innhold = document.createElement('div');
+      innhold.innerHTML = `<strong>Koordinater</strong><br><code>${tekst}</code><br>`;
+      innhold.append(knapp);
+      L.popup().setLatLng(e.latlng).setContent(innhold).openOn(kart);
+    });
+
+    kartRef.current = kart;
+    return () => {
+      kart.remove();
+      linjerRef.current.clear();
+    };
+  }, [velgTur]);
+
+  // Ferdige turer vises bare i sin fane
+  useEffect(() => {
+    const kart = kartRef.current!;
+    const turLag = turLagRef.current!;
+    if (fane === 'ferdige') turLag.addTo(kart);
+    else turLag.remove();
+  }, [fane]);
+
+  // Fremhev valgt ferdig tur
+  useEffect(() => {
+    const kart = kartRef.current;
+    if (!kart || fane !== 'ferdige') return;
+    for (const [id, linje] of linjerRef.current) {
+      const valgt = id === valgtTur?.id;
+      linje.setStyle({
+        color: valgt ? vanskelighetFarge[valgtTur!.vanskelighet] ?? '#1f5f4a' : '#1f5f4a',
+        weight: valgt ? 6 : 4,
+        opacity: valgtTur ? (valgt ? 1 : 0.2) : 0.35,
+      });
+      if (valgt) {
+        linje.bringToFront();
+        kart.fitBounds(linje.getBounds(), { padding: [30, 30] });
+      }
+    }
+  }, [valgtTur, fane]);
+
+  // Tegn planlagt tur med nummererte stopp
+  useEffect(() => {
+    const kart = kartRef.current!;
+    const lag = planLagRef.current!;
+    lag.clearLayers();
+    if (fane !== 'planlegg') return;
+
+    L.marker([start.lat, start.lng], {
+      icon: L.divIcon({ className: 'start-ikon', html: '<span>⚑</span>', iconSize: [30, 30] }),
+    })
+      .bindTooltip(`Start: ${start.navn}`)
+      .addTo(lag);
+    if (!planlagt || planlagt.linje.length < 2) return;
+
+    const linje = L.polyline(planlagt.linje, { color: '#1f5f4a', weight: 5, opacity: 0.9 }).addTo(lag);
+    planlagt.stopp.forEach((s, n) => {
+      const i = interesse(s.sted.interesse);
+      L.marker([s.sted.lat, s.sted.lng], {
+        icon: L.divIcon({
+          className: 'stopp-ikon',
+          html: `<span style="background:${i.farge}">${n + 1}</span>`,
+          iconSize: [26, 26],
+        }),
+      })
+        .bindPopup(`<strong>${n + 1}. ${s.sted.navn}</strong><br><small>${i.ikon} ${i.navn}</small><p>${s.sted.beskrivelse}</p>`)
+        .addTo(lag);
+    });
+    kart.fitBounds(linje.getBounds(), { padding: [30, 30] });
+  }, [planlagt, start, fane]);
+
+  const visMinPosisjon = () => {
+    const kart = kartRef.current;
+    if (!kart || !navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        const pos: L.LatLngTuple = [coords.latitude, coords.longitude];
+        posisjonRef.current?.remove();
+        posisjonRef.current = L.circleMarker(pos, {
+          radius: 8,
+          color: '#fff',
+          weight: 3,
+          fillColor: '#2563eb',
+          fillOpacity: 1,
+        }).addTo(kart);
+        kart.setView(pos, 16);
+      },
+      () => alert('Fikk ikke tilgang til posisjonen din.'),
+      { enableHighAccuracy: true },
+    );
+  };
+
+  return (
+    <div className="kart-wrap">
+      <div ref={elRef} className="kart" />
+      <button className="posisjon-knapp" onClick={visMinPosisjon} title="Vis min posisjon">
+        ◎
+      </button>
+    </div>
+  );
+}

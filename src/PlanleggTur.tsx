@@ -1,0 +1,183 @@
+import { useMemo, useState } from 'react';
+import { interesse, interesser, type InteresseId } from './interesser';
+import { fergekaier } from './steder';
+import { erPaVeierland, type PlanlagtTur, type Valg } from './planlegg';
+import { TIDER, tilLenke } from './lenke';
+
+type Props = {
+  valg: Valg;
+  settValg: (v: Valg) => void;
+  planlagt: PlanlagtTur | null;
+};
+
+export default function PlanleggTur({ valg, settValg, planlagt }: Props) {
+  const [henterPosisjon, setHenterPosisjon] = useState(false);
+  const [melding, setMelding] = useState('');
+
+  // Et nytt valg gir standardforslaget igjen
+  const endre = (endring: Partial<Valg>) => {
+    setMelding('');
+    settValg({ ...valg, variant: 0, ...endring });
+  };
+
+  const veksleInteresse = (id: InteresseId) =>
+    endre({
+      interesser: valg.interesser.includes(id)
+        ? valg.interesser.filter((i) => i !== id)
+        : interesser.map((i) => i.id).filter((i) => i === id || valg.interesser.includes(i)),
+    });
+
+  const brukMinPosisjon = () => {
+    if (!navigator.geolocation) return setMelding('Nettleseren din kan ikke vise posisjon.');
+    setHenterPosisjon(true);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setHenterPosisjon(false);
+        if (!erPaVeierland(coords.latitude, coords.longitude)) {
+          setMelding('Du ser ikke ut til å være på Veierland. Velg en fergekai i stedet.');
+          return;
+        }
+        endre({ start: { id: 'posisjon', navn: 'Min posisjon', lat: coords.latitude, lng: coords.longitude } });
+      },
+      () => {
+        setHenterPosisjon(false);
+        setMelding('Fikk ikke tilgang til posisjonen din.');
+      },
+      { enableHighAccuracy: true },
+    );
+  };
+
+  const delTur = async () => {
+    const url = location.origin + location.pathname + tilLenke(valg);
+    try {
+      if (navigator.share) await navigator.share({ title: 'Tur på Veierland', url });
+      else {
+        await navigator.clipboard.writeText(url);
+        setMelding('Lenken er kopiert.');
+      }
+    } catch {
+      // Brukeren avbrøt delingen
+    }
+  };
+
+  return (
+    <div>
+      <h1>Planlegg tur</h1>
+
+      <h2>Hvor starter dere?</h2>
+      <div className="valg">
+        {fergekaier.map((f) => (
+          <button key={f.id} aria-pressed={valg.start.id === f.id} onClick={() => endre({ start: f })}>
+            {f.navn.replace(/ (fergeleie|fergekai)$/, '')}
+          </button>
+        ))}
+        <button aria-pressed={valg.start.id === 'posisjon'} onClick={brukMinPosisjon} disabled={henterPosisjon}>
+          {henterPosisjon ? 'Henter …' : '◎ Min posisjon'}
+        </button>
+      </div>
+
+      <h2>Hva er dere interessert i?</h2>
+      <div className="valg">
+        {interesser.map((i) => (
+          <button key={i.id} aria-pressed={valg.interesser.includes(i.id)} onClick={() => veksleInteresse(i.id)}>
+            {i.ikon} {i.navn}
+          </button>
+        ))}
+      </div>
+
+      <h2>Hvor mye tid har dere?</h2>
+      <div className="valg">
+        {TIDER.map((t) => (
+          <button key={t} aria-pressed={valg.minutter === t} onClick={() => endre({ minutter: t })}>
+            {t / 60} t
+          </button>
+        ))}
+      </div>
+
+      {melding && <p className="melding">{melding}</p>}
+
+      {!valg.interesser.length ? (
+        <p className="hint">Velg minst én interesse, så lager vi en tur.</p>
+      ) : (
+        planlagt && (
+          <Resultat
+            planlagt={planlagt}
+            startNavn={valg.start.navn}
+            annetForslag={() => settValg({ ...valg, variant: valg.variant + 1 })}
+            delTur={delTur}
+          />
+        )
+      )}
+    </div>
+  );
+}
+
+function Resultat({
+  planlagt,
+  startNavn,
+  annetForslag,
+  delTur,
+}: {
+  planlagt: PlanlagtTur;
+  startNavn: string;
+  annetForslag: () => void;
+  delTur: () => void;
+}) {
+  const startTid = useMemo(() => {
+    const d = new Date();
+    d.setMinutes(Math.ceil(d.getMinutes() / 5) * 5, 0, 0);
+    return d;
+  }, [planlagt]);
+  const klokka = (min: number) =>
+    new Date(startTid.getTime() + min * 60000).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' });
+
+  if (!planlagt.stopp.length) {
+    return <p className="melding">Ingen steder rekkes på denne tiden herfra. Velg mer tid eller andre interesser.</p>;
+  }
+
+  return (
+    <section className="resultat">
+      <dl className="fakta-rad">
+        <div><dt>Lengde</dt><dd>{(planlagt.meter / 1000).toFixed(1).replace('.', ',')} km</dd></div>
+        <div><dt>Tid</dt><dd>{varighet(planlagt.minutter)}</dd></div>
+        <div><dt>Stopp</dt><dd>{planlagt.stopp.length}</dd></div>
+        <div><dt>Tilbake ca.</dt><dd>{klokka(planlagt.minutter)}</dd></div>
+      </dl>
+
+      {planlagt.mangler.length > 0 && (
+        <p className="melding">
+          {planlagt.mangler.map((id) => interesse(id).navn).join(' og ')} rakk vi ikke. Velg mer tid.
+        </p>
+      )}
+
+      <ol className="stopp-liste">
+        <li className="start"><span className="tid">{klokka(0)}</span> Start: {startNavn}</li>
+        {planlagt.stopp.map((s, n) => {
+          const i = interesse(s.sted.interesse);
+          return (
+            <li key={s.sted.navn + n}>
+              <span className="tid">{klokka(s.ankomst)}</span>
+              <span className="nr" style={{ background: i.farge }}>{n + 1}</span>
+              <span>
+                <strong>{s.sted.navn}</strong>
+                <small>{i.ikon} {s.opphold} min</small>
+              </span>
+            </li>
+          );
+        })}
+        <li className="start"><span className="tid">{klokka(planlagt.minutter)}</span> Tilbake: {startNavn}</li>
+      </ol>
+
+      <div className="handlinger">
+        <button onClick={annetForslag}>↻ Vis et annet forslag</button>
+        <button onClick={delTur}>Del tur</button>
+      </div>
+    </section>
+  );
+}
+
+function varighet(min: number) {
+  const t = Math.floor(min / 60);
+  const m = min % 60;
+  return t ? `${t} t ${m} min` : `${m} min`;
+}
