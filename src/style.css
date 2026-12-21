@@ -3,9 +3,12 @@
   --gronn: #0f4c5c;
   --hav: #0f4c5c;
   --korall: #e76f51;
+  /* Mørkere korall til knapper med hvit tekst (kontrast over 4,5) */
+  --korall-mork: #c2492b;
+  --rust: #a84a2c;
   --sand: #efe6d6;
   --tekst: #16323a;
-  --dempet: #5b7a80;
+  --dempet: #4d6b71;
   --linje: #e6dccb;
   --bakgrunn: #fbf7ef;
   --kort: #ffffff;
@@ -59,10 +62,10 @@ body { background: var(--bakgrunn); }
 
 h1 { font-family: var(--serif); font-size: 1.5rem; line-height: 1.15; margin: 0 0 12px; color: var(--hav); }
 
-.topp { margin: 0 0 14px; }
-.topp h1 { font-size: 2rem; margin: 0; line-height: 1.05; }
-.topp p { margin: 4px 0 8px; color: var(--dempet); }
-.topp svg { display: block; width: 100%; height: 24px; }
+.topp { margin: 0 0 12px; }
+.topp h1 { font-size: 1.7rem; margin: 0; line-height: 1.05; }
+.topp p { margin: 2px 0 6px; color: var(--dempet); font-size: 0.92rem; }
+.topp svg { display: block; width: 100%; height: 16px; }
 .topp path { fill: none; stroke-width: 3; stroke: #7fb3bd; }
 .topp path + path { stroke-width: 2; stroke: var(--korall); opacity: 0.6; }
 
@@ -111,7 +114,7 @@ h1 { font-family: var(--serif); font-size: 1.5rem; line-height: 1.15; margin: 0 
 .hoydeprofil svg { width: 100%; height: 80px; display: block; }
 .hoydeprofil polygon { fill: var(--gronn); opacity: 0.7; }
 
-h2 { font-size: 0.72rem; margin: 18px 0 8px; color: #c0603f; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+h2 { font-size: 0.72rem; margin: 18px 0 8px; color: var(--rust); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
 
 .faner { display: flex; gap: 4px; margin: 0 0 8px; padding: 4px; background: var(--sand); border-radius: 999px; }
 .faner button { flex: 1; padding: 9px; border: none; border-radius: 999px; background: none; font: inherit; font-weight: 600; color: var(--dempet); cursor: pointer; }
@@ -119,7 +122,8 @@ h2 { font-size: 0.72rem; margin: 18px 0 8px; color: #c0603f; font-weight: 600; t
 
 .valg { display: flex; flex-wrap: wrap; gap: 6px; }
 .valg button {
-  padding: 8px 12px;
+  min-height: 42px;
+  padding: 8px 14px;
   border: 1px solid var(--linje);
   border-radius: 999px;
   background: var(--kort);
@@ -161,10 +165,6 @@ h2 { font-size: 0.72rem; margin: 18px 0 8px; color: #c0603f; font-weight: 600; t
 .start-ikon span { background: var(--hav); font-size: 16px; }
 .kopier { margin-top: 6px; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--gronn); background: #fff; color: var(--gronn); cursor: pointer; }
 
-.hovedknapper { display: flex; gap: 8px; margin-bottom: 14px; }
-.hovedknapper button { flex: 1; padding: 12px; border: 1px solid var(--gronn); border-radius: 999px; background: var(--kort); color: var(--gronn); font: inherit; font-weight: 700; cursor: pointer; }
-.hovedknapper button:first-child { flex: 1.4; background: var(--korall); border-color: var(--korall); color: #fff; box-shadow: 0 4px 12px rgba(231, 111, 81, 0.35); }
-.hovedknapper button:disabled { opacity: 0.7; }
 
 .statuslinje {
   position: absolute;
@@ -182,7 +182,7 @@ h2 { font-size: 0.72rem; margin: 18px 0 8px; color: #c0603f; font-weight: 600; t
   font-size: 0.9rem;
 }
 .statuslinje span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.statuslinje button { width: 32px; height: 32px; border: none; border-radius: 50%; background: var(--sand); cursor: pointer; }
+.statuslinje button { width: 36px; height: 36px; border: none; border-radius: 50%; background: var(--sand); cursor: pointer; }
 .statuslinje.varsel { background: #fef3c7; }
 .meg-ikon span { display: block; width: 100%; height: 100%; border-radius: 50%; background: #2563eb; border: 4px solid #fff; box-shadow: 0 0 0 8px rgba(37, 99, 235, 0.25), 0 1px 5px rgba(0, 0, 0, 0.4); }
 .fortelling-kort .lukk { float: right; margin: -4px -6px 0 8px; width: 28px; height: 28px; border: none; border-radius: 6px; background: none; font-size: 16px; cursor: pointer; }
@@ -190,7 +190,7 @@ h2 { font-size: 0.72rem; margin: 18px 0 8px; color: #c0603f; font-weight: 600; t
 
 .stopp-liste li.fortelling { padding: 4px 0; font-size: 0.9rem; color: var(--hav); }
 .stopp-liste li.fortelling details { flex: 1; }
-.stopp-liste li.fortelling summary { cursor: pointer; }
+.stopp-liste li.fortelling summary { cursor: pointer; padding: 8px 0; }
 .stopp-liste li.fortelling p { margin: 4px 0 6px; color: var(--tekst); white-space: pre-line; }
 
 .fortelling-kort {
@@ -219,4 +219,34 @@ h2 { font-size: 0.72rem; margin: 18px 0 8px; color: #c0603f; font-weight: 600; t
   .panel { flex: 0 0 380px; margin-top: 0; border-radius: 0; box-shadow: 0 0 24px rgba(0, 0, 0, 0.12); }
   .panel::before { display: none; }
   .posisjon-knapp, .statuslinje { bottom: 20px; }
+}
+
+/* Fast linje nederst i panelet med turen og startknappen */
+.turlinje {
+  position: sticky;
+  bottom: -16px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px -16px -16px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  background: var(--kort);
+  border-top: 1px solid var(--linje);
+  box-shadow: 0 -4px 16px rgba(15, 76, 92, 0.1);
+}
+.turlinje-tekst { flex: 1; min-width: 0; line-height: 1.2; }
+.turlinje-tekst strong { display: block; font-family: var(--serif); font-size: 1.15rem; color: var(--hav); }
+.turlinje-tekst span { font-size: 0.85rem; color: var(--dempet); }
+.turlinje button { height: 48px; border-radius: 999px; font: inherit; font-weight: 700; cursor: pointer; }
+.turlinje .spill { width: 48px; flex: none; border: 1.5px solid var(--hav); background: var(--kort); color: var(--hav); }
+.turlinje .start { padding: 0 20px; border: none; background: var(--korall-mork); color: #fff; box-shadow: 0 4px 12px rgba(194, 73, 43, 0.3); }
+.turlinje .start:disabled { opacity: 0.75; }
+
+.lenkeknapp { padding: 0; border: none; background: none; font: inherit; font-weight: 700; color: var(--hav); text-decoration: underline; cursor: pointer; }
+
+/* På mobil zoomer man med fingrene; knappene tar bare plass */
+@media (max-width: 799px) {
+  .leaflet-control-zoom { display: none; }
+  .fortelling-kort { right: 10px; }
 }

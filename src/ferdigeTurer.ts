@@ -32,7 +32,7 @@ export const turer: Tur[] = turerJson.features.map((f: any) => ({
 }));
 
 export const vanskelighetFarge: Record<string, string> = {
-  Lett: '#16a34a',
-  Middels: '#d97706',
-  Krevende: '#dc2626',
+  Lett: '#15803d',
+  Middels: '#b45309',
+  Krevende: '#b91c1c',
 };

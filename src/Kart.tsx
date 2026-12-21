@@ -41,7 +41,7 @@ type Props = {
   folger: Folger | null;
 };
 
-const VEIERLAND: L.LatLngTuple = [59.152, 10.35];
+const VEIERLAND: L.LatLngBoundsExpression = [[59.133, 10.335], [59.17, 10.368]];
 
 export default function Kart({ fane, valgtTur, velgTur, planlagt, underveis, start, folger }: Props) {
   const elRef = useRef<HTMLDivElement>(null);
@@ -58,7 +58,11 @@ export default function Kart({ fane, valgtTur, velgTur, planlagt, underveis, sta
 
   // Opprett kartet én gang
   useEffect(() => {
-    const kart = L.map(elRef.current!, { zoomControl: false }).setView(VEIERLAND, 14);
+    // Start med hele øya i bildet, litt over arket som dekker bunnen av kartet
+    const kart = L.map(elRef.current!, { zoomControl: false, zoomSnap: 0.5 }).fitBounds(VEIERLAND, {
+      paddingTopLeft: [10, 10],
+      paddingBottomRight: [10, 40],
+    });
     L.control.zoom({ position: 'topright' }).addTo(kart);
 
     L.tileLayer('https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/{z}/{y}/{x}.png', {
@@ -161,6 +165,8 @@ export default function Kart({ fane, valgtTur, velgTur, planlagt, underveis, sta
       .addTo(lag);
     if (!planlagt || planlagt.linje.length < 2) return;
 
+    // Hvit kant under ruten, så den synes godt mot det gule og grønne i kartet
+    L.polyline(planlagt.linje, { color: '#fff', weight: 10, opacity: 0.85, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(lag);
     const linje = L.polyline(planlagt.linje, { color: KORALL, weight: 6, opacity: 0.95, lineCap: 'round', lineJoin: 'round' }).addTo(lag);
     ruteRef.current = linje;
     for (const { fortelling: f } of underveis) {
@@ -181,7 +187,7 @@ export default function Kart({ fane, valgtTur, velgTur, planlagt, underveis, sta
         .bindPopup(`<strong>${n + 1}. ${s.sted.navn}</strong><br><small>${i.ikon} ${i.navn}${s.sted.anbefalt ? ' · ★ Anbefalt' : ''}</small><p>${s.sted.beskrivelse}</p>`)
         .addTo(lag);
     });
-    kart.fitBounds(linje.getBounds(), { paddingTopLeft: [30, 30], paddingBottomRight: [30, 52] });
+    kart.fitBounds(linje.getBounds(), { paddingTopLeft: [30, 30], paddingBottomRight: [30, 52]});
   }, [planlagt, underveis, start, fane]);
 
   // Kartet følger figuren i avspillingen, eller deg selv på tur

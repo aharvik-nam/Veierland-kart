@@ -52,6 +52,9 @@ export default function PlanleggTur({ valg, settValg, planlagt, underveis, spill
     );
   };
 
+  const nesteTid = TIDER.find((t) => t > valg.minutter);
+  const merTid = nesteTid ? () => endre({ minutter: nesteTid }) : null;
+
   const delTur = async () => {
     const url = location.origin + location.pathname + tilLenke(valg);
     try {
@@ -67,7 +70,6 @@ export default function PlanleggTur({ valg, settValg, planlagt, underveis, spill
 
   return (
     <div>
-
       <h2>Hvor starter dere?</h2>
       <div className="valg">
         {fergekaier.map((f) => (
@@ -102,6 +104,11 @@ export default function PlanleggTur({ valg, settValg, planlagt, underveis, spill
 
       {!valg.interesser.length ? (
         <p className="hint">Velg minst én interesse, så lager vi en tur.</p>
+      ) : planlagt && !planlagt.stopp.length ? (
+        <p className="melding">
+          Ingen steder rekkes på denne tiden herfra.{' '}
+          {merTid ? <button className="lenkeknapp" onClick={merTid}>Prøv {nesteTid! / 60} t</button> : 'Velg andre interesser.'}
+        </p>
       ) : (
         planlagt && (
           <Resultat
@@ -110,11 +117,28 @@ export default function PlanleggTur({ valg, settValg, planlagt, underveis, spill
             startNavn={valg.start.navn}
             annetForslag={() => settValg({ ...valg, variant: valg.variant + 1 })}
             delTur={delTur}
-            spillAv={spillAv}
-            startTuren={startTuren}
-            paTur={paTur}
+            merTid={merTid}
+            nesteTid={nesteTid}
           />
         )
+      )}
+
+      {planlagt && planlagt.stopp.length > 0 && (
+        // Fast nederst i panelet, så turen og startknappen alltid er innen rekkevidde
+        <div className="turlinje">
+          <div className="turlinje-tekst">
+            <strong>{varighet(planlagt.minutter)}</strong>
+            <span>
+              {km(planlagt.meter)} · {planlagt.stopp.length} stopp
+            </span>
+          </div>
+          <button className="spill" onClick={spillAv} title="Spill av turen" aria-label="Spill av turen">
+            ▶
+          </button>
+          <button className="start" onClick={startTuren} disabled={paTur}>
+            {paTur ? 'På tur …' : '🚶 Start turen'}
+          </button>
+        </div>
       )}
     </div>
   );
@@ -126,18 +150,16 @@ function Resultat({
   startNavn,
   annetForslag,
   delTur,
-  spillAv,
-  startTuren,
-  paTur,
+  merTid,
+  nesteTid,
 }: {
   planlagt: PlanlagtTur;
   underveis: Underveis[];
   startNavn: string;
   annetForslag: () => void;
   delTur: () => void;
-  spillAv: () => void;
-  startTuren: () => void;
-  paTur: boolean;
+  merTid: (() => void) | null;
+  nesteTid?: number;
 }) {
   const startTid = useMemo(() => {
     const d = new Date();
@@ -153,19 +175,10 @@ function Resultat({
     ...underveis.map((u) => ({ meter: u.meter, fortelling: u.fortelling })),
   ].sort((a, b) => a.meter - b.meter);
 
-  if (!planlagt.stopp.length) {
-    return <p className="melding">Ingen steder rekkes på denne tiden herfra. Velg mer tid eller andre interesser.</p>;
-  }
-
   return (
     <section className="resultat">
-      <div className="hovedknapper">
-        <button onClick={startTuren} disabled={paTur}>{paTur ? 'På tur …' : '🚶 Start turen'}</button>
-        <button onClick={spillAv}>▶ Spill av</button>
-      </div>
-
       <dl className="fakta-rad">
-        <div><dt>Lengde</dt><dd>{(planlagt.meter / 1000).toFixed(1).replace('.', ',')} km</dd></div>
+        <div><dt>Lengde</dt><dd>{km(planlagt.meter)}</dd></div>
         <div><dt>Tid</dt><dd>{varighet(planlagt.minutter)}</dd></div>
         <div><dt>Stopp</dt><dd>{planlagt.stopp.length}</dd></div>
         <div><dt>Tilbake ca.</dt><dd>{klokka(planlagt.minutter)}</dd></div>
@@ -173,7 +186,8 @@ function Resultat({
 
       {planlagt.mangler.length > 0 && (
         <p className="melding">
-          {planlagt.mangler.map((id) => interesse(id).navn).join(' og ')} rakk vi ikke. Velg mer tid.
+          {planlagt.mangler.map((id) => interesse(id).navn).join(' og ')} rakk vi ikke.{' '}
+          {merTid && <button className="lenkeknapp" onClick={merTid}>Prøv {nesteTid! / 60} t</button>}
         </p>
       )}
 
@@ -213,6 +227,10 @@ function Resultat({
       </div>
     </section>
   );
+}
+
+function km(meter: number) {
+  return (meter / 1000).toFixed(1).replace('.', ',') + ' km';
 }
 
 function varighet(min: number) {
