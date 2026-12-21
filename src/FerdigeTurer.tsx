@@ -10,7 +10,6 @@ export default function FerdigeTurer({ valgtTur, velgTur }: Props) {
 
   return (
     <>
-      <h1>Ferdige turer</h1>
       <ul className="tur-liste">
         {turer.map((tur) => (
           <li key={tur.id}>

@@ -1,10 +1,16 @@
 :root {
-  --gronn: #1f5f4a;
-  --tekst: #1e293b;
-  --dempet: #64748b;
-  --linje: #e2e8f0;
-  --bakgrunn: #ffffff;
-  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Skjærgård: havblått, sand og korall */
+  --gronn: #0f4c5c;
+  --hav: #0f4c5c;
+  --korall: #e76f51;
+  --sand: #efe6d6;
+  --tekst: #16323a;
+  --dempet: #5b7a80;
+  --linje: #e6dccb;
+  --bakgrunn: #fbf7ef;
+  --kort: #ffffff;
+  --serif: 'Fraunces', Georgia, serif;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   color: var(--tekst);
 }
 
@@ -19,12 +25,13 @@ body { background: var(--bakgrunn); }
 }
 
 .kart-wrap { position: relative; flex: 0 0 42%; min-height: 0; }
+.leaflet-tile-pane { filter: saturate(0.85) sepia(0.12) brightness(1.03); }
 .kart { position: absolute; inset: 0; }
 
 .posisjon-knapp {
   position: absolute;
   right: 10px;
-  bottom: 20px;
+  bottom: 34px;
   z-index: 1000;
   width: 44px;
   height: 44px;
@@ -39,11 +46,25 @@ body { background: var(--bakgrunn); }
 .panel {
   flex: 1 1 auto;
   overflow-y: auto;
-  padding: 16px;
-  border-top: 1px solid var(--linje);
+  padding: 10px 16px 16px;
+  background: var(--bakgrunn);
+  /* Ligger som et ark over kanten av kartet */
+  position: relative;
+  z-index: 1001;
+  margin-top: -22px;
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.14);
 }
+.panel::before { content: ''; display: block; width: 40px; height: 5px; border-radius: 3px; background: rgba(0, 0, 0, 0.18); margin: 0 auto 10px; }
 
-h1 { font-size: 1.3rem; margin: 0 0 12px; color: var(--gronn); }
+h1 { font-family: var(--serif); font-size: 1.5rem; line-height: 1.15; margin: 0 0 12px; color: var(--hav); }
+
+.topp { margin: 0 0 14px; }
+.topp h1 { font-size: 2rem; margin: 0; line-height: 1.05; }
+.topp p { margin: 4px 0 8px; color: var(--dempet); }
+.topp svg { display: block; width: 100%; height: 24px; }
+.topp path { fill: none; stroke-width: 3; stroke: #7fb3bd; }
+.topp path + path { stroke-width: 2; stroke: var(--korall); opacity: 0.6; }
 
 .tur-liste { list-style: none; margin: 0; padding: 0; }
 .tur-liste button {
@@ -55,9 +76,9 @@ h1 { font-size: 1.3rem; margin: 0 0 12px; color: var(--gronn); }
   margin-bottom: 8px;
   text-align: left;
   font: inherit;
-  background: #f8fafc;
+  background: var(--kort);
   border: 1px solid var(--linje);
-  border-radius: 10px;
+  border-radius: 16px;
   cursor: pointer;
 }
 .tur-liste button:hover { border-color: var(--gronn); }
@@ -76,30 +97,33 @@ h1 { font-size: 1.3rem; margin: 0 0 12px; color: var(--gronn); }
 
 .fakta-rad {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
   gap: 8px;
   margin: 0 0 12px;
 }
 .fakta-rad dt { font-size: 0.75rem; color: var(--dempet); }
-.fakta-rad dd { margin: 0; font-weight: 600; }
+.fakta-rad dd { margin: 0; white-space: nowrap; font-family: var(--serif); font-weight: 600; font-size: 1.1rem; color: var(--hav); }
+.resultat .fakta-rad { background: var(--kort); border: 1px solid var(--sand); border-radius: 16px; padding: 12px; }
 
 .hoydeprofil { margin: 16px 0 0; }
 .hoydeprofil figcaption { font-size: 0.8rem; color: var(--dempet); margin-bottom: 4px; }
 .hoydeprofil svg { width: 100%; height: 80px; display: block; }
 .hoydeprofil polygon { fill: var(--gronn); opacity: 0.7; }
 
-h2 { font-size: 0.85rem; margin: 16px 0 6px; color: var(--dempet); font-weight: 600; }
+h2 { font-size: 0.72rem; margin: 18px 0 8px; color: #c0603f; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
 
-.faner { display: flex; gap: 4px; margin: -4px 0 16px; padding: 4px; background: #f1f5f9; border-radius: 10px; }
-.faner button { flex: 1; padding: 8px; border: none; border-radius: 8px; background: none; font: inherit; font-weight: 600; color: var(--dempet); cursor: pointer; }
-.faner button[aria-pressed='true'] { background: #fff; color: var(--gronn); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+.faner { display: flex; gap: 4px; margin: 0 0 8px; padding: 4px; background: var(--sand); border-radius: 999px; }
+.faner button { flex: 1; padding: 9px; border: none; border-radius: 999px; background: none; font: inherit; font-weight: 600; color: var(--dempet); cursor: pointer; }
+.faner button[aria-pressed='true'] { background: var(--hav); color: #fff; }
 
 .valg { display: flex; flex-wrap: wrap; gap: 6px; }
 .valg button {
   padding: 8px 12px;
   border: 1px solid var(--linje);
   border-radius: 999px;
-  background: #fff;
+  background: var(--kort);
+  color: var(--tekst);
   font: inherit;
   font-size: 0.9rem;
   cursor: pointer;
@@ -112,14 +136,14 @@ h2 { font-size: 0.85rem; margin: 16px 0 6px; color: var(--dempet); font-weight: 
 
 .resultat { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--linje); }
 .stopp-liste { list-style: none; margin: 0; padding: 0; }
-.stopp-liste li { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid #f1f5f9; }
+.stopp-liste li { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--sand); }
 .stopp-liste li.start { color: var(--dempet); font-size: 0.9rem; }
 .stopp-liste .tid { width: 3em; flex: none; font-variant-numeric: tabular-nums; color: var(--dempet); font-size: 0.9rem; }
 .stopp-liste .nr { width: 24px; height: 24px; flex: none; border-radius: 50%; color: #fff; font-size: 0.8rem; font-weight: 700; display: grid; place-items: center; }
 .stopp-liste small { display: block; color: var(--dempet); }
 
 .handlinger { display: flex; gap: 8px; margin-top: 16px; }
-.handlinger button { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--gronn); background: #fff; color: var(--gronn); font: inherit; font-weight: 600; cursor: pointer; }
+.handlinger button { flex: 1; padding: 10px; border-radius: 999px; border: 1px solid var(--gronn); background: #fff; color: var(--gronn); font: inherit; font-weight: 600; cursor: pointer; }
 .handlinger button:last-child { background: var(--gronn); color: #fff; }
 
 .stopp-ikon span, .start-ikon span {
@@ -134,37 +158,37 @@ h2 { font-size: 0.85rem; margin: 16px 0 6px; color: var(--dempet); font-weight: 
   font-size: 13px;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
 }
-.start-ikon span { background: #111827; font-size: 16px; }
+.start-ikon span { background: var(--hav); font-size: 16px; }
 .kopier { margin-top: 6px; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--gronn); background: #fff; color: var(--gronn); cursor: pointer; }
 
 .hovedknapper { display: flex; gap: 8px; margin-bottom: 14px; }
-.hovedknapper button { flex: 1; padding: 12px; border: 1px solid var(--gronn); border-radius: 10px; background: #fff; color: var(--gronn); font: inherit; font-weight: 700; cursor: pointer; }
-.hovedknapper button:first-child { flex: 1.4; background: var(--gronn); color: #fff; }
+.hovedknapper button { flex: 1; padding: 12px; border: 1px solid var(--gronn); border-radius: 999px; background: var(--kort); color: var(--gronn); font: inherit; font-weight: 700; cursor: pointer; }
+.hovedknapper button:first-child { flex: 1.4; background: var(--korall); border-color: var(--korall); color: #fff; box-shadow: 0 4px 12px rgba(231, 111, 81, 0.35); }
 .hovedknapper button:disabled { opacity: 0.7; }
 
 .statuslinje {
   position: absolute;
   left: 10px;
   right: 64px;
-  bottom: 20px;
+  bottom: 34px;
   z-index: 1000;
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 6px 6px 6px 12px;
   background: #fff;
-  border-radius: 10px;
+  border-radius: 999px;
   box-shadow: 0 1px 5px rgba(0, 0, 0, 0.3);
   font-size: 0.9rem;
 }
 .statuslinje span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.statuslinje button { width: 32px; height: 32px; border: none; border-radius: 8px; background: #f1f5f9; cursor: pointer; }
+.statuslinje button { width: 32px; height: 32px; border: none; border-radius: 50%; background: var(--sand); cursor: pointer; }
 .statuslinje.varsel { background: #fef3c7; }
 .meg-ikon span { display: block; width: 100%; height: 100%; border-radius: 50%; background: #2563eb; border: 4px solid #fff; box-shadow: 0 0 0 8px rgba(37, 99, 235, 0.25), 0 1px 5px rgba(0, 0, 0, 0.4); }
 .fortelling-kort .lukk { float: right; margin: -4px -6px 0 8px; width: 28px; height: 28px; border: none; border-radius: 6px; background: none; font-size: 16px; cursor: pointer; }
 .gaende-ikon span { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: #fff; border: 3px solid var(--gronn); font-size: 18px; box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4); }
 
-.stopp-liste li.fortelling { padding: 4px 0; font-size: 0.9rem; color: #78350f; }
+.stopp-liste li.fortelling { padding: 4px 0; font-size: 0.9rem; color: var(--hav); }
 .stopp-liste li.fortelling details { flex: 1; }
 .stopp-liste li.fortelling summary { cursor: pointer; }
 .stopp-liste li.fortelling p { margin: 4px 0 6px; color: var(--tekst); white-space: pre-line; }
@@ -178,18 +202,21 @@ h2 { font-size: 0.85rem; margin: 16px 0 6px; color: var(--dempet); font-weight: 
   max-height: calc(100% - 90px);
   overflow-y: auto;
   padding: 10px 12px;
-  background: #fffbeb;
-  border: 1px solid #fcd34d;
-  border-radius: 10px;
+  background: var(--kort);
+  border: none;
+  border-left: 4px solid var(--korall);
+  border-radius: 14px;
   box-shadow: 0 1px 5px rgba(0, 0, 0, 0.25);
   font-size: 0.9rem;
 }
-.fortelling-kort strong { color: #78350f; }
+.fortelling-kort strong { font-family: var(--serif); font-size: 1.05rem; color: var(--hav); }
 .fortelling-kort p { margin: 4px 0 0; white-space: pre-line; }
 
 /* Større skjerm: panel til venstre, kart til høyre */
 @media (min-width: 800px) {
   .app { flex-direction: row-reverse; }
   .kart-wrap { flex: 1 1 auto; }
-  .panel { flex: 0 0 380px; border-top: none; border-right: 1px solid var(--linje); }
+  .panel { flex: 0 0 380px; margin-top: 0; border-radius: 0; box-shadow: 0 0 24px rgba(0, 0, 0, 0.12); }
+  .panel::before { display: none; }
+  .posisjon-knapp, .statuslinje { bottom: 20px; }
 }

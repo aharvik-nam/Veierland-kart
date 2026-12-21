@@ -67,7 +67,6 @@ export default function PlanleggTur({ valg, settValg, planlagt, underveis, spill
 
   return (
     <div>
-      <h1>Planlegg tur</h1>
 
       <h2>Hvor starter dere?</h2>
       <div className="valg">

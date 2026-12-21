@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
+
 import 'leaflet/dist/leaflet.css';
 import { turer, vanskelighetFarge, type Tur } from './ferdigeTurer';
 import { interesse } from './interesser';
@@ -7,6 +8,11 @@ import { steder, type Startpunkt } from './steder';
 import type { PlanlagtTur } from './planlegg';
 import type { Fortelling, Underveis } from './fortellinger';
 import type { LatLng } from './veinett';
+
+/** Farger i kartet, samme som i style.css */
+const HAV = '#0f4c5c';
+const KORALL = '#e76f51';
+const SAND = '#fbf7ef';
 
 export type Fane = 'planlegg' | 'ferdige';
 
@@ -43,6 +49,7 @@ export default function Kart({ fane, valgtTur, velgTur, planlagt, underveis, sta
   const turLagRef = useRef<L.LayerGroup | null>(null);
   const linjerRef = useRef<Map<string, L.Polyline>>(new Map());
   const planLagRef = useRef<L.LayerGroup | null>(null);
+  const stederLagRef = useRef<L.LayerGroup | null>(null);
   const posisjonRef = useRef<L.CircleMarker | null>(null);
   const ruteRef = useRef<L.Polyline | null>(null);
   const stoppMarkorerRef = useRef<L.Marker[]>([]);
@@ -61,7 +68,7 @@ export default function Kart({ fane, valgtTur, velgTur, planlagt, underveis, sta
 
     const turLag = L.layerGroup();
     for (const tur of turer) {
-      const linje = L.polyline(tur.linje, { color: '#1f5f4a', weight: 4, opacity: 0.35 })
+      const linje = L.polyline(tur.linje, { color: HAV, weight: 4, opacity: 0.35 })
         .bindTooltip(tur.navn, { sticky: true })
         .on('click', () => velgTur(tur.id))
         .addTo(turLag);
@@ -69,13 +76,15 @@ export default function Kart({ fane, valgtTur, velgTur, planlagt, underveis, sta
     }
     turLagRef.current = turLag;
 
+    const stederLag = L.layerGroup().addTo(kart);
     for (const sted of steder) {
       const i = interesse(sted.interesse);
       const lenke = sted.nettside ? `<br><a href="${sted.nettside}" target="_blank" rel="noreferrer">Nettside</a>` : '';
       L.circleMarker([sted.lat, sted.lng], { radius: 5, color: '#fff', weight: 2, fillColor: i.farge, fillOpacity: 0.9 })
         .bindPopup(`<strong>${sted.navn}</strong><br><small>${i.ikon} ${i.navn}${sted.anbefalt ? ' · ★ Anbefalt' : ''}</small><p>${sted.beskrivelse}</p>${lenke}`)
-        .addTo(kart);
+        .addTo(stederLag);
     }
+    stederLagRef.current = stederLag;
 
     planLagRef.current = L.layerGroup().addTo(kart);
 
@@ -109,6 +118,15 @@ export default function Kart({ fane, valgtTur, velgTur, planlagt, underveis, sta
     else turLag.remove();
   }, [fane]);
 
+  // Alle stedene på øya vises bare når ingen tur er tegnet; ellers bare turens egne stopp
+  const visTur = fane === 'planlegg' ? !!planlagt?.stopp.length : !!valgtTur;
+  useEffect(() => {
+    const kart = kartRef.current!;
+    const lag = stederLagRef.current!;
+    if (visTur) lag.remove();
+    else lag.addTo(kart);
+  }, [visTur]);
+
   // Fremhev valgt ferdig tur
   useEffect(() => {
     const kart = kartRef.current;
@@ -116,13 +134,13 @@ export default function Kart({ fane, valgtTur, velgTur, planlagt, underveis, sta
     for (const [id, linje] of linjerRef.current) {
       const valgt = id === valgtTur?.id;
       linje.setStyle({
-        color: valgt ? vanskelighetFarge[valgtTur!.vanskelighet] ?? '#1f5f4a' : '#1f5f4a',
+        color: valgt ? vanskelighetFarge[valgtTur!.vanskelighet] ?? HAV : HAV,
         weight: valgt ? 6 : 4,
         opacity: valgtTur ? (valgt ? 1 : 0.2) : 0.35,
       });
       if (valgt) {
         linje.bringToFront();
-        kart.fitBounds(linje.getBounds(), { padding: [30, 30] });
+        kart.fitBounds(linje.getBounds(), { paddingTopLeft: [30, 30], paddingBottomRight: [30, 52] });
       }
     }
   }, [valgtTur, fane]);
@@ -143,10 +161,10 @@ export default function Kart({ fane, valgtTur, velgTur, planlagt, underveis, sta
       .addTo(lag);
     if (!planlagt || planlagt.linje.length < 2) return;
 
-    const linje = L.polyline(planlagt.linje, { color: '#1f5f4a', weight: 5, opacity: 0.9 }).addTo(lag);
+    const linje = L.polyline(planlagt.linje, { color: KORALL, weight: 6, opacity: 0.95, lineCap: 'round', lineJoin: 'round' }).addTo(lag);
     ruteRef.current = linje;
     for (const { fortelling: f } of underveis) {
-      L.circleMarker([f.lat, f.lng], { radius: 4, color: '#78350f', weight: 2, fillColor: '#fef3c7', fillOpacity: 1 })
+      L.circleMarker([f.lat, f.lng], { radius: 4, color: HAV, weight: 2, fillColor: SAND, fillOpacity: 1 })
         .bindPopup(`<strong>📜 ${f.navn}</strong><p>${f.tekst.replace(/\n+/g, '<br><br>')}</p>`)
         .addTo(lag);
     }
@@ -163,7 +181,7 @@ export default function Kart({ fane, valgtTur, velgTur, planlagt, underveis, sta
         .bindPopup(`<strong>${n + 1}. ${s.sted.navn}</strong><br><small>${i.ikon} ${i.navn}${s.sted.anbefalt ? ' · ★ Anbefalt' : ''}</small><p>${s.sted.beskrivelse}</p>`)
         .addTo(lag);
     });
-    kart.fitBounds(linje.getBounds(), { padding: [30, 30] });
+    kart.fitBounds(linje.getBounds(), { paddingTopLeft: [30, 30], paddingBottomRight: [30, 52] });
   }, [planlagt, underveis, start, fane]);
 
   // Kartet følger figuren i avspillingen, eller deg selv på tur
@@ -174,7 +192,7 @@ export default function Kart({ fane, valgtTur, velgTur, planlagt, underveis, sta
         folgerRef.current.remove();
         folgerRef.current = null;
         stoppMarkorerRef.current.forEach((m) => m.closeTooltip());
-        if (ruteRef.current) kart.fitBounds(ruteRef.current.getBounds(), { padding: [30, 30] });
+        if (ruteRef.current) kart.fitBounds(ruteRef.current.getBounds(), { paddingTopLeft: [30, 30], paddingBottomRight: [30, 52] });
       }
       forrigeStoppRef.current = null;
       return;

@@ -109,6 +109,14 @@ export default function App() {
         folger={folger}
       />
       <aside className="panel">
+        <header className="topp">
+          <h1>Veierland</h1>
+          <p>Lag en rundtur på øya – til badeplasser, kafeer og kulturminner.</p>
+          <svg viewBox="0 0 400 26" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 12 Q 25 2 50 12 T 100 12 T 150 12 T 200 12 T 250 12 T 300 12 T 350 12 T 400 12" />
+            <path d="M0 21 Q 25 11 50 21 T 100 21 T 150 21 T 200 21 T 250 21 T 300 21 T 350 21 T 400 21" />
+          </svg>
+        </header>
         <nav className="faner">
           <button aria-pressed={fane === 'planlegg'} onClick={() => setFane('planlegg')}>
             Planlegg tur
