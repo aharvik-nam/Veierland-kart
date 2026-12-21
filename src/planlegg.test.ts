@@ -87,4 +87,14 @@ describe('planleggTur med lite veinett', () => {
     );
     expect(tur.stopp.map((s) => s.sted.navn)).toEqual(['Nær']);
   });
+
+  it('velger anbefalte steder foran nærmere når tiden rekker', () => {
+    const steder = [sted('Nær', 10.0175, 'bading'), { ...sted('Anbefalt', 10.035, 'bading'), anbefalt: true }];
+    // Anbefalt: 4000 m (60 min) + 30 min bading = 90 min, og begge får ikke plass på 100 min
+    const lang = planleggTur({ start, interesser: ['bading'], minutter: 100, variant: 0 }, steder, graf);
+    expect(lang.stopp.map((s) => s.sted.navn)).toEqual(['Anbefalt']);
+    // På 1 t rekkes bare det nære
+    const kort = planleggTur({ start, interesser: ['bading'], minutter: 60, variant: 0 }, steder, graf);
+    expect(kort.stopp.map((s) => s.sted.navn)).toEqual(['Nær']);
+  });
 });

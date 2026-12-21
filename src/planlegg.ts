@@ -65,8 +65,8 @@ export function planleggTur(valg: Valg, steder: Sted[] = alleSteder, graf: Graf 
   const besokt = new Set<number>();
   let rute = [0, 0];
 
-  // Beste sted å sette inn blant `aktuelle`, som fortsatt får plass i tiden
-  const besteInnsetting = (aktuelle: number[]) => {
+  // Billigste sted å sette inn blant `aktuelle`, som fortsatt får plass i tiden
+  const billigsteInnsetting = (aktuelle: number[]) => {
     let beste: { rute: number[]; poeng: number } | null = null;
     const forTid = tid(rute);
     for (const k of aktuelle) {
@@ -81,6 +81,10 @@ export function planleggTur(valg: Valg, steder: Sted[] = alleSteder, graf: Graf 
     }
     return beste?.rute ?? null;
   };
+
+  // Anbefalte steder går foran nærmere steder når tiden rekker
+  const besteInnsetting = (aktuelle: number[]) =>
+    billigsteInnsetting(aktuelle.filter((k) => punkter[k].sted?.anbefalt)) ?? billigsteInnsetting(aktuelle);
 
   const settInn = (ny: number[]) => {
     rute = forbedreRekkefolge(ny, tid);

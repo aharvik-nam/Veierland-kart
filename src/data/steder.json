@@ -33,6 +33,7 @@
     "navn": "Hvervodden",
     "interesse": "bading",
     "beskrivelse": "Øyas største badeplass, sør på øya. Sandbunn og brygge.",
+    "anbefalt": true,
     "lat": 59.145489,
     "lng": 10.35136
   },

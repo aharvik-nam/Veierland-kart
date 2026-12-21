@@ -18,6 +18,10 @@ _Unngå_: Kategori, tema
 Et punkt på øya som hører til nøyaktig én **Interesse** og kan bli et **Stopp**.
 _Unngå_: POI, severdighet, punkt
 
+**Anbefalt sted**:
+Et **Sted** som er verdt en omvei, og som velges foran nærmere **Steder** med samme **Interesse** når tiden rekker.
+_Unngå_: Favoritt, høydepunkt, prioritert
+
 **Stopp**:
 Et **Sted** som er med i en **Planlagt tur**, med plass i rekkefølgen og et **Opphold**.
 _Unngå_: Waypoint, besøk

@@ -7,6 +7,8 @@ export type Sted = {
   interesse: InteresseId;
   beskrivelse: string;
   nettside?: string;
+  /** Velges foran nærmere steder med samme interesse når tiden rekker */
+  anbefalt?: boolean;
   lat: number;
   lng: number;
 };

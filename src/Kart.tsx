@@ -50,7 +50,7 @@ export default function Kart({ fane, valgtTur, velgTur, planlagt, start }: Props
       const i = interesse(sted.interesse);
       const lenke = sted.nettside ? `<br><a href="${sted.nettside}" target="_blank" rel="noreferrer">Nettside</a>` : '';
       L.circleMarker([sted.lat, sted.lng], { radius: 5, color: '#fff', weight: 2, fillColor: i.farge, fillOpacity: 0.9 })
-        .bindPopup(`<strong>${sted.navn}</strong><br><small>${i.ikon} ${i.navn}</small><p>${sted.beskrivelse}</p>${lenke}`)
+        .bindPopup(`<strong>${sted.navn}</strong><br><small>${i.ikon} ${i.navn}${sted.anbefalt ? ' · ★ Anbefalt' : ''}</small><p>${sted.beskrivelse}</p>${lenke}`)
         .addTo(kart);
     }
 
@@ -128,7 +128,7 @@ export default function Kart({ fane, valgtTur, velgTur, planlagt, start }: Props
           iconSize: [26, 26],
         }),
       })
-        .bindPopup(`<strong>${n + 1}. ${s.sted.navn}</strong><br><small>${i.ikon} ${i.navn}</small><p>${s.sted.beskrivelse}</p>`)
+        .bindPopup(`<strong>${n + 1}. ${s.sted.navn}</strong><br><small>${i.ikon} ${i.navn}${s.sted.anbefalt ? ' · ★ Anbefalt' : ''}</small><p>${s.sted.beskrivelse}</p>`)
         .addTo(lag);
     });
     kart.fitBounds(linje.getBounds(), { padding: [30, 30] });

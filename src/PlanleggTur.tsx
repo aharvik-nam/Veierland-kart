@@ -160,7 +160,7 @@ function Resultat({
               <span className="nr" style={{ background: i.farge }}>{n + 1}</span>
               <span>
                 <strong>{s.sted.navn}</strong>
-                <small>{i.ikon} {s.opphold} min</small>
+                <small>{i.ikon} {s.opphold} min{s.sted.anbefalt && ' · ★ Anbefalt'}</small>
               </span>
             </li>
           );

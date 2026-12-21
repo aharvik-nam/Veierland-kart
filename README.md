@@ -4,7 +4,7 @@ Planlegg en gåtur på Veierland etter hva dere er interessert i, eller velg en 
 
 - **Planlegg tur:** velg startpunkt (Vestgården, Tangen eller min posisjon), interesser og tid (1–4 t).
   Appen lager en rundtur langs veier og stier, med stopp, klokkeslett og opphold. Turen kan deles som lenke.
-- **Ferdige turer:** de 6 turene fra den forrige versjonen av appen, med høydeprofil.
+- **Ferdige turer:** de 6 turene fra [Veierland-kart](https://github.com/aharvik-nam/Veierland-kart), med høydeprofil.
 - Hold fingeren på kartet (eller høyreklikk) for å se koordinatene til et punkt.
 
 Ordene appen bruker står i [GLOSSARY.md](GLOSSARY.md).
@@ -40,5 +40,7 @@ Legg til en linje i `src/data/steder.json`:
 ```json
 { "navn": "Navn på stedet", "interesse": "bading", "beskrivelse": "Kort tekst.", "lat": 59.15, "lng": 10.35 }
 ```
+
+Legg til `"anbefalt": true` for steder som er verdt en omvei. De velges foran nærmere steder når tiden rekker.
 
 `interesse` er en av `historie`, `bading`, `mat`, `natur` og `havn`. Steder lenger enn 150 m fra en sti blir ikke med i planlagte turer.
