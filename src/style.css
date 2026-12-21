@@ -399,3 +399,11 @@ h2 { font-size: 0.72rem; margin: 18px 0 8px; color: var(--rust); font-weight: 70
   font-weight: 600;
   cursor: pointer;
 }
+
+/* Avhuking av stopp */
+.stopp-liste button.nr { border: none; padding: 0; font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; width: 32px; height: 32px; margin: -4px; box-shadow: 0 0 0 3px var(--bakgrunn) inset; }
+.stopp-liste li.besokt button.nr { background: #15803d !important; box-shadow: none; font-size: 1rem; }
+.stopp-liste li.besokt strong { color: var(--dempet); text-decoration: line-through; text-decoration-color: rgba(77, 107, 113, 0.5); }
+.avhuking { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 12px 0 0; color: var(--dempet); font-size: 0.9rem; }
+.stopp-ikon.besokt span { filter: saturate(0.35); opacity: 0.75; }
+.stopp-ikon.besokt i { background: #15803d !important; color: #fff !important; font-style: normal; font-size: 11px; font-weight: 700; }

@@ -348,6 +348,12 @@
     "lng": 10.348989
   },
   {
+    "navn": "Spinnehjul og bly",
+    "tekst": "Her har Kim Eilertsen funnet et lite spinnehjul i bly og en bit sammenbrettet bly med metalldetektor. Spinnehjulet satt nederst på en håndtein og ble brukt til å spinne ull til garn.",
+    "lat": 59.1517,
+    "lng": 10.3443
+  },
+  {
     "navn": "Svenskeglova",
     "tekst": "Et svensk ektepar slo seg ned her for en kortere tid, antagelig rundt århundreskiftet – våre tidligere fremmedarbeidere.",
     "lat": 59.162416,
@@ -394,5 +400,17 @@
     "tekst": "Den vestre gården – navnsatt i forhold til Alby. Skriftlig belegg fra 1398.",
     "lat": 59.164497,
     "lng": 10.344303
+  },
+  {
+    "navn": "Vikinggraven på Vestgården",
+    "tekst": "Her lå det en rund gravhaug. Den er helt borte nå, men rundt 1885 ble det gjort et mannsgravfunn fra vikingtiden her – regnet som det viktigste arkeologiske funnet på Veierland.",
+    "lat": 59.16254,
+    "lng": 10.347945
+  },
+  {
+    "navn": "Vinkrukka på havbunnen",
+    "tekst": "Ute i sjøen her er det funnet en vinkrukke av en type som var vanlig rundt Middelhavet – 21 cm høy, med smal hals og to vulster rundt. Den forteller om skip som seilte langt, og om last som aldri kom fram.",
+    "lat": 59.1678,
+    "lng": 10.3527
   }
 ]

@@ -54,6 +54,8 @@ type Props = {
   endreSted: (id: string, leggTil: boolean) => void;
   /** Når man trykker på et sted i kartet */
   stedTrykket: () => void;
+  /** Stedene som er huket av i dag */
+  besokt: Set<string>;
 };
 
 const VEIERLAND: L.LatLngBoundsExpression = [[59.133, 10.335], [59.17, 10.368]];
@@ -187,11 +189,7 @@ export default function Kart(props: Props) {
       const farge = interesse(sted.interesse).farge;
       const icon =
         n !== undefined
-          ? L.divIcon({
-              className: 'stopp-ikon',
-              html: `<span style="background:${farge}">${n + 1}<i style="color:${farge}">${ikonHtml(sted.interesse, 10)}</i></span>`,
-              iconSize: [30, 30],
-            })
+          ? stoppIkon(sted, n, sist.current.besokt.has(sted.id))
           : L.divIcon({
               className: harTur ? 'sted-ikon bleik' : 'sted-ikon',
               html: `<span style="background:${farge}">${ikonHtml(sted.interesse, harTur ? 12 : 15)}</span>`,
@@ -247,6 +245,16 @@ export default function Kart(props: Props) {
       return kort;
     }
   }, [planlagt, fane, valgtTur]);
+
+  // Avhukede stopp får en hake, uten å tegne stedene på nytt (så åpne kort blir stående)
+  const { besokt } = props;
+  useEffect(() => {
+    if (fane !== 'planlegg' || !planlagt) return;
+    stoppMarkorerRef.current.forEach((m, n) => {
+      const sted = planlagt.stopp[n]?.sted;
+      if (sted) m.setIcon(stoppIkon(sted, n, besokt.has(sted.id)));
+    });
+  }, [besokt, planlagt, fane]);
 
   // Fremhev valgt ferdig tur
   useEffect(() => {
@@ -408,5 +416,17 @@ function lagKlyngeIkon(klynge: L.MarkerCluster) {
     className: bleik ? 'klynge-ikon bleik' : 'klynge-ikon',
     html: `<span style="--farge:${farge}">${enType ? ikonHtml(enType, 12) : ''}<b>${antall}</b></span>`,
     iconSize: bleik ? [30, 30] : [36, 36],
+  });
+}
+
+/** Nummerert ikon for et stopp på turen, med type – eller en hake når det er besøkt */
+function stoppIkon(sted: Sted, n: number, besokt: boolean) {
+  const farge = interesse(sted.interesse).farge;
+  return L.divIcon({
+    className: besokt ? 'stopp-ikon besokt' : 'stopp-ikon',
+    html: besokt
+      ? `<span style="background:${farge}">${n + 1}<i>✓</i></span>`
+      : `<span style="background:${farge}">${n + 1}<i style="color:${farge}">${ikonHtml(sted.interesse, 10)}</i></span>`,
+    iconSize: [30, 30],
   });
 }

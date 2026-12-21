@@ -14,11 +14,13 @@ type Props = {
   planlagt: PlanlagtTur | null;
   underveis: Underveis[];
   fjernSted: (id: string) => void;
+  /** Avhuking av stopp, på tur eller når noe er huket av i dag; ellers null */
+  avhuking: { besokt: Set<string>; veksle: (id: string) => void; nullstill: () => void; antall: number } | null;
   /** Gjør plass til kartet for å velge steder der */
   velgIKart: () => void;
 };
 
-export default function PlanleggTur({ valg, settValg, planlagt, underveis, fjernSted, velgIKart }: Props) {
+export default function PlanleggTur({ valg, settValg, planlagt, underveis, fjernSted, velgIKart, avhuking }: Props) {
   const [henterPosisjon, setHenterPosisjon] = useState(false);
   const [melding, setMelding] = useState('');
 
@@ -142,6 +144,7 @@ export default function PlanleggTur({ valg, settValg, planlagt, underveis, fjern
           merTid={merTid}
           nesteTid={nesteTid}
           fjernSted={fjernSted}
+          avhuking={avhuking}
         />
       )}
     </div>
@@ -157,6 +160,7 @@ function Resultat({
   merTid,
   nesteTid,
   fjernSted,
+  avhuking,
 }: {
   planlagt: PlanlagtTur;
   underveis: Underveis[];
@@ -166,6 +170,7 @@ function Resultat({
   merTid: (() => void) | null;
   nesteTid?: number;
   fjernSted: (id: string) => void;
+  avhuking: Props['avhuking'];
 }) {
   const startNavn = valg.start.navn;
   const startTid = useMemo(() => {
@@ -222,9 +227,22 @@ function Resultat({
           const { stopp: s, n } = rad;
           const i = interesse(s.sted.interesse);
           return (
-            <li key={s.sted.navn + n}>
+            <li key={s.sted.navn + n} className={avhuking?.besokt.has(s.sted.id) ? 'besokt' : undefined}>
               <span className="tid">{klokka(s.ankomst)}</span>
-              <span className="nr" style={{ background: i.farge }}>{n + 1}</span>
+              {avhuking ? (
+                <button
+                  className="nr huk"
+                  style={{ background: i.farge }}
+                  aria-pressed={avhuking.besokt.has(s.sted.id)}
+                  aria-label={`${s.sted.navn}: ${avhuking.besokt.has(s.sted.id) ? 'besøkt' : 'ikke besøkt ennå'}`}
+                  title={avhuking.besokt.has(s.sted.id) ? 'Fjern haken' : 'Huk av som besøkt'}
+                  onClick={() => avhuking.veksle(s.sted.id)}
+                >
+                  {avhuking.besokt.has(s.sted.id) ? '✓' : n + 1}
+                </button>
+              ) : (
+                <span className="nr" style={{ background: i.farge }}>{n + 1}</span>
+              )}
               <span>
                 <strong>{s.sted.navn}</strong>
                 <small>
@@ -239,6 +257,18 @@ function Resultat({
         })}
         <li className="start"><span className="tid">{klokka(planlagt.minutter)}</span> Tilbake: {startNavn}</li>
       </ol>
+      {avhuking && (
+        <p className="avhuking">
+          {avhuking.antall
+            ? `${avhuking.antall} av ${planlagt.stopp.length} stopp besøkt i dag.`
+            : 'Stoppene hukes av når dere kommer fram – eller trykk på nummeret.'}
+          {avhuking.antall > 0 && (
+            <button className="lenkeknapp" onClick={avhuking.nullstill}>
+              Fjern hakene
+            </button>
+          )}
+        </p>
+      )}
 
       <div className="handlinger">
         {!valg.egne && <button onClick={annetForslag}>↻ Vis et annet forslag</button>}

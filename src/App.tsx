@@ -13,6 +13,7 @@ import { UTENFOR_RUTEN } from './paTur';
 import { brukArk } from './brukArk';
 import TurLinje from './TurLinje';
 import { avstandTekst, km } from './format';
+import { brukBesokt } from './besokt';
 import { brukHjemskjerm } from './brukHjemskjerm';
 import { Ikon } from './ikoner';
 import {
@@ -88,6 +89,19 @@ export default function App() {
     startPaTur();
   };
 
+  // Avhuking: stopp man kommer til på tur, hukes av av seg selv
+  const { besokt, merk: merkBesokt, veksle: veksleBesokt, nullstill: nullstillBesokt } = brukBesokt();
+  const vedStopp = paTur?.status?.vedStopp ?? null;
+  const vedSted = vedStopp !== null ? planlagt?.stopp[vedStopp]?.sted.id ?? null : null;
+  useEffect(() => {
+    if (vedSted && !besokt.has(vedSted)) {
+      merkBesokt(vedSted);
+      navigator.vibrate?.([80, 60, 80]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vedSted]);
+  const antallBesokt = planlagt?.stopp.filter((s) => besokt.has(s.sted.id)).length ?? 0;
+
   // Opplesning: fortellinger som dukker opp på tur, leses høyt av seg selv
   const [lydPa, setLydPa] = useState(lagretOpplesning);
   const [leserOpp, setLeserOpp] = useState(false);
@@ -140,7 +154,8 @@ export default function App() {
     let varsel = false;
     if (paTur.feil) [status, varsel] = [paTur.feil, true];
     else if (s && s.avvik > UTENFOR_RUTEN) [status, varsel] = [`Du er ${avstandTekst(s.avvik)} fra ruten`, true];
-    else if (s && s.vedStopp !== null) status = `Du er ved ${s.vedStopp + 1}. ${planlagt.stopp[s.vedStopp].sted.navn}`;
+    else if (s && s.vedStopp !== null)
+      status = `✓ ${s.vedStopp + 1}. ${planlagt.stopp[s.vedStopp].sted.navn} · ${antallBesokt} av ${planlagt.stopp.length}`;
     else if (s && s.nesteStopp !== null)
       status = `Neste: ${s.nesteStopp + 1}. ${planlagt.stopp[s.nesteStopp].sted.navn} · ${avstandTekst(s.igjen)} · ca. ${s.minutterIgjen} min`;
     else if (s && s.igjen < 50) status = 'Fremme! Turen er ferdig.';
@@ -179,6 +194,7 @@ export default function App() {
         tilpass={!fraKart}
         endreSted={endreSted}
         stedTrykket={() => ark.settHoyde('lav')}
+        besokt={besokt}
       />
       <aside
         className={`panel ark-${ark.hoyde}${ark.drar ? ' drar' : ''}`}
@@ -219,6 +235,11 @@ export default function App() {
               underveis={underveis}
               fjernSted={(id) => endreSted(id, false)}
               velgIKart={() => ark.settHoyde('lav')}
+              avhuking={
+                paTur || antallBesokt
+                  ? { besokt, veksle: veksleBesokt, nullstill: nullstillBesokt, antall: antallBesokt }
+                  : null
+              }
             />
           ) : (
             <FerdigeTurer valgtTur={valgtTur} velgTur={velgTur} />

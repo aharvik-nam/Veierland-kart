@@ -104,11 +104,11 @@
     "lng": 10.348116
   },
   {
-    "navn": "Alby, Gravhaug",
+    "navn": "Alby, gravhauger",
     "interesse": "historie",
-    "beskrivelse": "Gravhaug, diameter 4m, høyde 0,3m med søkk i midten. Bygd av jord. En av to fredede gravhauger fra jernalderen på Alby. I nærheten er det funnet en særlig interessant kvinnegrav fra folkevandringstiden (400–600 e.Kr.) med en bøylespenne, to leirkrukker, en krumkniv og et spinnehjul – tydelige tegn på helårs bosetning allerede på denne tiden. Askeladden ID 78210.",
-    "lat": 59.163823,
-    "lng": 10.348999
+    "beskrivelse": "To fredede gravhauger fra jernalderen, bygd av jord – den ene 4 m bred med søkk i midten, den andre 3 m og regelmessig kuplet. I nærheten er det funnet en kvinnegrav fra folkevandringstiden (400–600 e.Kr.) med bøylespenne, leirkrukker, krumkniv og spinnehjul, og en stormannsgrav fra tidlig vikingtid med en spenne fra Hedeby i Danmark, hesteskjelett og spydrester. Askeladden ID 78210 og 29753.",
+    "lat": 59.163586,
+    "lng": 10.349158
   },
   {
     "navn": "Vestgården, Gravrøys",
@@ -118,13 +118,6 @@
     "lng": 10.34858
   },
   {
-    "navn": "Alby, Gravhaug",
-    "interesse": "historie",
-    "beskrivelse": "Gravhaug, diameter 3m, høyde 0,5–0,7m. Regelmessig rund og kuplet haug. Bygd av jord. En av to fredede gravhauger fra jernalderen på Alby. En stormannsgrav fra tidlig vikingtid (800-tallet) er knyttet til dette området – funnet inneholdt en spenne med elefant-ornamenter fra Hedeby i Danmark, hestelskjelett og spydrester. I 1897 ble det under pløying funnet en armring i bronse fra vikingtiden. Askeladden ID 29753.",
-    "lat": 59.163349,
-    "lng": 10.349318
-  },
-  {
     "navn": "Vestgården, Gravrøys (mannsgravfunn)",
     "interesse": "historie",
     "beskrivelse": "Langaktig røys på kronen av berget, trolig opprinnelig rund. Uklart markert, utkastet. Bygget av middels stor rundkamp og bruddstein. Krateri i midten (3×3m, dybde 0,6m). L 12m, br 8m, h 0,3–1m. Da gjerde ble satt opp ca. 1935, ble røysa utkastet og man fant gjenstand (C18715). Askeladden ID 11683.",
@@ -132,59 +125,10 @@
     "lng": 10.348452
   },
   {
-    "navn": "Vestgården, Gravhaug (vikingtid – fjernet)",
-    "interesse": "historie",
-    "beskrivelse": "Rundhaug, nå helt fjernet. Ca. 1885 ble det her gjort et mannsgravfunn fra vikingtiden – regnet som det viktigste arkeologiske funnet på Veierland. Askeladden ID 58470.",
-    "lat": 59.16254,
-    "lng": 10.347945
-  },
-  {
-    "navn": "Løsfunn: Engelsk middelaldersmynt",
-    "interesse": "historie",
-    "beskrivelse": "Engelsk sølvmynt (longcross) fra kong Edward I (1272–1307), funnet med metalldetektor. Mynten er knyttet til Krika-området og antyder at folk fra øya deltok i den etablerte handelen mellom Tønsberg og England – muligens som mannskap på kongens skip. Høymiddelalder. Askeladden ID 222472.",
-    "lat": 59.156468,
-    "lng": 10.355122
-  },
-  {
-    "navn": "Løsfunn: Spinnehjul i kobberlegering",
-    "interesse": "historie",
-    "beskrivelse": "Spinnehjul i kobberlegering. Askeladden ID 247775.",
-    "lat": 59.1567,
-    "lng": 10.354432
-  },
-  {
     "navn": "Krika",
     "interesse": "historie",
-    "beskrivelse": "Krika (norrønt: kriki, «den innerste kroken i en bukt») ble øyas femte gård, skilt ut fra Vestgården en gang under middelalderen, men før 1398. En engelsk sølvmynt fra kong Edward I (1272–1307) funnet her antyder at folk fra øya deltok i handelen mellom Tønsberg og England. Det er også funnet en liten slaggbit som kan tyde på smedvirksomhet i området.",
+    "beskrivelse": "Krika (norrønt: kriki, «den innerste kroken i en bukt») ble øyas femte gård, skilt ut fra Vestgården en gang under middelalderen, men før 1398. En engelsk sølvmynt fra kong Edward I (1272–1307) funnet her antyder at folk fra øya deltok i handelen mellom Tønsberg og England. Det er også funnet et spinnehjul i kobberlegering og en liten slaggbit som kan tyde på smedvirksomhet i området.",
     "lat": 59.1564,
     "lng": 10.3546
-  },
-  {
-    "navn": "Løsfunn: Slaggbit (Krika)",
-    "interesse": "historie",
-    "beskrivelse": "Liten slaggbit, mulig renneslagg. Største mål 24mm. Kan tyde på smedvirksomhet i Krika-området. Askeladden ID 250230.",
-    "lat": 59.156402,
-    "lng": 10.354596
-  },
-  {
-    "navn": "Løsfunn: Spinnehjul i bly",
-    "interesse": "historie",
-    "beskrivelse": "Spinnehjul i bly, kjegleformet med lett hvelving. Største diameter 22mm, høyde 10mm. Funnet av Kim Eilertsen. Askeladden ID 238144.",
-    "lat": 59.152003,
-    "lng": 10.344018
-  },
-  {
-    "navn": "Løsfunn: Sammenbrettet bly",
-    "interesse": "historie",
-    "beskrivelse": "Sammenbrettet bly. Funnet av Kim Eilertsen med metalldetektor. Askeladden ID 238146.",
-    "lat": 59.151387,
-    "lng": 10.344518
-  },
-  {
-    "navn": "Marint løsfunn: Keramikkrukke",
-    "interesse": "historie",
-    "beskrivelse": "Funn under vann: Vinkrukke av en type vanlig i middelhavslandene. 21,3 cm høy, 14,3 cm i største diameter. Hals ca 3 cm diameter, 5 cm høy med to omløpende vulster. Askeladden ID 133205.",
-    "lat": 59.16781,
-    "lng": 10.35272
   }
 ]

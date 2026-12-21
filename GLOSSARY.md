@@ -46,6 +46,10 @@ _Unngå_: Trivia, stedsnavn, funfact
 Mens man går en **Planlagt tur** med telefonen: appen følger posisjonen, viser neste **Stopp** og hvor langt det er igjen, og viser hver **Fortelling** én gang når man kommer forbi – og leser den høyt, hvis opplesning er slått på.
 _Unngå_: Navigasjon, GPS-modus, live
 
+**Besøkt**:
+Et **Stopp** man har vært innom i dag. Det hukes av når man kommer fram **På tur**, eller for hånd i listen, og huskes ut dagen.
+_Unngå_: Ferdig, sjekket inn
+
 **Opplesning**:
 At en **Fortelling** leses høyt med telefonens talestemme, av seg selv **På tur** eller med «Les opp».
 _Unngå_: Lydguide, tale, TTS
