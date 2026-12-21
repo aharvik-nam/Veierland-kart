@@ -32,7 +32,7 @@
   {
     "navn": "Hvervodden",
     "interesse": "bading",
-    "beskrivelse": "Øyas største badeplass, sør på øya. Sandbunn og brygge.",
+    "beskrivelse": "Øyas største badeplass, sør på øya. Sandbunn og brygge. Et vakkert sted – i det fjerne ser du Stauper.",
     "anbefalt": true,
     "lat": 59.145489,
     "lng": 10.35136
@@ -83,9 +83,16 @@
     "lng": 10.37228
   },
   {
-    "navn": "Teltplass (Kjølholmen)",
+    "navn": "Kjølholmåsen",
     "interesse": "natur",
-    "beskrivelse": "Teltplass markert på turkart fra 1984 ved Kjølholmen nordøst. Regulert friluftsområde med plass til telt, avtrede og søppeldunker. Kilde: natur/miljø-utredningen 1984.",
+    "beskrivelse": "Øyas høyeste punkt, ca. 54 moh. Verdt en gåtur opp.",
+    "lat": 59.15981,
+    "lng": 10.36039
+  },
+  {
+    "navn": "Kjølholmen teltplass",
+    "interesse": "natur",
+    "beskrivelse": "Teltplasser blant eik og andre løvtrær, ved Kjølholmen nordøst på øya. Regulert friluftsområde med avtrede og søppeldunker.",
     "lat": 59.164907,
     "lng": 10.360179
   },
