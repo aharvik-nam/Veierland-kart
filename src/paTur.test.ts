@@ -5,7 +5,7 @@ import type { Sted } from './steder';
 
 // Ca. 1000 m østover til et badested, og samme vei tilbake
 const ost = 10.0175;
-const sted: Sted = { navn: 'Badestedet', interesse: 'bading', beskrivelse: '', lat: 59, lng: ost };
+const sted: Sted = { id: 'sted', navn: 'Badestedet', interesse: 'bading', beskrivelse: '', lat: 59, lng: ost };
 const tur: PlanlagtTur = {
   stopp: [{ sted, ankomst: 15, meter: 1000, opphold: 30 }],
   linje: [[59, 10], [59, ost], [59, 10]],

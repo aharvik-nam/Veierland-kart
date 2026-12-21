@@ -30,6 +30,10 @@ _Unngå_: Waypoint, besøk
 Tiden man blir på et **Stopp**, fast per **Interesse**. Den teller med i turens tid.
 _Unngå_: Pause, ventetid
 
+**Egne steder**:
+**Steder** man har valgt selv i kartet i stedet for (eller i tillegg til) forslaget. Da går **Planlagt tur** innom akkurat disse, i den rekkefølgen som gir kortest tur, uansett tid.
+_Unngå_: Favoritter, egendefinert rute
+
 **Startpunkt**:
 Der en **Planlagt tur** starter og slutter: en fergekai på øya eller ens egen posisjon.
 _Unngå_: Utgangspunkt, hjem

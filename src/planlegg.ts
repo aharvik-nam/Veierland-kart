@@ -14,6 +14,8 @@ export type Valg = {
   minutter: number;
   /** 0 gir standardforslaget; andre tall gir et annet forslag */
   variant: number;
+  /** Steder man har valgt selv (id-er). Da besøkes akkurat disse, i beste rekkefølge. */
+  egne?: string[];
 };
 
 export type Stopp = {
@@ -43,8 +45,10 @@ export function planleggTur(valg: Valg, steder: Sted[] = alleSteder, graf: Graf 
   };
 
   const start = tilPunkt([valg.start.lat, valg.start.lng], 0);
+  const egne = valg.egne && new Set(valg.egne);
+  const grense = egne ? Infinity : valg.minutter;
   const kandidater = steder
-    .filter((s) => valg.interesser.includes(s.interesse))
+    .filter((s) => (egne ? egne.has(s.id) : valg.interesser.includes(s.interesse)))
     .map((s) => tilPunkt([s.lat, s.lng], interesse(s.interesse).opphold, s))
     .filter((p) => p.tilSti <= MAKS_AVSTAND_TIL_STI);
 
@@ -76,7 +80,7 @@ export function planleggTur(valg: Valg, steder: Sted[] = alleSteder, graf: Graf 
       for (let i = 1; i < rute.length; i++) {
         const ny = [...rute.slice(0, i), k, ...rute.slice(i)];
         const nyTid = tid(ny);
-        if (nyTid > valg.minutter) continue;
+        if (nyTid > grense) continue;
         const poeng = (nyTid - forTid) * vekt[k];
         if (!beste || poeng < beste.poeng) beste = { rute: ny, poeng };
       }
@@ -93,8 +97,14 @@ export function planleggTur(valg: Valg, steder: Sted[] = alleSteder, graf: Graf 
     ny.forEach((k) => besokt.add(k));
   };
 
-  // Først minst ett sted fra hver valgt interesse, billigste først
   const alle = kandidater.map((_, i) => i + 1);
+  if (egne) {
+    // Egne steder: alle med, i den rekkefølgen som gir kortest tur
+    for (let ny = billigsteInnsetting(alle); ny; ny = billigsteInnsetting(alle)) settInn(ny);
+    return lagTur([], rute);
+  }
+
+  // Først minst ett sted fra hver valgt interesse, billigste først
   const dekket = () => new Set([...besokt].flatMap((k) => (k ? [punkter[k].sted!.interesse] : [])));
   for (;;) {
     const udekket = alle.filter((k) => !dekket().has(punkter[k].sted!.interesse));
@@ -106,25 +116,34 @@ export function planleggTur(valg: Valg, steder: Sted[] = alleSteder, graf: Graf 
 
   // Så så mange flere som tiden rekker
   for (let ny = besteInnsetting(alle); ny; ny = besteInnsetting(alle)) settInn(ny);
+  return lagTur(mangler, rute);
 
-  const stopp: Stopp[] = [];
-  const linje: LatLng[] = [start.pos];
-  let totalMeter = 0;
-  let klokke = 0;
-  for (let i = 1; i < rute.length; i++) {
-    const [fra, til] = [rute[i - 1], rute[i]];
-    if (fra === til) continue;
-    totalMeter += meter(fra, til);
-    klokke += meter(fra, til) / GANGFART_M_PER_MIN;
-    linje.push(...graf.sti(veier[fra], punkter[til].node), punkter[til].pos);
-    const sted = punkter[til].sted;
-    if (sted) {
-      stopp.push({ sted, ankomst: Math.round(klokke), meter: Math.round(totalMeter), opphold: punkter[til].opphold });
-      klokke += punkter[til].opphold;
+  // Gjør rekkefølgen om til en tur med linje, stopp og tider
+  function lagTur(mangler: InteresseId[], rute: number[]): PlanlagtTur {
+    const stopp: Stopp[] = [];
+    const linje: LatLng[] = [start.pos];
+    let totalMeter = 0;
+    let klokke = 0;
+    for (let i = 1; i < rute.length; i++) {
+      const [fra, til] = [rute[i - 1], rute[i]];
+      if (fra === til) continue;
+      totalMeter += meter(fra, til);
+      klokke += meter(fra, til) / GANGFART_M_PER_MIN;
+      linje.push(...graf.sti(veier[fra], punkter[til].node), punkter[til].pos);
+      const sted = punkter[til].sted;
+      if (sted) {
+        stopp.push({ sted, ankomst: Math.round(klokke), meter: Math.round(totalMeter), opphold: punkter[til].opphold });
+        klokke += punkter[til].opphold;
+      }
     }
-  }
 
-  return { stopp, linje, meter: Math.round(totalMeter), minutter: Math.round(klokke), mangler };
+    return { stopp, linje, meter: Math.round(totalMeter), minutter: Math.round(klokke), mangler };
+  }
+}
+
+/** Om et sted ligger nær nok en vei eller sti til å kunne være med på en tur */
+export function kanNas(sted: Sted, graf: Graf = veinett()): boolean {
+  return graf.naermesteNode(sted.lat, sted.lng).meter <= MAKS_AVSTAND_TIL_STI;
 }
 
 // 2-opt: snu deler av ruten så lenge det gir kortere tid. Start og slutt ligger fast.

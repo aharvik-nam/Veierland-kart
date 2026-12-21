@@ -4,25 +4,27 @@ import { fergekaier } from './steder';
 import { erPaVeierland, type PlanlagtTur, type Valg } from './planlegg';
 import { TIDER, tilLenke } from './lenke';
 import type { Underveis } from './fortellinger';
+import { Ikon } from './ikoner';
+import { km, varighet } from './format';
 
 type Props = {
   valg: Valg;
   settValg: (v: Valg) => void;
   planlagt: PlanlagtTur | null;
   underveis: Underveis[];
-  spillAv: () => void;
-  startTuren: () => void;
-  paTur: boolean;
+  fjernSted: (id: string) => void;
+  /** Gjør plass til kartet for å velge steder der */
+  velgIKart: () => void;
 };
 
-export default function PlanleggTur({ valg, settValg, planlagt, underveis, spillAv, startTuren, paTur }: Props) {
+export default function PlanleggTur({ valg, settValg, planlagt, underveis, fjernSted, velgIKart }: Props) {
   const [henterPosisjon, setHenterPosisjon] = useState(false);
   const [melding, setMelding] = useState('');
 
   // Et nytt valg gir standardforslaget igjen
   const endre = (endring: Partial<Valg>) => {
     setMelding('');
-    settValg({ ...valg, variant: 0, ...endring });
+    settValg({ ...valg, variant: 0, egne: undefined, ...endring });
   };
 
   const veksleInteresse = (id: InteresseId) =>
@@ -86,7 +88,10 @@ export default function PlanleggTur({ valg, settValg, planlagt, underveis, spill
       <div className="valg">
         {interesser.map((i) => (
           <button key={i.id} aria-pressed={valg.interesser.includes(i.id)} onClick={() => veksleInteresse(i.id)}>
-            {i.ikon} {i.navn}
+            <span className="chip-ikon" style={{ background: i.farge }}>
+              <Ikon id={i.id} storrelse={14} />
+            </span>
+            {i.navn}
           </button>
         ))}
       </div>
@@ -102,43 +107,41 @@ export default function PlanleggTur({ valg, settValg, planlagt, underveis, spill
 
       {melding && <p className="melding">{melding}</p>}
 
-      {!valg.interesser.length ? (
-        <p className="hint">Velg minst én interesse, så lager vi en tur.</p>
-      ) : planlagt && !planlagt.stopp.length ? (
+      {valg.egne && (
+        <p className="egen-melding">
+          Dere har satt sammen turen selv.
+          {valg.interesser.length > 0 && (
+            <button className="lenkeknapp" onClick={() => endre({})}>
+              ↺ Tilbake til forslaget
+            </button>
+          )}
+        </p>
+      )}
+
+      {!planlagt ? (
+        <p className="hint">
+          {valg.egne ? 'Turen er tom. ' : 'Velg minst én interesse – eller '}
+          <button className="lenkeknapp" onClick={velgIKart}>
+            {valg.egne ? 'Trykk på steder i kartet' : 'velg steder selv i kartet'}
+          </button>
+          {valg.egne ? ' for å legge dem til.' : '.'}
+        </p>
+      ) : !planlagt.stopp.length ? (
         <p className="melding">
           Ingen steder rekkes på denne tiden herfra.{' '}
           {merTid ? <button className="lenkeknapp" onClick={merTid}>Prøv {nesteTid! / 60} t</button> : 'Velg andre interesser.'}
         </p>
       ) : (
-        planlagt && (
-          <Resultat
-            planlagt={planlagt}
-            underveis={underveis}
-            startNavn={valg.start.navn}
-            annetForslag={() => settValg({ ...valg, variant: valg.variant + 1 })}
-            delTur={delTur}
-            merTid={merTid}
-            nesteTid={nesteTid}
-          />
-        )
-      )}
-
-      {planlagt && planlagt.stopp.length > 0 && (
-        // Fast nederst i panelet, så turen og startknappen alltid er innen rekkevidde
-        <div className="turlinje">
-          <div className="turlinje-tekst">
-            <strong>{varighet(planlagt.minutter)}</strong>
-            <span>
-              {km(planlagt.meter)} · {planlagt.stopp.length} stopp
-            </span>
-          </div>
-          <button className="spill" onClick={spillAv} title="Spill av turen" aria-label="Spill av turen">
-            ▶
-          </button>
-          <button className="start" onClick={startTuren} disabled={paTur}>
-            {paTur ? 'På tur …' : '🚶 Start turen'}
-          </button>
-        </div>
+        <Resultat
+          planlagt={planlagt}
+          underveis={underveis}
+          valg={valg}
+          annetForslag={() => settValg({ ...valg, variant: valg.variant + 1 })}
+          delTur={delTur}
+          merTid={merTid}
+          nesteTid={nesteTid}
+          fjernSted={fjernSted}
+        />
       )}
     </div>
   );
@@ -147,20 +150,23 @@ export default function PlanleggTur({ valg, settValg, planlagt, underveis, spill
 function Resultat({
   planlagt,
   underveis,
-  startNavn,
+  valg,
   annetForslag,
   delTur,
   merTid,
   nesteTid,
+  fjernSted,
 }: {
   planlagt: PlanlagtTur;
   underveis: Underveis[];
-  startNavn: string;
+  valg: Valg;
   annetForslag: () => void;
   delTur: () => void;
   merTid: (() => void) | null;
   nesteTid?: number;
+  fjernSted: (id: string) => void;
 }) {
+  const startNavn = valg.start.navn;
   const startTid = useMemo(() => {
     const d = new Date();
     d.setMinutes(Math.ceil(d.getMinutes() / 5) * 5, 0, 0);
@@ -184,6 +190,10 @@ function Resultat({
         <div><dt>Tilbake ca.</dt><dd>{klokka(planlagt.minutter)}</dd></div>
       </dl>
 
+      {valg.egne && planlagt.minutter > valg.minutter && (
+        <p className="melding">Turen tar lenger enn de {valg.minutter / 60} t dere valgte.</p>
+      )}
+
       {planlagt.mangler.length > 0 && (
         <p className="melding">
           {planlagt.mangler.map((id) => interesse(id).navn).join(' og ')} rakk vi ikke.{' '}
@@ -199,7 +209,9 @@ function Resultat({
               <li key={'f' + rad.fortelling.navn} className="fortelling">
                 <span className="tid" />
                 <details>
-                  <summary>📜 {rad.fortelling.navn}</summary>
+                  <summary>
+                    <Ikon id="fortelling" storrelse={15} /> {rad.fortelling.navn}
+                  </summary>
                   <p>{rad.fortelling.tekst}</p>
                 </details>
               </li>
@@ -213,8 +225,13 @@ function Resultat({
               <span className="nr" style={{ background: i.farge }}>{n + 1}</span>
               <span>
                 <strong>{s.sted.navn}</strong>
-                <small>{i.ikon} {s.opphold} min{s.sted.anbefalt && ' · ★ Anbefalt'}</small>
+                <small>
+                  {i.navn} · {s.opphold} min{s.sted.anbefalt && ' · ★ Anbefalt'}
+                </small>
               </span>
+              <button className="fjern-stopp" onClick={() => fjernSted(s.sted.id)} aria-label={`Fjern ${s.sted.navn} fra turen`} title="Fjern fra turen">
+                ✕
+              </button>
             </li>
           );
         })}
@@ -222,19 +239,9 @@ function Resultat({
       </ol>
 
       <div className="handlinger">
-        <button onClick={annetForslag}>↻ Vis et annet forslag</button>
+        {!valg.egne && <button onClick={annetForslag}>↻ Vis et annet forslag</button>}
         <button onClick={delTur}>Del tur</button>
       </div>
     </section>
   );
-}
-
-function km(meter: number) {
-  return (meter / 1000).toFixed(1).replace('.', ',') + ' km';
-}
-
-function varighet(min: number) {
-  const t = Math.floor(min / 60);
-  const m = min % 60;
-  return t ? `${t} t ${m} min` : `${m} min`;
 }

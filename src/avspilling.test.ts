@@ -3,7 +3,7 @@ import { GANG_SEKUNDER, lesetid, PAUSE_SEKUNDER, posisjonEtter, punktLangs, vari
 import type { PlanlagtTur } from './planlegg';
 import type { Sted } from './steder';
 
-const sted: Sted = { navn: 'Midt', interesse: 'bading', beskrivelse: '', lat: 59, lng: 10.0175 };
+const sted: Sted = { id: 'sted', navn: 'Midt', interesse: 'bading', beskrivelse: '', lat: 59, lng: 10.0175 };
 // 1000 m ut til et badested og 1000 m tilbake: 15 min, 30 min bading, 15 min
 const tur: PlanlagtTur = {
   stopp: [{ sted, ankomst: 15, meter: 1000, opphold: 30 }],

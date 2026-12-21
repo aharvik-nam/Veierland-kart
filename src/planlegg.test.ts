@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { planleggTur, erPaVeierland, type Valg } from './planlegg';
-import { fergekaier, type Sted } from './steder';
+import { planleggTur, erPaVeierland, kanNas, type Valg } from './planlegg';
+import { fergekaier, medId, steder, type Sted } from './steder';
 import { lagGraf } from './veinett';
 
 const vestgarden = fergekaier[0];
@@ -60,7 +60,7 @@ describe('planleggTur med lite veinett', () => {
     edges: [[0, 1, 1000], [1, 2, 1000]],
   });
   const sted = (navn: string, lng: number, interesse: Sted['interesse'] = 'historie'): Sted => ({
-    navn, interesse, beskrivelse: '', lat: 59, lng,
+    id: navn.toLowerCase(), navn, interesse, beskrivelse: '', lat: 59, lng,
   });
   const start = { id: 's', navn: 'Start', lat: 59, lng: 10 };
 
@@ -96,5 +96,39 @@ describe('planleggTur med lite veinett', () => {
     // På 1 t rekkes bare det nære
     const kort = planleggTur({ start, interesser: ['bading'], minutter: 60, variant: 0 }, steder, graf);
     expect(kort.stopp.map((s) => s.sted.navn)).toEqual(['Nær']);
+  });
+});
+
+describe('egne steder', () => {
+  const id = (navn: string) => steder.find((s) => s.navn === navn)!.id;
+
+  it('besøker akkurat de valgte stedene, uansett interesser og tid', () => {
+    const egne = [id('Hvervodden'), id('Jutodden'), id('Veierland kirke')];
+    const tur = planleggTur(valg({ interesser: [], minutter: 60, egne }));
+    expect(new Set(tur.stopp.map((s) => s.sted.id))).toEqual(new Set(egne));
+    expect(tur.minutter).toBeGreaterThan(60);
+    expect(tur.mangler).toEqual([]);
+  });
+
+  it('velger en fornuftig rekkefølge', () => {
+    // Fra Vestgården: Jutodden (nord) og kirken før Hvervodden helt i sør, eller omvendt
+    const tur = planleggTur(valg({ interesser: [], egne: [id('Hvervodden'), id('Jutodden'), id('Veierland kirke')] }));
+    expect(tur.stopp[1].sted.navn).not.toBe('Jutodden');
+  });
+
+  it('kjenner igjen steder som ikke kan nås til fots', () => {
+    expect(kanNas(steder.find((s) => s.navn === 'Hvervodden')!)).toBe(true);
+    expect(steder.filter((s) => !kanNas(s)).length).toBeLessThan(5);
+  });
+});
+
+describe('sted-id', () => {
+  it('lages av navnet, og like navn får løpenummer', () => {
+    const liste = medId([{ navn: 'Alby, Gravhaug' }, { navn: 'Åsen ved sjøen' }, { navn: 'Alby, Gravhaug' }]);
+    expect(liste.map((s) => s.id)).toEqual(['alby-gravhaug', 'asen-ved-sjoen', 'alby-gravhaug-2']);
+  });
+
+  it('er unike for alle steder', () => {
+    expect(new Set(steder.map((s) => s.id)).size).toBe(steder.length);
   });
 });

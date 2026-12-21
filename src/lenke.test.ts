@@ -17,6 +17,16 @@ describe('delelenke', () => {
     expect(fraLenke(tilLenke(v))).toEqual(v);
   });
 
+  it('husker egne steder, også uten interesser', () => {
+    const v = valg({ interesser: [], egne: ['hvervodden', 'jutodden'] });
+    expect(tilLenke(v)).toBe('?start=vestgarden&i=&t=120&v=0&e=hvervodden,jutodden');
+    expect(fraLenke(tilLenke(v))).toEqual(v);
+  });
+
+  it('hopper over ukjente steder i lenken', () => {
+    expect(fraLenke('?start=vestgarden&i=bading&t=120&e=finnes-ikke,hvervodden')?.egne).toEqual(['hvervodden']);
+  });
+
   it('avviser ugyldige lenker', () => {
     expect(fraLenke('')).toBeNull();
     expect(fraLenke('?start=vestgarden&i=ski&t=120')).toBeNull();

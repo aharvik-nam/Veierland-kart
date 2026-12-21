@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import Kart, { type Fane, type Folger } from './Kart';
 import PlanleggTur from './PlanleggTur';
 import FerdigeTurer from './FerdigeTurer';
@@ -10,6 +10,9 @@ import { posisjonEtter, type Posisjon } from './avspilling';
 import { fortellingerLangs } from './fortellinger';
 import { brukPaTur } from './brukPaTur';
 import { UTENFOR_RUTEN } from './paTur';
+import { brukArk } from './brukArk';
+import TurLinje from './TurLinje';
+import { avstandTekst, km } from './format';
 
 const standardValg: Valg = { start: fergekaier[0], interesser: [], minutter: 120, variant: 0 };
 
@@ -20,7 +23,24 @@ export default function App() {
 
   const valgtTur = turer.find((t) => t.id === valgtId) ?? null;
   const velgTur = useCallback((id: string | null) => setValgtId(id), []);
-  const planlagt = useMemo(() => (valg.interesser.length ? planleggTur(valg) : null), [valg]);
+  const planlagt = useMemo(
+    () => ((valg.egne ? valg.egne.length : valg.interesser.length) ? planleggTur(valg) : null),
+    [valg],
+  );
+  const ark = brukArk();
+
+  // Endringer fra panelet gir et nytt forslag og viser hele turen i kartet.
+  // Endringer fra kartet (legg til eller fjern et sted) lar kartet ligge der det er.
+  const [fraKart, setFraKart] = useState(false);
+  const settValg = (v: Valg) => {
+    setFraKart(false);
+    setValg(v);
+  };
+  const endreSted = (id: string, leggTil: boolean) => {
+    const na = valg.egne ?? planlagt?.stopp.map((s) => s.sted.id) ?? [];
+    setFraKart(true);
+    setValg({ ...valg, variant: 0, egne: leggTil ? [...na, id] : na.filter((x) => x !== id) });
+  };
   const underveis = useMemo(() => (planlagt ? fortellingerLangs(planlagt) : []), [planlagt]);
 
   // Avspilling av den planlagte turen i kartet
@@ -32,6 +52,7 @@ export default function App() {
   }, []);
   const spillAv = () => {
     if (!planlagt) return;
+    ark.settHoyde('lav');
     avsluttPaTur();
     cancelAnimationFrame(rammeRef.current);
     const startet = performance.now();
@@ -49,6 +70,7 @@ export default function App() {
   const { paTur, start: startPaTur, avslutt: avsluttPaTur, lukkFortelling } = brukPaTur(planlagt, underveis);
   useEffect(() => avsluttPaTur, [fane, avsluttPaTur]);
   const startTuren = () => {
+    ark.settHoyde('lav');
     stoppAvspilling();
     startPaTur();
   };
@@ -94,11 +116,11 @@ export default function App() {
 
   // Adressen speiler valgene, så turen kan deles eller lagres som bokmerke
   useEffect(() => {
-    history.replaceState(null, '', valg.interesser.length ? tilLenke(valg) : location.pathname);
+    history.replaceState(null, '', valg.interesser.length || valg.egne?.length ? tilLenke(valg) : location.pathname);
   }, [valg]);
 
   return (
-    <div className="app">
+    <div className="app" style={{ '--ark': `${ark.px}px` } as CSSProperties}>
       <Kart
         fane={fane}
         valgtTur={valgtTur}
@@ -107,41 +129,66 @@ export default function App() {
         underveis={underveis}
         start={valg.start}
         folger={folger}
+        bunn={ark.px}
+        tilpass={!fraKart}
+        endreSted={endreSted}
+        stedTrykket={() => ark.settHoyde('lav')}
       />
-      <aside className="panel">
-        <header className="topp">
-          <h1>Veierland</h1>
-          <p>Lag en rundtur på øya – til badeplasser, kafeer og kulturminner.</p>
-          <svg viewBox="0 0 400 26" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0 12 Q 25 2 50 12 T 100 12 T 150 12 T 200 12 T 250 12 T 300 12 T 350 12 T 400 12" />
-            <path d="M0 21 Q 25 11 50 21 T 100 21 T 150 21 T 200 21 T 250 21 T 300 21 T 350 21 T 400 21" />
-          </svg>
-        </header>
-        <nav className="faner">
-          <button aria-pressed={fane === 'planlegg'} onClick={() => setFane('planlegg')}>
-            Planlegg tur
-          </button>
-          <button aria-pressed={fane === 'ferdige'} onClick={() => setFane('ferdige')}>
-            Ferdige turer
-          </button>
-        </nav>
-        {fane === 'planlegg' ? (
-          <PlanleggTur
-            valg={valg}
-            settValg={setValg}
-            planlagt={planlagt}
-            underveis={underveis}
-            spillAv={spillAv}
-            startTuren={startTuren}
-            paTur={!!paTur}
-          />
+      <aside
+        className={`panel ark-${ark.hoyde}${ark.drar ? ' drar' : ''}`}
+        style={ark.mobil ? { height: `calc(${ark.px}px + env(safe-area-inset-bottom, 0px))` } : undefined}
+      >
+        <div
+          className="handtak"
+          role="button"
+          tabIndex={0}
+          aria-label="Gjør panelet større eller mindre"
+          {...ark.handtak}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') ark.settHoyde(ark.hoyde === 'lav' ? 'halv' : ark.hoyde === 'halv' ? 'hoy' : 'lav');
+          }}
+        />
+        <div className="innhold">
+          <header className={planlagt && fane === 'planlegg' ? 'topp kort' : 'topp'}>
+            <h1>Veierland</h1>
+            <p>Lag en rundtur på øya – til badeplasser, kafeer og kulturminner.</p>
+            <svg viewBox="0 0 400 26" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 12 Q 25 2 50 12 T 100 12 T 150 12 T 200 12 T 250 12 T 300 12 T 350 12 T 400 12" />
+              <path d="M0 21 Q 25 11 50 21 T 100 21 T 150 21 T 200 21 T 250 21 T 300 21 T 350 21 T 400 21" />
+            </svg>
+          </header>
+          <nav className="faner">
+            <button aria-pressed={fane === 'planlegg'} onClick={() => setFane('planlegg')}>
+              Planlegg tur
+            </button>
+            <button aria-pressed={fane === 'ferdige'} onClick={() => setFane('ferdige')}>
+              Ferdige turer
+            </button>
+          </nav>
+          {fane === 'planlegg' ? (
+            <PlanleggTur
+              valg={valg}
+              settValg={settValg}
+              planlagt={planlagt}
+              underveis={underveis}
+              fjernSted={(id) => endreSted(id, false)}
+              velgIKart={() => ark.settHoyde('lav')}
+            />
+          ) : (
+            <FerdigeTurer valgtTur={valgtTur} velgTur={velgTur} />
+          )}
+        </div>
+        {fane === 'planlegg' && planlagt ? (
+          <TurLinje planlagt={planlagt} spillAv={spillAv} startTuren={startTuren} paTur={!!paTur} />
         ) : (
-          <FerdigeTurer valgtTur={valgtTur} velgTur={velgTur} />
+          <p className="lav-tips">
+            {fane === 'planlegg'
+              ? 'Trykk på et sted i kartet, eller dra opp for å planlegge.'
+              : 'Dra opp for å se turene.'}
+          </p>
         )}
       </aside>
     </div>
   );
 }
 
-const km = (meter: number) => `${(meter / 1000).toFixed(1).replace('.', ',')} km`;
-const avstandTekst = (meter: number) => (meter < 1000 ? `${Math.round(meter / 10) * 10} m` : km(meter));
