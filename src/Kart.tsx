@@ -6,6 +6,7 @@ import { interesse } from './interesser';
 import { steder, type Startpunkt } from './steder';
 import type { PlanlagtTur } from './planlegg';
 import type { Posisjon } from './avspilling';
+import type { Underveis } from './fortellinger';
 
 export type Fane = 'planlegg' | 'ferdige';
 
@@ -14,6 +15,7 @@ type Props = {
   valgtTur: Tur | null;
   velgTur: (id: string) => void;
   planlagt: PlanlagtTur | null;
+  underveis: Underveis[];
   start: Startpunkt;
   avspilling: Posisjon | null;
   stoppAvspilling: () => void;
@@ -21,7 +23,7 @@ type Props = {
 
 const VEIERLAND: L.LatLngTuple = [59.152, 10.35];
 
-export default function Kart({ fane, valgtTur, velgTur, planlagt, start, avspilling, stoppAvspilling }: Props) {
+export default function Kart({ fane, valgtTur, velgTur, planlagt, underveis, start, avspilling, stoppAvspilling }: Props) {
   const elRef = useRef<HTMLDivElement>(null);
   const kartRef = useRef<L.Map | null>(null);
   const turLagRef = useRef<L.LayerGroup | null>(null);
@@ -129,6 +131,11 @@ export default function Kart({ fane, valgtTur, velgTur, planlagt, start, avspill
 
     const linje = L.polyline(planlagt.linje, { color: '#1f5f4a', weight: 5, opacity: 0.9 }).addTo(lag);
     ruteRef.current = linje;
+    for (const { fortelling: f } of underveis) {
+      L.circleMarker([f.lat, f.lng], { radius: 4, color: '#78350f', weight: 2, fillColor: '#fef3c7', fillOpacity: 1 })
+        .bindPopup(`<strong>📜 ${f.navn}</strong><p>${f.tekst.replace(/\n+/g, '<br><br>')}</p>`)
+        .addTo(lag);
+    }
     stoppMarkorerRef.current = planlagt.stopp.map((s, n) => {
       const i = interesse(s.sted.interesse);
       return L.marker([s.sted.lat, s.sted.lng], {
@@ -143,7 +150,7 @@ export default function Kart({ fane, valgtTur, velgTur, planlagt, start, avspill
         .addTo(lag);
     });
     kart.fitBounds(linje.getBounds(), { padding: [30, 30] });
-  }, [planlagt, start, fane]);
+  }, [planlagt, underveis, start, fane]);
 
   // Avspilling: en gående figur følger ruten, og kartet følger med
   useEffect(() => {
@@ -200,6 +207,12 @@ export default function Kart({ fane, valgtTur, velgTur, planlagt, start, avspill
   return (
     <div className="kart-wrap">
       <div ref={elRef} className="kart" />
+      {avspilling?.fortelling != null && underveis[avspilling.fortelling] && (
+        <div className="fortelling-kort">
+          <strong>📜 {underveis[avspilling.fortelling].fortelling.navn}</strong>
+          <p>{underveis[avspilling.fortelling].fortelling.tekst}</p>
+        </div>
+      )}
       {avspilling && (
         <div className="avspilling">
           <span>

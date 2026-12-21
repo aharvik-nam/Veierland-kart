@@ -1,0 +1,398 @@
+[
+  {
+    "navn": "Alby",
+    "tekst": "Aðalbýr – Hovedgården. Øyas eldste gård, eide opprinnelig hele øya. Rundt år 800 ble øya delt i to, og Alby beholdt halve øya.\n\nGården hadde tydelige internasjonale kontakter: en kvinnegrav fra tidlig vikingtid (første halvdel av 800-tallet) inneholdt en spenne med elefant-ornamenter fra handelsbyen Hedeby i Danmark, skjelettet av en hest, rester av et spyd og muligens en ringbrynje. I 1897 ble det også funnet en armring i bronse under pløying.",
+    "lat": 59.163406,
+    "lng": 10.352505
+  },
+  {
+    "navn": "Anund-diket",
+    "tekst": "Vannhull (høl) hvor Anund vannet dyra.",
+    "lat": 59.149848,
+    "lng": 10.341712
+  },
+  {
+    "navn": "Bangbakken",
+    "tekst": "Bakken forbi Alf Bang (før Davidsen).",
+    "lat": 59.163695,
+    "lng": 10.34468
+  },
+  {
+    "navn": "Bestemoråsen",
+    "tekst": "Åsen oppkalt etter en «bestemor» i området.",
+    "lat": 59.153053,
+    "lng": 10.353435
+  },
+  {
+    "navn": "Bestemorskjær",
+    "tekst": "Skjær i sjøen ved sørøstsiden av øya.",
+    "lat": 59.142407,
+    "lng": 10.349088
+  },
+  {
+    "navn": "Bettybakken",
+    "tekst": "Bakken opp til Betty Amundsen.",
+    "lat": 59.164162,
+    "lng": 10.346146
+  },
+  {
+    "navn": "Brekke",
+    "tekst": "Bakke. Gårdsområde mellom Krika og Oslebakke.",
+    "lat": 59.151292,
+    "lng": 10.361383
+  },
+  {
+    "navn": "Brentås",
+    "tekst": "Sannsynligvis oppkalt etter en brann. Øyas høyeste punkt, 56 moh.",
+    "lat": 59.155731,
+    "lng": 10.361225
+  },
+  {
+    "navn": "Bringebæråsen",
+    "tekst": "Åsen med bringebær.",
+    "lat": 59.154008,
+    "lng": 10.34375
+  },
+  {
+    "navn": "Båsløkka",
+    "tekst": "Nevnt som «Båsen» i bygdeboka. Gårdsområde på vestkysten.",
+    "lat": 59.153508,
+    "lng": 10.33892
+  },
+  {
+    "navn": "Bygg-glova",
+    "tekst": "Her ble det dyrket bygg under krigen.",
+    "lat": 59.146172,
+    "lng": 10.364242
+  },
+  {
+    "navn": "Den svarte grinda",
+    "tekst": "Spøkeri som tok form av at hestene skydde stedet.",
+    "lat": 59.14837,
+    "lng": 10.344088
+  },
+  {
+    "navn": "Det brente",
+    "tekst": "Her var det brann, som militæret på Håøya kom og slukket.",
+    "lat": 59.138717,
+    "lng": 10.364085
+  },
+  {
+    "navn": "Dorabakken",
+    "tekst": "Etter Dora Berns.",
+    "lat": 59.158076,
+    "lng": 10.343803
+  },
+  {
+    "navn": "Driversgrenda",
+    "tekst": "Langs her ble kyrne på Vestgården sluppet og kunne gå rett på skogsbeite.",
+    "lat": 59.164038,
+    "lng": 10.343698
+  },
+  {
+    "navn": "Dynås",
+    "tekst": "En folkelig forklaring på formasjonene i terrenget.",
+    "lat": 59.158875,
+    "lng": 10.36079
+  },
+  {
+    "navn": "Flyndrehøl",
+    "tekst": "God fiskeplass for flyndre.",
+    "lat": 59.135582,
+    "lng": 10.351649
+  },
+  {
+    "navn": "Fritzebakken",
+    "tekst": "Bakken oppkalt etter Fritze.",
+    "lat": 59.147987,
+    "lng": 10.349872
+  },
+  {
+    "navn": "Gata",
+    "tekst": "Driftsgate – veien der dyra ble drevet mellom inn- og utmark.",
+    "lat": 59.152294,
+    "lng": 10.34386
+  },
+  {
+    "navn": "Godthøl",
+    "tekst": "God ly, nødhavn. Lun bukt for båter.",
+    "lat": 59.13452,
+    "lng": 10.344232
+  },
+  {
+    "navn": "Gregerskilen",
+    "tekst": "Etter Hans Gregers.",
+    "lat": 59.144492,
+    "lng": 10.340299
+  },
+  {
+    "navn": "Gråten",
+    "tekst": "Jordet mot skauen, øst for Aslak Kaasa.",
+    "lat": 59.150561,
+    "lng": 10.35525
+  },
+  {
+    "navn": "Guttormhuset",
+    "tekst": "Her bodde Guttorm (nå Hov). Sommeren 1887 leide familien Munch dette huset. Den 23 år gamle Edvard Munch malte «Blomstereng, Veierland ved Tønsberg» på den nærliggende Løkka – beskrevet som «et lite mesterverk, et fargemettet nattlandskap». Maleriet henger i Nasjonalmuseet.",
+    "lat": 59.16031,
+    "lng": 10.34753
+  },
+  {
+    "navn": "Himbær",
+    "tekst": "Herfra måtte Antoni Jacobsen bære høyet hjem.",
+    "lat": 59.151116,
+    "lng": 10.349931
+  },
+  {
+    "navn": "Hverven",
+    "tekst": "Her ble det bygget skuter. Skutebygging var en viktig næring på Veierland.",
+    "lat": 59.142946,
+    "lng": 10.342787
+  },
+  {
+    "navn": "Iversolla",
+    "tekst": "Olla til mor Iversen – en liten dam/vannkilde.",
+    "lat": 59.158146,
+    "lng": 10.347862
+  },
+  {
+    "navn": "Jesperløkka",
+    "tekst": "Gitt av Lars Christensen til fotballplass. Her var det også dans i lyse sommernetter, med dansegulv i det sørøstre hjørnet.",
+    "lat": 59.149877,
+    "lng": 10.347438
+  },
+  {
+    "navn": "Jonseløkka",
+    "tekst": "Løkka etter Jonse.",
+    "lat": 59.152211,
+    "lng": 10.348346
+  },
+  {
+    "navn": "Jordbærskjær",
+    "tekst": "Liten holme med jordbær.",
+    "lat": 59.143495,
+    "lng": 10.348245
+  },
+  {
+    "navn": "Jutodden",
+    "tekst": "Et dansk skip skal ha gått ned utenfor her.",
+    "lat": 59.168866,
+    "lng": 10.347387
+  },
+  {
+    "navn": "Karen-brygga",
+    "tekst": "Etter Karen Pers (Karen til Per).",
+    "lat": 59.14426,
+    "lng": 10.348444
+  },
+  {
+    "navn": "Kjelane",
+    "tekst": "Her er det jettegryter skapt av bølger under istiden. Flott geologisk severdighet på sørvest-spissen.",
+    "lat": 59.141759,
+    "lng": 10.334592
+  },
+  {
+    "navn": "Kjøia",
+    "tekst": "Myrlendt område.",
+    "lat": 59.148476,
+    "lng": 10.346242
+  },
+  {
+    "navn": "Kjølholmen",
+    "tekst": "Antagelig av ordet kjølhaling – her ble båter kjølhalt for vedlikehold.",
+    "lat": 59.164907,
+    "lng": 10.360179
+  },
+  {
+    "navn": "Krika",
+    "tekst": "Vrå, vinkel – en avkrok eller vinkel i terrenget. Krika nevnes første gang skriftlig mot slutten av 1500-tallet.",
+    "lat": 59.155612,
+    "lng": 10.353498
+  },
+  {
+    "navn": "Kvie",
+    "tekst": "Trang innhegning hvor kyrne ble melket.",
+    "lat": 59.159937,
+    "lng": 10.352838
+  },
+  {
+    "navn": "Løkka",
+    "tekst": "Jorde opprinnelig inngjerdet for seg selv i utmarka. Edvard Munch malte «Blomstereng, Veierland ved Tønsberg» (1887) her – beskrevet som «et lite mesterverk, et fargemettet nattlandskap». Maleriet henger i Nasjonalmuseet.",
+    "lat": 59.161122,
+    "lng": 10.34271
+  },
+  {
+    "navn": "Makrellberget",
+    "tekst": "Her tørket Kristian Nilsen sine tjærebredde makrellgarn i terrenget.",
+    "lat": 59.145763,
+    "lng": 10.352494
+  },
+  {
+    "navn": "Meglova",
+    "tekst": "Av «med» – siktemerke til å orientere seg etter i terrenget.",
+    "lat": 59.161079,
+    "lng": 10.340433
+  },
+  {
+    "navn": "Mekkelhagan",
+    "tekst": "Mikkel bodde her. Her var også mye havrekål.",
+    "lat": 59.149325,
+    "lng": 10.35286
+  },
+  {
+    "navn": "Mor Weiers løkke",
+    "tekst": "Løkken etter Mor Weier – inunder bratt fjellvegg ved østkysten.",
+    "lat": 59.148558,
+    "lng": 10.361366
+  },
+  {
+    "navn": "Myra",
+    "tekst": "Myrlendte jorder. Ofte er det rene innsjøen her.",
+    "lat": 59.158853,
+    "lng": 10.350537
+  },
+  {
+    "navn": "Neperoa",
+    "tekst": "Jordet øst for «Revegår'n» der de dyrket neper.",
+    "lat": 59.160273,
+    "lng": 10.355964
+  },
+  {
+    "navn": "Nøttaberget",
+    "tekst": "Her var det mye hasselnøtter.",
+    "lat": 59.156978,
+    "lng": 10.352494
+  },
+  {
+    "navn": "Oslebakke",
+    "tekst": "Muligens av Aslaug. Opprinnelig Hamna/Höfn (havn) – Oslebakke nevnes 1593 som Haffuenn.",
+    "lat": 59.145341,
+    "lng": 10.364128
+  },
+  {
+    "navn": "Pershage",
+    "tekst": "Etter David Pedersen.",
+    "lat": 59.16029,
+    "lng": 10.344672
+  },
+  {
+    "navn": "Praten",
+    "tekst": "Der veier og folk møttes. Veiene nord-syd og øst-vest krysset her, og det ble et naturlig samlingssted.",
+    "lat": 59.155705,
+    "lng": 10.352838
+  },
+  {
+    "navn": "Putås",
+    "tekst": "En folkelig forklaring på formasjonene i terrenget.",
+    "lat": 59.156,
+    "lng": 10.3565
+  },
+  {
+    "navn": "Rispa",
+    "tekst": "Smalt jorde mellom to åser, ei rispe. Lars Kristensens drengstue lå her – seinere kalt Rispestua, nå grendemuseum.",
+    "lat": 59.152193,
+    "lng": 10.340879
+  },
+  {
+    "navn": "Rønningen",
+    "tekst": "Gårdsområde mellom Krika og Brekka langs østkysten.",
+    "lat": 59.152862,
+    "lng": 10.363461
+  },
+  {
+    "navn": "Salteriodden",
+    "tekst": "Her drev man med salting under sildeinsiget i 1890-årene.",
+    "lat": 59.139266,
+    "lng": 10.346644
+  },
+  {
+    "navn": "Seilersberget",
+    "tekst": "Her speidet de hjemmeværende etter hjemvendende skuter.",
+    "lat": 59.154381,
+    "lng": 10.361691
+  },
+  {
+    "navn": "Sibylleskjær",
+    "tekst": "Sibylla ble en gang rodd over fra Stokke og satt i land her.",
+    "lat": 59.166349,
+    "lng": 10.344217
+  },
+  {
+    "navn": "Skolebakken",
+    "tekst": "Etter skolen som holdt til på dagens posthus inntil 1918. Her foregikk også 17. mai-feiringene.",
+    "lat": 59.154346,
+    "lng": 10.352564
+  },
+  {
+    "navn": "Skytterbanen",
+    "tekst": "Øvelsesskytebane for soldatene på Håøya, brukt før, under og etter 1. verdenskrig.",
+    "lat": 59.144788,
+    "lng": 10.337084
+  },
+  {
+    "navn": "Sommerfjøset",
+    "tekst": "Hvor kuene sto natta over om sommeren. Sommerfjøset sto helst i skillet mellom inn- og utmark.",
+    "lat": 59.161896,
+    "lng": 10.344437
+  },
+  {
+    "navn": "Sommersbakken",
+    "tekst": "Her samlet ungdommene seg til dans om sommeren.",
+    "lat": 59.152368,
+    "lng": 10.351453
+  },
+  {
+    "navn": "Sperrabakken",
+    "tekst": "Etter forpakter Hans Sperre på Alby.",
+    "lat": 59.164674,
+    "lng": 10.348989
+  },
+  {
+    "navn": "Svenskeglova",
+    "tekst": "Et svensk ektepar slo seg ned her for en kortere tid, antagelig rundt århundreskiftet – våre tidligere fremmedarbeidere.",
+    "lat": 59.162416,
+    "lng": 10.36133
+  },
+  {
+    "navn": "Tangen",
+    "tekst": "Rent naturbeskrivende – odden/tangen. Skriftlig belegg fra 1315.",
+    "lat": 59.151096,
+    "lng": 10.345974
+  },
+  {
+    "navn": "Tillas tomt",
+    "tekst": "Etter Tilla Båsen.",
+    "lat": 59.152069,
+    "lng": 10.338254
+  },
+  {
+    "navn": "Thorseløkka",
+    "tekst": "Etter Markus Thorsen.",
+    "lat": 59.153851,
+    "lng": 10.34764
+  },
+  {
+    "navn": "Torskesprekka",
+    "tekst": "God torskeplass utenfor her.",
+    "lat": 59.168443,
+    "lng": 10.344413
+  },
+  {
+    "navn": "Trinaberget",
+    "tekst": "Berget oppkalt etter Trina.",
+    "lat": 59.153038,
+    "lng": 10.348989
+  },
+  {
+    "navn": "Vatninga",
+    "tekst": "Drikkeplass for dyrene – en olle med årssikkert vann der kuene fikk drikke.",
+    "lat": 59.15531,
+    "lng": 10.356634
+  },
+  {
+    "navn": "Vestgården",
+    "tekst": "Den vestre gården – navnsatt i forhold til Alby. Skriftlig belegg fra 1398.",
+    "lat": 59.164497,
+    "lng": 10.344303
+  }
+]

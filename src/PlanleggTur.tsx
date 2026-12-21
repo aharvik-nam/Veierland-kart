@@ -3,15 +3,17 @@ import { interesse, interesser, type InteresseId } from './interesser';
 import { fergekaier } from './steder';
 import { erPaVeierland, type PlanlagtTur, type Valg } from './planlegg';
 import { TIDER, tilLenke } from './lenke';
+import type { Underveis } from './fortellinger';
 
 type Props = {
   valg: Valg;
   settValg: (v: Valg) => void;
   planlagt: PlanlagtTur | null;
+  underveis: Underveis[];
   spillAv: () => void;
 };
 
-export default function PlanleggTur({ valg, settValg, planlagt, spillAv }: Props) {
+export default function PlanleggTur({ valg, settValg, planlagt, underveis, spillAv }: Props) {
   const [henterPosisjon, setHenterPosisjon] = useState(false);
   const [melding, setMelding] = useState('');
 
@@ -103,6 +105,7 @@ export default function PlanleggTur({ valg, settValg, planlagt, spillAv }: Props
         planlagt && (
           <Resultat
             planlagt={planlagt}
+            underveis={underveis}
             startNavn={valg.start.navn}
             annetForslag={() => settValg({ ...valg, variant: valg.variant + 1 })}
             delTur={delTur}
@@ -116,12 +119,14 @@ export default function PlanleggTur({ valg, settValg, planlagt, spillAv }: Props
 
 function Resultat({
   planlagt,
+  underveis,
   startNavn,
   annetForslag,
   delTur,
   spillAv,
 }: {
   planlagt: PlanlagtTur;
+  underveis: Underveis[];
   startNavn: string;
   annetForslag: () => void;
   delTur: () => void;
@@ -134,6 +139,12 @@ function Resultat({
   }, [planlagt]);
   const klokka = (min: number) =>
     new Date(startTid.getTime() + min * 60000).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' });
+
+  // Stopp og fortellinger i den rekkefølgen man kommer til dem
+  const rader = [
+    ...planlagt.stopp.map((stopp, n) => ({ meter: stopp.meter, stopp, n })),
+    ...underveis.map((u) => ({ meter: u.meter, fortelling: u.fortelling })),
+  ].sort((a, b) => a.meter - b.meter);
 
   if (!planlagt.stopp.length) {
     return <p className="melding">Ingen steder rekkes på denne tiden herfra. Velg mer tid eller andre interesser.</p>;
@@ -158,7 +169,19 @@ function Resultat({
 
       <ol className="stopp-liste">
         <li className="start"><span className="tid">{klokka(0)}</span> Start: {startNavn}</li>
-        {planlagt.stopp.map((s, n) => {
+        {rader.map((rad) => {
+          if (!('stopp' in rad)) {
+            return (
+              <li key={'f' + rad.fortelling.navn} className="fortelling">
+                <span className="tid" />
+                <details>
+                  <summary>📜 {rad.fortelling.navn}</summary>
+                  <p>{rad.fortelling.tekst}</p>
+                </details>
+              </li>
+            );
+          }
+          const { stopp: s, n } = rad;
           const i = interesse(s.sted.interesse);
           return (
             <li key={s.sted.navn + n}>

@@ -34,6 +34,10 @@ _Unngå_: Pause, ventetid
 Der en **Planlagt tur** starter og slutter: en fergekai på øya eller ens egen posisjon.
 _Unngå_: Utgangspunkt, hjem
 
+**Fortelling**:
+Et stedsnavn eller litt lokalhistorie knyttet til et punkt på øya. Den vises når en **Planlagt tur** går forbi, uten å være et **Stopp**.
+_Unngå_: Trivia, stedsnavn, funfact
+
 ### Ferdige turer
 
 **Ferdig tur**:

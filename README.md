@@ -4,6 +4,8 @@ Planlegg en gåtur på Veierland etter hva dere er interessert i, eller velg en 
 
 - **Planlegg tur:** velg startpunkt (Vestgården, Tangen eller min posisjon), interesser og tid (1–4 t).
   Appen lager en rundtur langs veier og stier, med stopp, klokkeslett og opphold. Turen kan deles som lenke.
+- **Fortellinger underveis:** stedsnavn og lokalhistorie langs ruten står mellom stoppene i lista.
+- **Spill av turen:** en gående figur følger ruten i kartet og stopper ved stopp og fortellinger.
 - **Ferdige turer:** de 6 turene fra den forrige versjonen av appen, med høydeprofil.
 - Hold fingeren på kartet (eller høyreklikk) for å se koordinatene til et punkt.
 
@@ -26,9 +28,12 @@ npm run build    # lager ferdig versjon i dist/
 | `src/veinett.ts` | Veinettet og korteste vei mellom to punkter |
 | `src/interesser.ts` | De 5 interessene, med farge, ikon og opphold |
 | `src/steder.ts` | Stedene og fergekaiene |
+| `src/fortellinger.ts` | Finner fortellingene turen går forbi |
+| `src/avspilling.ts` | Hvor man er på turen under avspilling |
 | `src/lenke.ts` | Delelenke: valgene lagres i nettadressen |
 | `src/App.tsx`, `src/PlanleggTur.tsx`, `src/FerdigeTurer.tsx`, `src/Kart.tsx` | Skjermbildene |
 | `src/data/steder.json` | **Alle steder.** Legg til nye her |
+| `src/data/fortellinger.json` | **Alle fortellinger** (stedsnavn og lokalhistorie). Legg til nye her |
 | `src/data/veinett.json` | Veier og stier fra OpenStreetMap |
 | `src/data/turer.json` | De ferdige turene |
 | `scripts/lag-veinett.mjs` | Henter veinettet på nytt fra OpenStreetMap, uten private veier |

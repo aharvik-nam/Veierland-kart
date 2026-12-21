@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GANG_SEKUNDER, PAUSE_SEKUNDER, posisjonEtter, punktLangs, varighet } from './avspilling';
+import { GANG_SEKUNDER, lesetid, PAUSE_SEKUNDER, posisjonEtter, punktLangs, varighet } from './avspilling';
 import type { PlanlagtTur } from './planlegg';
 import type { Sted } from './steder';
 
@@ -41,9 +41,39 @@ describe('posisjonEtter', () => {
   });
 });
 
+describe('lesetid', () => {
+  it('gir lengre tid til lengre tekster, innenfor 3–10 sekunder', () => {
+    expect(lesetid('Vannhull hvor Anund vannet dyra.')).toBe(3);
+    expect(lesetid('x'.repeat(200))).toBe(5.5);
+    expect(lesetid('x'.repeat(2000))).toBe(10);
+  });
+});
+
 describe('punktLangs', () => {
   it('finner punktet en andel ut langs linjen', () => {
     expect(punktLangs([[59, 10], [59, 10.02]], 0.5)[1]).toBeCloseTo(10.01, 6);
     expect(punktLangs([[59, 10], [59, 10.02]], 2)).toEqual([59, 10.02]);
+  });
+});
+
+describe('fortellinger i avspillingen', () => {
+  const fortelling = { navn: 'Hverven', tekst: 'Her ble det bygget skuter.', lat: 59, lng: 10.00875 };
+  const underveis = [{ fortelling, meter: 500 }];
+  const FORTELLING_SEKUNDER = lesetid(fortelling.tekst);
+
+  it('tar en lengre pause ved fortellingen, uten at klokka går', () => {
+    const pa = posisjonEtter(tur, GANG_SEKUNDER / 4 + FORTELLING_SEKUNDER / 2, underveis);
+    expect(pa).toMatchObject({ meter: 500, stopp: null, fortelling: 0 });
+    expect([7, 8]).toContain(pa.minutt);
+  });
+
+  it('går videre til stoppet etter fortellingen', () => {
+    const p = posisjonEtter(tur, GANG_SEKUNDER / 2 + FORTELLING_SEKUNDER + PAUSE_SEKUNDER / 2, underveis);
+    expect(p).toMatchObject({ meter: 1000, stopp: 0, fortelling: null });
+  });
+
+  it('blir lengre med fortellinger', () => {
+    expect(varighet(tur, underveis)).toBe(varighet(tur) + FORTELLING_SEKUNDER);
+    expect(posisjonEtter(tur, varighet(tur, underveis), underveis).ferdig).toBe(true);
   });
 });

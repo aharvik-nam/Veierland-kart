@@ -7,6 +7,7 @@ import { fergekaier } from './steder';
 import { planleggTur, type Valg } from './planlegg';
 import { fraLenke, tilLenke } from './lenke';
 import { posisjonEtter, type Posisjon } from './avspilling';
+import { fortellingerLangs } from './fortellinger';
 
 const standardValg: Valg = { start: fergekaier[0], interesser: [], minutter: 120, variant: 0 };
 
@@ -18,6 +19,7 @@ export default function App() {
   const valgtTur = turer.find((t) => t.id === valgtId) ?? null;
   const velgTur = useCallback((id: string | null) => setValgtId(id), []);
   const planlagt = useMemo(() => (valg.interesser.length ? planleggTur(valg) : null), [valg]);
+  const underveis = useMemo(() => (planlagt ? fortellingerLangs(planlagt) : []), [planlagt]);
 
   // Avspilling av den planlagte turen i kartet
   const [avspilling, setAvspilling] = useState<Posisjon | null>(null);
@@ -31,7 +33,7 @@ export default function App() {
     cancelAnimationFrame(rammeRef.current);
     const startet = performance.now();
     const steg = (na: number) => {
-      const p = posisjonEtter(planlagt, (na - startet) / 1000);
+      const p = posisjonEtter(planlagt, (na - startet) / 1000, underveis);
       setAvspilling(p);
       if (p.ferdig) rammeRef.current = requestAnimationFrame(() => setAvspilling(null));
       else rammeRef.current = requestAnimationFrame(steg);
@@ -52,6 +54,7 @@ export default function App() {
         valgtTur={valgtTur}
         velgTur={velgTur}
         planlagt={planlagt}
+        underveis={underveis}
         start={valg.start}
         avspilling={avspilling}
         stoppAvspilling={stoppAvspilling}
@@ -66,7 +69,7 @@ export default function App() {
           </button>
         </nav>
         {fane === 'planlegg' ? (
-          <PlanleggTur valg={valg} settValg={setValg} planlagt={planlagt} spillAv={spillAv} />
+          <PlanleggTur valg={valg} settValg={setValg} planlagt={planlagt} underveis={underveis} spillAv={spillAv} />
         ) : (
           <FerdigeTurer valgtTur={valgtTur} velgTur={velgTur} />
         )}
