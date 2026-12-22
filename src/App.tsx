@@ -13,7 +13,7 @@ import { UTENFOR_RUTEN } from './paTur';
 import { brukArk } from './brukArk';
 import TurLinje from './TurLinje';
 import { avstandTekst, km } from './format';
-import { brukBesokt } from './besokt';
+import { brukBesokt, brukFunn } from './besokt';
 import { brukHjemskjerm } from './brukHjemskjerm';
 import { Ikon } from './ikoner';
 import {
@@ -102,6 +102,15 @@ export default function App() {
   }, [vedSted]);
   const antallBesokt = planlagt?.stopp.filter((s) => besokt.has(s.sted.id)).length ?? 0;
 
+  // Funn: fortellinger man kommer forbi på tur, telles som funn
+  const { besokt: funn, merk: merkFunn } = brukFunn();
+  const antallFunn = underveis.filter((u) => funn.has(u.fortelling.navn)).length;
+  const funnetNa = paTur?.fortelling != null ? underveis[paTur.fortelling]?.fortelling.navn ?? null : null;
+  useEffect(() => {
+    if (funnetNa && !funn.has(funnetNa)) merkFunn(funnetNa);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [funnetNa]);
+
   // Opplesning: fortellinger som dukker opp på tur, leses høyt av seg selv
   const [lydPa, setLydPa] = useState(lagretOpplesning);
   const [leserOpp, setLeserOpp] = useState(false);
@@ -155,7 +164,7 @@ export default function App() {
     if (paTur.feil) [status, varsel] = [paTur.feil, true];
     else if (s && s.avvik > UTENFOR_RUTEN) [status, varsel] = [`Du er ${avstandTekst(s.avvik)} fra ruten`, true];
     else if (s && s.vedStopp !== null)
-      status = `✓ ${s.vedStopp + 1}. ${planlagt.stopp[s.vedStopp].sted.navn} · ${antallBesokt} av ${planlagt.stopp.length}`;
+      status = `Fremme ved ${s.vedStopp + 1}. ${planlagt.stopp[s.vedStopp].sted.navn} · ${antallBesokt} av ${planlagt.stopp.length}`;
     else if (s && s.nesteStopp !== null)
       status = `Neste: ${s.nesteStopp + 1}. ${planlagt.stopp[s.nesteStopp].sted.navn} · ${avstandTekst(s.igjen)} · ca. ${s.minutterIgjen} min`;
     else if (s && s.igjen < 50) status = 'Fremme! Turen er ferdig.';
@@ -166,6 +175,7 @@ export default function App() {
       stopp: s?.vedStopp ?? s?.nesteStopp ?? null,
       fortelling: paTur.fortelling !== null ? underveis[paTur.fortelling]?.fortelling ?? null : null,
       lukkFortelling,
+      funn: `Funn ${antallFunn} av ${underveis.length}`,
       leserOpp,
       lyd: kanLeseOpp() ? { pa: lydPa, veksle: veksleLyd } : undefined,
       status,
@@ -195,6 +205,7 @@ export default function App() {
         endreSted={endreSted}
         stedTrykket={() => ark.settHoyde('lav')}
         besokt={besokt}
+        funn={funn}
       />
       <aside
         className={`panel ark-${ark.hoyde}${ark.drar ? ' drar' : ''}`}
@@ -211,13 +222,9 @@ export default function App() {
           }}
         />
         <div className="innhold">
-          <header className={planlagt && fane === 'planlegg' ? 'topp kort' : 'topp'}>
-            <h1>Veierland</h1>
-            <p>Lag en rundtur på øya – til badeplasser, kafeer og kulturminner.</p>
-            <svg viewBox="0 0 400 26" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M0 12 Q 25 2 50 12 T 100 12 T 150 12 T 200 12 T 250 12 T 300 12 T 350 12 T 400 12" />
-              <path d="M0 21 Q 25 11 50 21 T 100 21 T 150 21 T 200 21 T 250 21 T 300 21 T 350 21 T 400 21" />
-            </svg>
+          <header className={fane === 'ferdige' || planlagt ? 'topp kort' : 'topp'}>
+            <h1>Hva vil du oppdage?</h1>
+            <p>Velg det du er nysgjerrig på, så tegner vi en rundtur fra brygga – til badeplasser, kafeer og kulturminner.</p>
           </header>
           <nav className="faner">
             <button aria-pressed={fane === 'planlegg'} onClick={() => setFane('planlegg')}>
@@ -240,6 +247,7 @@ export default function App() {
                   ? { besokt, veksle: veksleBesokt, nullstill: nullstillBesokt, antall: antallBesokt }
                   : null
               }
+              funn={funn}
             />
           ) : (
             <FerdigeTurer valgtTur={valgtTur} velgTur={velgTur} />
@@ -247,7 +255,7 @@ export default function App() {
           {hjemskjerm.vis && (
             <aside className="hjemskjerm-tips">
               <button className="lukk" onClick={hjemskjerm.skjul} aria-label="Ikke vis igjen" title="Ikke vis igjen">
-                ✕
+                <Ikon id="lukk" storrelse={20} />
               </button>
               <strong>Legg Veierland på hjemskjermen</strong>
               {hjemskjerm.installer ? (

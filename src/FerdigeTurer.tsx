@@ -1,4 +1,5 @@
 import { turer, vanskelighetFarge, type Tur } from './ferdigeTurer';
+import { Ikon } from './ikoner';
 
 type Props = {
   valgtTur: Tur | null;
@@ -38,7 +39,8 @@ function TurDetaljer({ tur, tilbake }: { tur: Tur; tilbake: () => void }) {
   return (
     <div>
       <button className="tilbake" onClick={tilbake}>
-        ← Alle turer
+        <Ikon id="tilbake" storrelse={18} />
+        Alle turer
       </button>
       <h1>{tur.navn}</h1>
       <dl className="fakta-rad">
@@ -64,7 +66,14 @@ function Hoydeprofil({ tur }: { tur: Tur }) {
     <figure className="hoydeprofil">
       <figcaption>Høydeprofil ({tur.minHoyde}–{tur.maxHoyde} moh.)</figcaption>
       <svg viewBox={`0 0 ${B} ${H}`} preserveAspectRatio="none">
-        <polygon points={`0,${H} ${punkter.join(' ')} ${B},${H}`} />
+        {/* Skravert flate under en blekklinje, som terreng på et gammelt kart */}
+        <defs>
+          <pattern id="skravur" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="5" stroke="#66492c" strokeWidth="1.2" />
+          </pattern>
+        </defs>
+        <polygon className="profil-flate" points={`0,${H} ${punkter.join(' ')} ${B},${H}`} />
+        <polyline className="profil-kant" points={punkter.join(' ')} />
       </svg>
     </figure>
   );

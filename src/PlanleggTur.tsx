@@ -20,9 +20,11 @@ type Props = {
   avhuking: { besokt: Set<string>; veksle: (id: string) => void; nullstill: () => void; antall: number } | null;
   /** Gjør plass til kartet for å velge steder der */
   velgIKart: () => void;
+  /** Fortellingene som er funnet på tur i dag, etter navn */
+  funn: Set<string>;
 };
 
-export default function PlanleggTur({ valg, settValg, planlagt, underveis, fjernSted, velgIKart, avhuking }: Props) {
+export default function PlanleggTur({ valg, settValg, planlagt, underveis, fjernSted, velgIKart, avhuking, funn }: Props) {
   const [henterPosisjon, setHenterPosisjon] = useState(false);
   const [melding, setMelding] = useState('');
 
@@ -85,7 +87,13 @@ export default function PlanleggTur({ valg, settValg, planlagt, underveis, fjern
           </button>
         ))}
         <button aria-pressed={valg.start.id === 'posisjon'} onClick={brukMinPosisjon} disabled={henterPosisjon}>
-          {henterPosisjon ? 'Henter …' : '◎ Min posisjon'}
+          {henterPosisjon ? (
+            'Henter …'
+          ) : (
+            <>
+              <Ikon id="sikte" storrelse={18} />&nbsp;Min posisjon
+            </>
+          )}
         </button>
       </div>
 
@@ -117,7 +125,8 @@ export default function PlanleggTur({ valg, settValg, planlagt, underveis, fjern
           Dere har satt sammen turen selv.
           {valg.interesser.length > 0 && (
             <button className="lenkeknapp" onClick={() => endre({})}>
-              ↺ Tilbake til forslaget
+              <Ikon id="angre" storrelse={16} />
+              Tilbake til forslaget
             </button>
           )}
         </p>
@@ -147,6 +156,7 @@ export default function PlanleggTur({ valg, settValg, planlagt, underveis, fjern
           nesteTid={nesteTid}
           fjernSted={fjernSted}
           avhuking={avhuking}
+          funn={funn}
         />
       )}
     </div>
@@ -163,6 +173,7 @@ function Resultat({
   nesteTid,
   fjernSted,
   avhuking,
+  funn,
 }: {
   planlagt: PlanlagtTur;
   underveis: Underveis[];
@@ -173,6 +184,7 @@ function Resultat({
   nesteTid?: number;
   fjernSted: (id: string) => void;
   avhuking: Props['avhuking'];
+  funn: Set<string>;
 }) {
   const startNavn = valg.start.navn;
   const startTid = useMemo(() => {
@@ -188,6 +200,7 @@ function Resultat({
     ...planlagt.stopp.map((stopp, n) => ({ meter: stopp.meter, stopp, n })),
     ...underveis.map((u) => ({ meter: u.meter, fortelling: u.fortelling })),
   ].sort((a, b) => a.meter - b.meter);
+  const antallFunn = underveis.filter((u) => funn.has(u.fortelling.navn)).length;
 
   return (
     <section className="resultat">
@@ -197,6 +210,18 @@ function Resultat({
         <div><dt>Stopp</dt><dd>{planlagt.stopp.length}</dd></div>
         <div><dt>Tilbake ca.</dt><dd>{klokka(planlagt.minutter)}</dd></div>
       </dl>
+
+      {underveis.length > 0 && (
+        <p className="funn-tekst">
+          {antallFunn ? (
+            <>
+              <strong>{antallFunn} av {underveis.length}</strong> fortellinger funnet i dag.
+            </>
+          ) : (
+            <>Langs ruten ligger {underveis.length} fortellinger og venter. De dukker opp når dere går forbi.</>
+          )}
+        </p>
+      )}
 
       {valg.egne && planlagt.minutter > valg.minutter && (
         <p className="melding">Turen tar lenger enn de {valg.minutter / 60} t dere valgte.</p>
@@ -210,11 +235,11 @@ function Resultat({
       )}
 
       <ol className="stopp-liste">
-        <li className="start"><span className="tid">{klokka(0)}</span> Start: {startNavn}</li>
+        <li className="start"><span className="tid">{klokka(0)}</span><span><Ikon id="flagg" storrelse={16} />Start: {startNavn}</span></li>
         {rader.map((rad) => {
           if (!('stopp' in rad)) {
             return (
-              <li key={'f' + rad.fortelling.navn} className="fortelling">
+              <li key={'f' + rad.fortelling.navn} className={funn.has(rad.fortelling.navn) ? 'fortelling funnet' : 'fortelling'}>
                 <span className="tid" />
                 <details>
                   <summary>
@@ -241,7 +266,7 @@ function Resultat({
                   title={avhuking.besokt.has(s.sted.id) ? 'Fjern haken' : 'Huk av som besøkt'}
                   onClick={() => avhuking.veksle(s.sted.id)}
                 >
-                  {avhuking.besokt.has(s.sted.id) ? '✓' : n + 1}
+                  {avhuking.besokt.has(s.sted.id) ? <Ikon id="hake" storrelse={16} /> : n + 1}
                 </button>
               ) : (
                 <span className="nr" style={{ background: i.farge }}>{n + 1}</span>
@@ -250,16 +275,22 @@ function Resultat({
                 {s.sted.bilde && <img className="miniatyr" src={bildeUrl(s.sted.bilde)} alt="" loading="lazy" />}
                 <strong>{s.sted.navn}</strong>
                 <small>
-                  {i.navn} · {s.opphold} min{s.sted.anbefalt && ' · ★ Anbefalt'}
+                  {i.navn} · {s.opphold} min
+                  {s.sted.anbefalt && (
+                    <>
+                      {' · '}
+                      <Ikon id="stjerne" storrelse={13} /> Anbefalt
+                    </>
+                  )}
                 </small>
               </span>
               <button className="fjern-stopp" onClick={() => fjernSted(s.sted.id)} aria-label={`Fjern ${s.sted.navn} fra turen`} title="Fjern fra turen">
-                ✕
+                <Ikon id="lukk" storrelse={18} />
               </button>
             </li>
           );
         })}
-        <li className="start"><span className="tid">{klokka(planlagt.minutter)}</span> Tilbake: {startNavn}</li>
+        <li className="start"><span className="tid">{klokka(planlagt.minutter)}</span><span><Ikon id="flagg" storrelse={16} />Tilbake: {startNavn}</span></li>
       </ol>
       {avhuking && (
         <p className="avhuking">
@@ -275,8 +306,16 @@ function Resultat({
       )}
 
       <div className="handlinger">
-        {!valg.egne && <button onClick={annetForslag}>↻ Vis et annet forslag</button>}
-        <button onClick={delTur}>Del tur</button>
+        {!valg.egne && (
+          <button onClick={annetForslag}>
+            <Ikon id="ny" storrelse={18} />
+            Vis en annen rute
+          </button>
+        )}
+        <button onClick={delTur}>
+          <Ikon id="del" storrelse={18} />
+          Del turen
+        </button>
       </div>
     </section>
   );

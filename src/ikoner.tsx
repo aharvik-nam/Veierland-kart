@@ -2,7 +2,23 @@
 // Brukes både i kartet (som HTML) og i panelet (som React).
 import type { InteresseId } from './interesser';
 
-export type IkonId = InteresseId | 'fortelling' | 'del' | 'lyd' | 'lydAv';
+export type IkonId =
+  | InteresseId
+  | 'fortelling'
+  | 'del'
+  | 'lyd'
+  | 'lydAv'
+  | 'lukk'
+  | 'spill'
+  | 'stopp'
+  | 'hake'
+  | 'stjerne'
+  | 'flagg'
+  | 'ny'
+  | 'angre'
+  | 'sikte'
+  | 'gaende'
+  | 'tilbake';
 
 const tegning: Record<IkonId, string> = {
   // Søylebygning
@@ -22,6 +38,28 @@ const tegning: Record<IkonId, string> = {
   // Høyttaler med og uten lyd
   lyd: 'M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',
   lydAv: 'M4 9h4l5-4v14l-5-4H4zM17 9.5l5 5M22 9.5l-5 5',
+  // Kryss
+  lukk: 'M6 6l12 12M18 6 6 18',
+  // Trekant mot høyre
+  spill: 'M8 5.5v13l10.5-6.5z',
+  // Firkant
+  stopp: 'M7 7h10v10H7z',
+  // Hake
+  hake: 'M5 12.5l4.5 4.5L19 7',
+  // Femtakket stjerne
+  stjerne: 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z',
+  // Flagg på stang
+  flagg: 'M6 21V4M6 4.5h11l-2.5 4 2.5 4H6',
+  // Ny runde: pil i sirkel
+  ny: 'M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4v4.5H15',
+  // Tilbake: pil bakover i bue
+  angre: 'M9 5 4.5 9.5 9 14M4.5 9.5h9a6 6 0 0 1 0 12H11',
+  // Sikte: sirkel med streker
+  sikte: 'M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4',
+  // Gående: hode, kropp, armer og bein
+  gaende: 'M13 5a1.6 1.6 0 1 0 0-.01M12.5 8 10 13l3 2.5 1 5M10 13l-2 7.5M11.5 9.5 8 11M12.5 8l3.5 3.5',
+  // Pil til venstre
+  tilbake: 'M19 12H5M11 6l-6 6 6 6',
 };
 
 const attrs = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';

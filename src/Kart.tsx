@@ -4,7 +4,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
-import { turer, vanskelighetFarge, type Tur } from './ferdigeTurer';
+import { turer, type Tur } from './ferdigeTurer';
 import { interesse, type InteresseId } from './interesser';
 import { steder, type Sted, type Startpunkt } from './steder';
 import { kanNas, type PlanlagtTur } from './planlegg';
@@ -12,13 +12,16 @@ import LesOppKnapp from './LesOppKnapp';
 import BildeMedKreditt from './BildeMedKreditt';
 import { bildeHtml } from './bilder';
 import { Ikon, ikonHtml } from './ikoner';
+import Kompass from './Kompass';
 import type { Fortelling, Underveis } from './fortellinger';
 import type { LatLng } from './veinett';
 
 /** Farger i kartet, samme som i style.css */
-const HAV = '#0f4c5c';
-const KORALL = '#e76f51';
-const SAND = '#fbf7ef';
+const BLEKK = '#2a1f16';
+const SINOBER = '#a8321c';
+const PERGAMENT = '#faf3e1';
+/** Prikkene i ruten når den er tegnet inn: fotspor */
+const FOTSPOR = '0.1 11';
 
 export type Fane = 'planlegg' | 'ferdige';
 
@@ -32,6 +35,8 @@ export type Folger = {
   lukkFortelling?: () => void;
   /** Om fortellingen som vises leses opp akkurat nå */
   leserOpp?: boolean;
+  /** «Funn 3 av 12» når fortellingen er funnet på tur */
+  funn?: string;
   /** Bryter for å lese fortellingene høyt av seg selv (på tur) */
   lyd?: { pa: boolean; veksle: () => void };
   status: string;
@@ -58,6 +63,8 @@ type Props = {
   stedTrykket: () => void;
   /** Stedene som er huket av i dag */
   besokt: Set<string>;
+  /** Fortellingene som er funnet i dag, etter navn */
+  funn: Set<string>;
 };
 
 const VEIERLAND: L.LatLngBoundsExpression = [[59.133, 10.335], [59.17, 10.368]];
@@ -75,13 +82,14 @@ export default function Kart(props: Props) {
   const ruteRef = useRef<L.Polyline | null>(null);
   const stoppMarkorerRef = useRef<L.Marker[]>([]);
   const folgerRef = useRef<L.Marker | null>(null);
+  const fortellingMarkorerRef = useRef<Map<string, L.Marker>>(new Map());
   const forrigeStoppRef = useRef<number | null>(null);
 
   // Siste verdier, så markører og kort laget tidligere bruker dem
   const sist = useRef(props);
   sist.current = props;
   /** Luft rundt turen når kartet zoomer til den, over arket nederst */
-  const kant = (): L.FitBoundsOptions => ({ paddingTopLeft: [30, 30], paddingBottomRight: [30, sist.current.bunn + 20] });
+  const kant = (): L.FitBoundsOptions => ({ paddingTopLeft: [30, 104], paddingBottomRight: [80, sist.current.bunn + 20] });
 
   // Har man flyttet kartet selv, lar vi det ligge når arket endrer høyde
   const autoRef = useRef(0);
@@ -101,15 +109,17 @@ export default function Kart(props: Props) {
       paddingBottomRight: [10, sist.current.bunn + 10],
     });
     L.control.zoom({ position: 'topright' }).addTo(kart);
+    L.control.scale({ position: 'topright', imperial: false, maxWidth: 110 }).addTo(kart);
 
-    L.tileLayer('https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/{z}/{y}/{x}.png', {
+    // Gråtonekartet blandes inn i pergamentet, så veier, høydekurver og navn står som blekk
+    L.tileLayer('https://cache.kartverket.no/v1/wmts/1.0.0/topograatone/default/webmercator/{z}/{y}/{x}.png', {
       maxZoom: 18,
       attribution: '&copy; <a href="https://www.kartverket.no/">Kartverket</a>, &copy; OpenStreetMap',
     }).addTo(kart);
 
     const turLag = L.layerGroup();
     for (const tur of turer) {
-      const linje = L.polyline(tur.linje, { color: HAV, weight: 4, opacity: 0.35 })
+      const linje = L.polyline(tur.linje, { color: BLEKK, weight: 3, opacity: 0.5, dashArray: '6 6' })
         .bindTooltip(tur.navn, { sticky: true })
         .on('click', () => velgTur(tur.id))
         .addTo(turLag);
@@ -189,13 +199,15 @@ export default function Kart(props: Props) {
     for (const sted of steder) {
       const n = nummer.get(sted.id);
       const farge = interesse(sted.interesse).farge;
+      // Steder utenfor turen er ukjent land: tegnet med blyant til man har vært der
+      const klasse = ['sted-ikon', harTur && 'bleik', sist.current.besokt.has(sted.id) && 'besokt'].filter(Boolean).join(' ');
       const icon =
         n !== undefined
           ? stoppIkon(sted, n, sist.current.besokt.has(sted.id))
           : L.divIcon({
-              className: harTur ? 'sted-ikon bleik' : 'sted-ikon',
-              html: `<span style="background:${farge}">${ikonHtml(sted.interesse, harTur ? 12 : 15)}</span>`,
-              iconSize: harTur ? [22, 22] : [28, 28],
+              className: klasse,
+              html: `<span style="--farge:${farge}">${ikonHtml(sted.interesse, harTur ? 13 : 16)}</span>`,
+              iconSize: harTur ? [26, 26] : [32, 32],
             });
       const markor = L.marker([sted.lat, sted.lng], {
         icon,
@@ -229,7 +241,7 @@ export default function Kart(props: Props) {
       kort.className = 'sted-kort';
       kort.innerHTML =
         (sted.bilde ? bildeHtml(sted.bilde, sted.navn) : '') +
-        `<div class="sted-type" style="color:${i.farge}">${ikonHtml(sted.interesse, 14)} ${i.navn}${sted.anbefalt ? ' · ★ Anbefalt' : ''}</div>` +
+        `<div class="sted-type" style="color:${i.farge}">${ikonHtml(sted.interesse, 16)} ${i.navn}${sted.anbefalt ? ` · ${ikonHtml('stjerne', 14)} Anbefalt` : ''}</div>` +
         `<strong>${n !== undefined ? `${n + 1}. ` : ''}${sted.navn}</strong><p>${sted.beskrivelse}</p>` +
         (sted.nettside ? `<a href="${sted.nettside}" target="_blank" rel="noreferrer">Nettside</a>` : '');
       if (!redigerbar) return kort;
@@ -239,7 +251,7 @@ export default function Kart(props: Props) {
       }
       const knapp = document.createElement('button');
       knapp.className = n !== undefined ? 'fjern' : 'legg-til';
-      knapp.textContent = n !== undefined ? '− Fjern fra turen' : '+ Legg til i turen';
+      knapp.textContent = n !== undefined ? 'Fjern fra turen' : 'Legg til i turen';
       knapp.onclick = () => {
         kartRef.current?.closePopup();
         sist.current.endreSted(sted.id, n === undefined);
@@ -259,6 +271,12 @@ export default function Kart(props: Props) {
     });
   }, [besokt, planlagt, fane]);
 
+  // Funne fortellinger blekkes inn, uten å tegne ruten på nytt
+  const { funn } = props;
+  useEffect(() => {
+    for (const [navn, m] of fortellingMarkorerRef.current) m.setIcon(fortellingIkon(funn.has(navn)));
+  }, [funn, underveis]);
+
   // Fremhev valgt ferdig tur
   useEffect(() => {
     const kart = kartRef.current;
@@ -266,9 +284,10 @@ export default function Kart(props: Props) {
     for (const [id, linje] of linjerRef.current) {
       const valgt = id === valgtTur?.id;
       linje.setStyle({
-        color: valgt ? vanskelighetFarge[valgtTur!.vanskelighet] ?? HAV : HAV,
-        weight: valgt ? 6 : 4,
-        opacity: valgtTur ? (valgt ? 1 : 0.2) : 0.35,
+        color: valgt ? SINOBER : BLEKK,
+        weight: valgt ? 5 : 3,
+        opacity: valgtTur ? (valgt ? 1 : 0.25) : 0.5,
+        dashArray: valgt ? FOTSPOR : '6 6',
       });
       if (valgt) {
         linje.bringToFront();
@@ -283,26 +302,37 @@ export default function Kart(props: Props) {
     const lag = planLagRef.current!;
     lag.clearLayers();
     ruteRef.current = null;
+    fortellingMarkorerRef.current.clear();
     if (fane !== 'planlegg') return;
 
     L.marker([start.lat, start.lng], {
-      icon: L.divIcon({ className: 'start-ikon', html: '<span>⚑</span>', iconSize: [30, 30] }),
+      icon: L.divIcon({ className: 'start-ikon', html: `<span>${ikonHtml('flagg', 16)}</span>`, iconSize: [32, 32] }),
     })
       .bindTooltip(`Start: ${start.navn}`)
       .addTo(lag);
     if (!planlagt || planlagt.linje.length < 2) return;
 
-    // Hvit kant under ruten, så den synes godt mot det gule og grønne i kartet
-    L.polyline(planlagt.linje, { color: '#fff', weight: 10, opacity: 0.85, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(lag);
-    const linje = L.polyline(planlagt.linje, { color: KORALL, weight: 6, opacity: 0.95, lineCap: 'round', lineJoin: 'round' }).addTo(lag);
+    // Lys papirkant under ruten, så blekket står klart over veiene i kartet
+    L.polyline(planlagt.linje, { color: PERGAMENT, weight: 11, opacity: 0.9, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(lag);
+    const linje = L.polyline(planlagt.linje, {
+      color: SINOBER,
+      weight: 5,
+      opacity: 1,
+      lineCap: 'round',
+      lineJoin: 'round',
+      dashArray: FOTSPOR,
+      className: 'reiserute',
+    }).addTo(lag);
     ruteRef.current = linje;
+    tegnInn(linje);
     for (const { fortelling: f } of underveis) {
-      L.marker([f.lat, f.lng], {
-        icon: L.divIcon({ className: 'fortelling-ikon', html: `<span>${ikonHtml('fortelling', 10)}</span>`, iconSize: [18, 18] }),
+      const m = L.marker([f.lat, f.lng], {
+        icon: fortellingIkon(sist.current.funn.has(f.navn)),
         title: f.navn,
       })
-        .bindPopup(`<div class="sted-kort"><div class="sted-type">${ikonHtml('fortelling', 14)} Fortelling</div><strong>${f.navn}</strong><p>${f.tekst.replace(/\n+/g, '<br><br>')}</p></div>`, { maxWidth: 260 })
+        .bindPopup(`<div class="sted-kort"><div class="sted-type">${ikonHtml('fortelling', 16)} Fortelling</div><strong>${f.navn}</strong><p>${f.tekst.replace(/\n+/g, '<br><br>')}</p></div>`, { maxWidth: 260 })
         .addTo(lag);
+      fortellingMarkorerRef.current.set(f.navn, m);
     }
     // Endrer man turen fra kartet, flytter ikke kartet seg med mindre turen går ut av bildet
     if (tilpass || !kart.getBounds().contains(linje.getBounds())) vis(linje.getBounds());
@@ -329,7 +359,7 @@ export default function Kart(props: Props) {
       return;
     }
     if (!folgerRef.current) {
-      const html = folger.ikon === 'gaende' ? '<span>🚶</span>' : '<span></span>';
+      const html = folger.ikon === 'gaende' ? `<span>${ikonHtml('gaende', 20)}</span>` : '<span></span>';
       folgerRef.current = L.marker(folger.pos, {
         icon: L.divIcon({ className: `${folger.ikon}-ikon`, html, iconSize: [34, 34] }),
         zIndexOffset: 1000,
@@ -356,9 +386,9 @@ export default function Kart(props: Props) {
         posisjonRef.current?.remove();
         posisjonRef.current = L.circleMarker(pos, {
           radius: 8,
-          color: '#fff',
+          color: PERGAMENT,
           weight: 3,
-          fillColor: '#2563eb',
+          fillColor: '#2f4a7d',
           fillOpacity: 1,
         }).addTo(kart);
         kart.setView(pos, 16);
@@ -371,17 +401,26 @@ export default function Kart(props: Props) {
   return (
     <div className="kart-wrap">
       <div ref={elRef} className="kart" />
+      <div className={folger ? 'kartusj skjult' : 'kartusj'} aria-hidden="true">
+        <strong>Veierland</strong>
+        <span>Turer på øya</span>
+      </div>
       {folger?.fortelling && (
-        <div className="fortelling-kort">
+        <div className="fortelling-kort" key={folger.fortelling.navn}>
           {folger.lukkFortelling && (
-            <button className="lukk" onClick={folger.lukkFortelling} title="Lukk">✕</button>
+            <button className="lukk" onClick={folger.lukkFortelling} title="Lukk" aria-label="Lukk fortellingen">
+              <Ikon id="lukk" storrelse={20} />
+            </button>
           )}
           <strong>
             <Ikon id="fortelling" storrelse={18} /> {folger.fortelling.navn}
           </strong>
           {folger.fortelling.bilde && <BildeMedKreditt bilde={folger.fortelling.bilde} alt={folger.fortelling.navn} />}
           <p>{folger.fortelling.tekst}</p>
-          <LesOppKnapp fortelling={folger.fortelling} leserNa={folger.leserOpp} />
+          <div className="kort-fot">
+            <LesOppKnapp fortelling={folger.fortelling} leserNa={folger.leserOpp} />
+            {folger.funn && <span className="funn">{folger.funn}</span>}
+          </div>
         </div>
       )}
       {folger && (
@@ -397,11 +436,13 @@ export default function Kart(props: Props) {
               <Ikon id={folger.lyd.pa ? 'lyd' : 'lydAv'} storrelse={18} />
             </button>
           )}
-          <button onClick={folger.avslutt} title={folger.avsluttTittel}>■</button>
+          <button onClick={folger.avslutt} title={folger.avsluttTittel} aria-label={folger.avsluttTittel}>
+            <Ikon id="stopp" storrelse={18} />
+          </button>
         </div>
       )}
-      <button className="posisjon-knapp" onClick={visMinPosisjon} title="Vis min posisjon">
-        ◎
+      <button className="posisjon-knapp" onClick={visMinPosisjon} title="Vis min posisjon" aria-label="Vis min posisjon">
+        <Kompass />
       </button>
     </div>
   );
@@ -413,24 +454,58 @@ function lagKlyngeIkon(klynge: L.MarkerCluster) {
   const valg = klynge.getAllChildMarkers().map((m) => m.options as L.MarkerOptions & { interesse: InteresseId; bleik: boolean });
   const typer = new Set(valg.map((o) => o.interesse));
   const enType = typer.size === 1 ? valg[0].interesse : null;
-  const farge = enType ? interesse(enType).farge : HAV;
+  const farge = enType ? interesse(enType).farge : BLEKK;
   const bleik = valg.every((o) => o.bleik);
   const antall = klynge.getChildCount();
   return L.divIcon({
     className: bleik ? 'klynge-ikon bleik' : 'klynge-ikon',
-    html: `<span style="--farge:${farge}">${enType ? ikonHtml(enType, 12) : ''}<b>${antall}</b></span>`,
+    html: `<span style="--farge:${farge}">${enType ? ikonHtml(enType, 13) : ''}<b>${antall}</b></span>`,
     iconSize: bleik ? [30, 30] : [36, 36],
   });
 }
 
-/** Nummerert ikon for et stopp på turen, med type – eller en hake når det er besøkt */
+/** Milepæl: nummerert stopp på turen, med type – eller sinoberstempel med hake når det er besøkt */
 function stoppIkon(sted: Sted, n: number, besokt: boolean) {
   const farge = interesse(sted.interesse).farge;
   return L.divIcon({
     className: besokt ? 'stopp-ikon besokt' : 'stopp-ikon',
     html: besokt
-      ? `<span style="background:${farge}">${n + 1}<i>✓</i></span>`
-      : `<span style="background:${farge}">${n + 1}<i style="color:${farge}">${ikonHtml(sted.interesse, 10)}</i></span>`,
-    iconSize: [30, 30],
+      ? `<span>${n + 1}<i>${ikonHtml('hake', 11)}</i></span>`
+      : `<span style="background:${farge}">${n + 1}<i style="color:${farge}">${ikonHtml(sted.interesse, 11)}</i></span>`,
+    iconSize: [32, 32],
   });
+}
+
+/** Fortelling langs ruten: blyantstrek til den er funnet, så sinober */
+function fortellingIkon(funnet: boolean) {
+  return L.divIcon({
+    className: funnet ? 'fortelling-ikon funnet' : 'fortelling-ikon',
+    html: `<span>${ikonHtml('fortelling', 12)}</span>`,
+    iconSize: [22, 22],
+  });
+}
+
+/** Ruten blekkes inn fra start til mål, og står deretter som fotspor */
+function tegnInn(linje: L.Polyline) {
+  const sti = linje.getElement() as SVGPathElement | undefined;
+  if (!sti || !sti.getTotalLength || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // Skjult til kartet har zoomet til turen, så lengden stemmer med det som tegnes
+  sti.style.strokeDasharray = '0 100000';
+  const ferdig = () => {
+    clearTimeout(start);
+    clearTimeout(slutt);
+    sti.classList.remove('tegnes');
+    sti.style.strokeDasharray = '';
+    sti.style.strokeDashoffset = '';
+  };
+  const start = setTimeout(() => {
+    const lengde = sti.getTotalLength();
+    sti.style.strokeDasharray = `${lengde}`;
+    sti.style.strokeDashoffset = `${lengde}`;
+    sti.getBoundingClientRect();
+    sti.classList.add('tegnes');
+    sti.addEventListener('animationend', ferdig, { once: true });
+  }, 350);
+  const slutt = setTimeout(ferdig, 2000);
+  linje.once('remove', ferdig);
 }

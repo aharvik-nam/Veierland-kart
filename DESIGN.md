@@ -1,0 +1,196 @@
+---
+name: Turer på Veierland
+description: Et tegnet reisekart over øya – blekk på pergament, med reiseruten i sinober.
+colors:
+  pergament: "#f2e6c9"
+  pergament-lys: "#faf3e1"
+  pergament-mork: "#e8d7b0"
+  blekk: "#2a1f16"
+  sepia: "#66492c"
+  sinober: "#a8321c"
+  sinober-mork: "#8a2614"
+  indigo: "#2f4a7d"
+  varsel: "#f3d9a0"
+  pigment-historie: "#7c5220"
+  pigment-bading: "#23675f"
+  pigment-mat: "#9b2f45"
+  pigment-natur: "#4d6a23"
+typography:
+  display:
+    fontFamily: "'IM Fell English', 'Iowan Old Style', Georgia, serif"
+    fontSize: "1.7rem"
+    fontWeight: 400
+    lineHeight: 1.1
+  kartusj:
+    fontFamily: "'IM Fell English SC', 'IM Fell English', Georgia, serif"
+    fontSize: "1.55rem"
+    fontWeight: 400
+    lineHeight: 1
+    letterSpacing: "0.04em"
+  headline:
+    fontFamily: "'IM Fell English SC', 'IM Fell English', Georgia, serif"
+    fontSize: "1.1rem"
+    fontWeight: 400
+  title:
+    fontFamily: "'IM Fell English', Georgia, serif"
+    fontSize: "1.35rem"
+    fontWeight: 400
+    lineHeight: 1.15
+  body:
+    fontFamily: "'Alegreya Sans', 'Segoe UI', system-ui, sans-serif"
+    fontSize: "17px"
+    fontWeight: 400
+    lineHeight: 1.45
+  label:
+    fontFamily: "'Alegreya Sans', 'Segoe UI', system-ui, sans-serif"
+    fontSize: "0.92rem"
+    fontWeight: 400
+rounded:
+  ramme: "4px"
+  knapp: "8px"
+  ark: "14px"
+  rund: "50%"
+spacing:
+  gutter: "18px"
+  rad: "8px"
+  seksjon: "22px"
+components:
+  knapp-start:
+    backgroundColor: "{colors.sinober}"
+    textColor: "{colors.pergament-lys}"
+    rounded: "{rounded.knapp}"
+    padding: "0 20px"
+    height: "50px"
+  knapp-start-hover:
+    backgroundColor: "{colors.sinober-mork}"
+  knapp-sekundaer:
+    backgroundColor: "{colors.pergament-lys}"
+    textColor: "{colors.blekk}"
+    rounded: "{rounded.knapp}"
+    height: "46px"
+  valg:
+    backgroundColor: "{colors.pergament-lys}"
+    textColor: "{colors.blekk}"
+    rounded: "{rounded.knapp}"
+    padding: "8px 14px"
+    height: "44px"
+  valg-valgt:
+    backgroundColor: "{colors.blekk}"
+    textColor: "{colors.pergament-lys}"
+  kort:
+    backgroundColor: "{colors.pergament-lys}"
+    textColor: "{colors.blekk}"
+    rounded: "{rounded.ramme}"
+    padding: "12px 14px"
+---
+
+# Design System: Turer på Veierland
+
+## Overview
+
+**Creative North Star: "Reisekartet"**
+
+Turen er en oppdagelsesferd tegnet i blekk på et gammelt kart. Hele flaten er pergament; Kartverkets gråtonekart trykkes inn som blekk (multiply og sepia), så veier, høydekurver og stedsnavn står som strek på papiret. Reiseruten er det eneste som får sterk farge: sinober, som blekkes inn fra brygga når turen lages og deretter står som fotspor.
+
+Det man ennå ikke har sett, er ukjent land: steder utenfor turen er tegnet med blyant (stiplet og blekt). Det man har vært innom, blir blekket inn. Stopp er milepæler som får sinoberstempel, og fortellinger langs ruten telles som funn. Verden er generisk gammelt håndtegnet kart – ingen navn, runer, figurer eller kartkunst fra kjente bøker.
+
+Lesbarhet ute i sol går foran stemning: all tekst holder WCAG AA mot pergamentet, brødtekst er 17px, og trykkflater er minst 44px.
+
+**Key Characteristics:**
+- Pergament bærer hele flaten; kartet er blekk, ikke farger.
+- Sinober betyr reiseruten og hovedhandlingen – ingenting annet.
+- Dobbel rammelinje (strek, papir, strek) rammer inn kart, kartusj og kort.
+- Ukjent land er blyant; besøkt land er blekk.
+- Tegnede SVG-ikoner med blekkstrek; aldri tegn- eller emojiikoner.
+
+## Colors
+
+Jordpigmenter på pergament: blekk og sepia til strek og tekst, sinober til ruten, og dempede pigmenter som lasur for typene.
+
+### Primary
+- **Sinober** (#a8321c): reiseruten, «Start turen», «Legg til i turen», funne fortellinger, besøkte milepæler og lenker. Mørk sinober (#8a2614) til kant og hover.
+
+### Neutral
+- **Pergament** (#f2e6c9): grunnen under alt – kart, panel og turlinje.
+- **Lyst pergament** (#faf3e1): kort, valg og knapper som ligger oppå grunnen.
+- **Mørkt pergament** (#e8d7b0): hover på lyse knapper og bakgrunn for bilder som lastes.
+- **Blekk** (#2a1f16): tekst, rammelinjer, valgte valg og startflagget (14,5:1 mot lyst pergament).
+- **Sepia** (#66492c): sekundær tekst, blyantstrek for ukjent land og hjelpetekst (6,6:1 mot pergament).
+- **Varsel** (#f3d9a0): bakgrunn for meldinger og statuslinja når man er utenfor ruten.
+
+### Tertiary
+- **Pigmentene** for typene, brukt som fyll i milepæler og som lasur (22 % blandet i lyst pergament) i stedsmarkører: historie (#7c5220), bading (#23675f), mat (#9b2f45), natur (#4d6a23), havn (#2f4a7d). Alle har minst 4,9:1 mot pergament.
+- **Indigo** (#2f4a7d): deg selv på kartet.
+
+### Named Rules
+**The Sinober Rule.** Sinober betyr «veien du skal gå» og «gjør det nå». Et element i sinober som ikke er ruten, en hovedhandling eller noe man har funnet, er en feil.
+
+**The Blekk-ikke-farge Rule.** Kartgrunnen er alltid gråtonekartet trykket som blekk. Fargede kartfliser hører ikke hjemme her.
+
+## Typography
+
+**Display Font:** IM Fell English (med Georgia som reserve) – en gammel trykkskrift med ujevne kanter, til titler, tall og stedsnavn.
+**Kartusj og overskrifter:** IM Fell English SC – kapitéler som på et kartblad.
+**Body Font:** Alegreya Sans – en humanistisk grotesk med kalligrafisk opphav, til all brukstekst. Den holder seg lesbar i sol der Fell ville blitt for tynn.
+
+### Hierarchy
+- **Kartusj** (400, 1.55rem, 1, 0.04em): øyas navn i kartusjen.
+- **Display** (400, 1.7rem, 1.1): panelets hovedtittel.
+- **Title** (400, 1.2–1.45rem, 1.15): navn på sted, fortelling og ferdig tur; tallene i turlinja og faktaraden.
+- **Headline** (SC 400, 1.1rem): spørsmålene i panelet («Hvor starter dere?»), fulgt av en tynn linje.
+- **Body** (400, 17px, 1.45): alt annet.
+- **Label** (400–700, 0.86–0.95rem): klokkeslett, km, typer og hjelpetekst i sepia.
+
+## Layout
+
+Mobil først. Kartet fyller skjermen, og panelet er et ark som ligger over i tre høyder (100px, halv, nesten full); CSS-variabelen `--ark` holder høyden, og knapper på kartet følger den. Fra 800px ligger panelet fast til venstre (400px) og kartet til høyre. Innholdet i panelet har 18px marg; seksjoner skilles med 22px og en overskrift med linje. Turlinja med tid og «Start turen» står alltid nederst i panelet.
+
+## Elevation & Depth
+
+Dybde er papir på papir: kort, kartusj og statuslinje ligger på kartet med en kort, varm skygge. Dobbel rammelinje gir mer struktur enn skygge.
+
+**Shadow Vocabulary**
+- `0 2px 6px rgba(42, 31, 22, 0.22)`: knapper og kort som ligger på kartet.
+- `inset 0 0 0 3px <papir>, inset 0 0 0 4px <blekk eller strek>`: den indre linja i dobbel ramme.
+- `0 -10px 28px rgba(42, 31, 22, 0.22)`: arket på mobil.
+- Kartet har en svak vignett mot kantene (radial, sepia 22 %).
+
+## Shapes
+
+Rette, trykte former. Rammer og kort har nesten skarpe hjørner (4px); knapper og valg 8px; arket på mobil 14px øverst. Markører, kompass og klynger er sirkler. Strek er 1,5px blekk; blyant er stiplet sepia.
+
+## Components
+
+**Start turen.** Hovedhandlingen: sinober med lyst pergament, 50px høy, 8px hjørner, gående-ikon foran teksten. Mørkere sinober ved hover; trykkes inn (scale 0.97).
+
+**Sekundærknapper.** Lyst pergament med 1,5px blekkramme, 46px høye. Den siste i en rad («Del turen») er fylt med blekk.
+
+**Valg.** Merkelapper med 1,5px strek i 24 % blekk og 8px hjørner, minst 44px høye. Valgt valg er fylt med blekk og lys tekst. Typer har en liten sirkel i sitt pigment foran navnet.
+
+**Faner.** To faner som i en håndbok: den valgte har blekkramme og lyst papir, og går i ett med linja under.
+
+**Kort (sted og fortelling).** Lyst pergament, 1,5px blekkramme med indre strek, 4–6px hjørner. Tittel i Fell; bilder får blekkramme og et svakt sepiaskjær. Fortellingskortet rulles ut ovenfra (clip-path, 260ms) og viser «Funn x av y» i sinober ved «Les opp».
+
+**Kartusj.** Øyas navn øverst til venstre i dobbel ramme. Skjules på tur, når kartet trenger plassen.
+
+**Kompassrose.** Knappen som viser hvor du er: 60px, blekkrose med sinober nordspiss, dreier litt ved hover.
+
+**Milepæler og markører.** Stopp er nummererte sirkler fylt med typens pigment og en liten typeplakett; besøkt stopp blir sinober med hake. Steder utenfor turen er blyant (stiplet, blekt). Fortellinger er en liten bok: stiplet til den er funnet, sinober etterpå.
+
+**Reiseruten.** Sinober, 5px, med lys papirkant (11px) under. Blekkes inn på 1,1s (stroke-dashoffset), og står så som fotspor (`0.1 11`, rund ende). Uten bevegelse (prefers-reduced-motion) står fotsporene med en gang.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** legge alt på pergament (#f2e6c9) og bruke blekk (#2a1f16) til tekst og strek.
+- **Do** bruke sinober (#a8321c) bare til ruten, hovedhandlingen og det man har funnet eller besøkt.
+- **Do** tegne nye ikoner som SVG-strek i `ikoner.tsx` (24×24, strek 2, runde ender).
+- **Do** holde brødtekst på 17px og trykkflater på minst 44px; dette brukes ute i sol.
+- **Do** vise ukjent land med stiplet sepia og besøkt land med hel strek.
+
+### Don't:
+- **Don't** bruke fargede kartfliser eller flate, fargede nåler.
+- **Don't** bruke tegn eller emoji som ikoner (✕ ▶ ★ ✓ 🚶).
+- **Don't** legge små etiketter med store bokstaver over titler.
+- **Don't** låne navn, runer, figurer eller kartkunst fra kjente bøker og filmer; verden er generisk gammelt kart.
+- **Don't** legge kort inne i kort; skill med linjer og luft.

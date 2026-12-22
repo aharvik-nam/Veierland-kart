@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#0f4c5c"/>
-  <!-- Øya, langstrakt nord–sør som Veierland -->
-  <path d="M236 108c30-14 62-4 74 22 9 20 4 38 14 56 12 22 34 30 32 58-2 24-24 32-26 54-2 26 22 40 12 66-9 24-38 30-58 22-18-7-22-26-40-30-22-5-40 10-58-4-16-13-8-36-14-56-7-22-30-34-26-60 4-24 30-30 36-52 6-24-8-58 22-76 8-5 18 4 32 0z" fill="#f3e3c3"/>
-  <!-- Turløypa -->
-  <path d="M238 150c26-6 44 16 40 42-3 22 28 34 22 62-5 26-30 30-28 58 2 22-14 40-36 34-20-6-12-36-26-52-14-16-30-30-22-54 8-22 26-24 26-50 0-20 6-36 24-40z" fill="none" stroke="#e76f51" stroke-width="13" stroke-linecap="round" stroke-dasharray="1 26"/>
-  <circle cx="238" cy="150" r="15" fill="#e76f51" stroke="#fff" stroke-width="6"/>
-  <!-- Bølger -->
-  <path d="M120 428q22-16 44 0t44 0 44 0 44 0 44 0 44 0" fill="none" stroke="#7fb3bd" stroke-width="10" stroke-linecap="round"/>
+  <rect width="512" height="512" fill="#f2e6c9"/>
+  <!-- Dobbel rammelinje, som på et trykt kart -->
+  <rect x="34" y="34" width="444" height="444" fill="none" stroke="#2a1f16" stroke-width="6"/>
+  <rect x="48" y="48" width="416" height="416" fill="none" stroke="#2a1f16" stroke-width="2.5"/>
+  <!-- Øya, langstrakt nord–sør som Veierland, tegnet i blekk med lasur -->
+  <path d="M236 108c30-14 62-4 74 22 9 20 4 38 14 56 12 22 34 30 32 58-2 24-24 32-26 54-2 26 22 40 12 66-9 24-38 30-58 22-18-7-22-26-40-30-22-5-40 10-58-4-16-13-8-36-14-56-7-22-30-34-26-60 4-24 30-30 36-52 6-24-8-58 22-76 8-5 18 4 32 0z" fill="#e3cf9f" stroke="#2a1f16" stroke-width="7" stroke-linejoin="round"/>
+  <!-- Reiseruten som fotspor i sinober -->
+  <path d="M238 150c26-6 44 16 40 42-3 22 28 34 22 62-5 26-30 30-28 58 2 22-14 40-36 34-20-6-12-36-26-52-14-16-30-30-22-54 8-22 26-24 26-50 0-20 6-36 24-40z" fill="none" stroke="#a8321c" stroke-width="13" stroke-linecap="round" stroke-dasharray="1 24"/>
+  <circle cx="238" cy="150" r="15" fill="#a8321c" stroke="#2a1f16" stroke-width="5"/>
 </svg>

@@ -50,6 +50,10 @@ _Unngå_: Navigasjon, GPS-modus, live
 Et **Stopp** man har vært innom i dag. Det hukes av når man kommer fram **På tur**, eller for hånd i listen, og huskes ut dagen.
 _Unngå_: Ferdig, sjekket inn
 
+**Funn**:
+En **Fortelling** man har kommet forbi **På tur** i dag. Telles som «Funn 3 av 14» og huskes ut dagen.
+_Unngå_: Poeng, samlet, oppnådd
+
 **Opplesning**:
 At en **Fortelling** leses høyt med telefonens talestemme, av seg selv **På tur** eller med «Les opp».
 _Unngå_: Lydguide, tale, TTS

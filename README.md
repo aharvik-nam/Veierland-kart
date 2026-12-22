@@ -10,12 +10,15 @@ Planlegg en gåtur på Veierland etter hva dere er interessert i, eller velg en 
 - **Arket på mobil:** panelet kan dras (eller trykkes) mellom lavt, halvt og høyt, så kartet kan bli nesten hele skjermen.
 - **På tur:** «Start turen» følger posisjonen din (GPS), viser neste stopp og avstand, sier fra om du er kommet bort fra ruten, og viser fortellingene når du går forbi (med en kort vibrering) og leser dem høyt. Opplesningen kan slås av med høyttaler-knappen. Skjermen holdes våken mens du går.
 - **Avhuking:** på tur hukes et stopp av når dere kommer fram, i kartet og i listen. Man kan også trykke på nummeret i listen. Hakene huskes resten av dagen.
+- **Funn:** fortellingene dere går forbi på tur, telles som funn («Funn 3 av 14»). Funne fortellinger blir røde i kartet og listen, og huskes resten av dagen.
 - **Les opp:** hver fortelling har en «Les opp»-knapp, i listen og i kortet i kartet. Stemmen er telefonens egen; norsk stemme brukes når telefonen har en.
 - **Hjemskjerm:** appen kan legges på hjemskjermen og åpnes da i fullskjerm som en vanlig app. Appen viser et tips om hvordan (iPhone: Del → «Legg til på Hjem-skjerm»; Android: «Legg til»-knapp).
 - **Ferdige turer:** de 6 turene fra den forrige versjonen av appen, med høydeprofil.
 - Hold fingeren på kartet (eller høyreklikk) for å se koordinatene til et punkt.
 
 Ordene appen bruker står i [GLOSSARY.md](GLOSSARY.md).
+
+Utseendet er et tegnet reisekart: blekk på pergament, med reiseruten i sinober. Farger, skrift og regler står i [DESIGN.md](DESIGN.md).
 
 ## Kom i gang
 
@@ -39,7 +42,9 @@ npm run build    # lager ferdig versjon i dist/
 | `src/lenke.ts` | Delelenke: valgene lagres i nettadressen |
 | `src/bilder.ts` | Bilder av steder og fortellinger, med fotograf og lisens |
 | `public/bilder/` | Bildefilene |
-| `src/besokt.ts` | Avhuking av stopp, husket resten av dagen |
+| `src/besokt.ts` | Avhuking av stopp og funne fortellinger, husket resten av dagen |
+| `src/ikoner.tsx`, `src/Kompass.tsx` | Ikonene og kompassrosa, tegnet som SVG |
+| `src/style.css` | Utseendet (se [DESIGN.md](DESIGN.md)) |
 | `src/opplesning.ts` | Leser fortellinger høyt med telefonens talestemme |
 | `src/brukHjemskjerm.ts` | Tipset om å legge appen på hjemskjermen |
 | `public/` | Appikon og `manifest.webmanifest` for hjemskjermen |
