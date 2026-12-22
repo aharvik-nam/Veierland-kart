@@ -13,6 +13,7 @@
 #                                               kartbiter til appen (zoom 12–17, uten navn og symboler,
 #                                               med gjennomsiktig kant; DEMP=1 bleker alt unntatt
 #                                               kystlinja på zoom 12–15)
+#   (FIN trenger også t17/{x}_{y}.png: Kartverkets «topo» på zoom 17, x 69296–69313, y 38658–38687)
 #   ENKEL=1 FLISER_ZOOM=12-14 ...               enkel utgave til de utzoomede nivåene
 #   FIN=1 FLISER_ZOOM=15-18 ...                 fin utgave til de innzoomede nivåene (4x oppløsning,
 #                                               tekstur i trærne, alle hus, steiner og gresstuster)
@@ -233,6 +234,61 @@ class Penn:
     def textlength(self, tekst, font=None):
         return self.d.textlength(tekst, font=font) / S
 
+
+# ---------- Fin utgave: bekker, brygger og bygninger fra Kartverkets kart på zoom 17 ----------
+if FIN:
+    mos17 = Image.new('RGB', (NX * 512, NY * 512))
+    for i in range(NX * 2):
+        for j in range(NY * 2):
+            mos17.paste(Image.open(f'{HER}t17/{X0 * 2 + i}_{Y0 * 2 + j}.png').convert('RGB'), (i * 256, j * 256))
+    a17 = np.asarray(mos17).astype(int)
+    r17, g17, b17 = a17[..., 0], a17[..., 1], a17[..., 2]
+    del a17, mos17
+    land17 = np.repeat(np.repeat(land, 2, 0), 2, 1)
+    inn17 = ndi.distance_transform_edt(land17)
+    # bekker: tynne blå streker inne på land
+    byggbla = (np.abs(r17 - 115) < 12) & (np.abs(g17 - 163) < 12) & (np.abs(b17 - 212) < 12)
+    bla17 = ndi.binary_closing((b17 - r17 > 40) & (b17 > 150) & ~byggbla, iterations=2) & (inn17 > 10)
+    lab_, n_ = ndi.label(bla17, structure=np.ones((3, 3)))
+    skel17 = morphology.skeletonize(bla17)
+    L_ = ndi.sum(skel17, lab_, range(1, n_ + 1)); A_ = ndi.sum(bla17, lab_, range(1, n_ + 1))
+    ok_ = np.zeros(n_ + 1, bool); ok_[1:] = (L_ >= 50) & (A_ / np.maximum(L_, 1) < 7)
+    bekkskjelett = skel17 & ok_[lab_]
+    # brygger: grå flater ute i sjøen som når land
+    gra17 = (np.abs(r17 - g17) < 8) & (np.abs(g17 - b17) < 8) & (r17 > 80) & (r17 < 190) & (inn17 < 3)
+    lab_, n_ = ndi.label(gra17)
+    naer_land = ndi.maximum(ndi.binary_dilation(land17, iterations=10), lab_, range(1, n_ + 1))
+    A_ = ndi.sum(gra17, lab_, range(1, n_ + 1))
+    ok_ = np.zeros(n_ + 1, bool); ok_[1:] = naer_land.astype(bool) & (A_ >= 14)
+    brygge17 = ndi.binary_dilation(ok_[lab_]) & ~ndi.binary_erosion(land17, iterations=3)  # litt bredere, så de synes
+    # bygninger: oransje, brune og blå flater
+    bygg17 = (((r17 - b17 > 100) & (r17 - g17 > 30) & (r17 > 130) & (b17 < 100)) | byggbla) & land17
+    bygg17 = morphology.binary_opening(bygg17, morphology.disk(1))
+    del r17, g17, b17, bla17, skel17, gra17, land17
+
+def kjeder_fra_skjelett(sk):
+    """Del et skjelett i linjer mellom ender og kryss."""
+    ys_, xs_ = np.nonzero(sk)
+    punkt = set(zip(ys_.tolist(), xs_.tolist()))
+    def nab(p_):
+        y_, x_ = p_
+        return [(y_ + dy, x_ + dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1) if (dy or dx) and (y_ + dy, x_ + dx) in punkt]
+    grad = {p_: len(nab(p_)) for p_ in punkt}
+    brukt = set(); ut_ = []
+    starter = [p_ for p_ in punkt if grad[p_] != 2] + list(punkt)
+    for st in starter:
+        for n0 in nab(st):
+            if (st, n0) in brukt:
+                continue
+            linje = [st, n0]; brukt.add((st, n0)); brukt.add((n0, st))
+            while grad[linje[-1]] == 2:
+                nest = [q for q in nab(linje[-1]) if q != linje[-2] and (linje[-1], q) not in brukt]
+                if not nest:
+                    break
+                brukt.add((linje[-1], nest[0])); brukt.add((nest[0], linje[-1])); linje.append(nest[0])
+            if len(linje) >= 6:
+                ut_.append(linje)
+    return ut_
 
 # ---------- Hovedøya og naboland ----------
 merk_land, _ = ndi.label(land)
@@ -456,6 +512,16 @@ for y in range(0, H, 22):
         if 0 <= int(jy) < H and 0 <= int(jx) < W and klasse[int(jy), int(jx)] == 3 and hovedoy[int(jy), int(jx)] and not fritt[int(jy), int(jx)]:
             tust(jx, jy)
 
+# ---------- Bekker (fin utgave): tynn blå strek med lys kant ----------
+if FIN:
+    for linje in kjeder_fra_skjelett(bekkskjelett):
+        pts_ = [(x_ / 2, y_ / 2) for y_, x_ in linje[::3]] + [(linje[-1][1] / 2, linje[-1][0] / 2)]
+        midt = pts_[len(pts_) // 2]
+        if not hovedoy[min(H - 1, int(midt[1])), min(W - 1, int(midt[0]))]:
+            continue
+        dr.strek(pts_, (*PAPIR, 200), 3.6, ujevn=0.6)
+        dr.strek(pts_, (*INDIGO, 215), 1.5, ujevn=0.8)
+
 # ---------- Veier og stier ----------
 vn = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../src/data/veinett.json')))
 noder = [px(la, lo) for la, lo in vn['nodes']]
@@ -517,6 +583,8 @@ for bredde, farge in ((10, (*BLEKK, 235)), (5.5, (*PAPIR, 255))):
 
 # ---------- Trær: overlappende kroner i klyngene, enkelttrær utenfor ----------
 husnaer = ndi.binary_dilation(hus & hovedoy, iterations=9)
+if FIN:
+    husnaer = ndi.binary_dilation(bygg17[::2, ::2] & hovedoy, iterations=6)
 LOV, BAR = (222, 220, 184, 255), (206, 208, 168, 255)
 def lovtre(x, y, s):
     dr.ellipse([x - 3 * s, y - 1 * s, x + 15 * s, y + 5 * s], fill=(*SEPIA, 60 if FIN else 30))
@@ -585,23 +653,40 @@ for x, y, s, k in traer:
 # ---------- Hus: bare ved gårdene, uten røde tak ----------
 merket, _ = ndi.label(morphology.binary_opening(hus & hovedoy, morphology.disk(1)))
 GRENDER = [px(59.1645, 10.3440), px(59.1634, 10.3525), px(59.1556, 10.3535), px(59.1511, 10.3460), px(59.1453, 10.3641)]
+def tegn_hus(xc, yc, s_, bredde=1.0):
+    k_ = s_ / 8  # strek og detaljer følger størrelsen
+    w_ = s_ * bredde
+    dr.rectangle([xc - w_, yc - s_ * 0.5, xc + w_, yc + s_], fill=(*PAPIR, 255), outline=(*BLEKK, 255), width=max(1.0, 1.6 * k_ ** 0.5))
+    tak = [(xc - w_ - 3 * k_, yc - s_ * 0.5), (xc - w_ + 3 * k_, yc - s_ * 1.6), (xc + w_ - 3 * k_, yc - s_ * 1.6), (xc + w_ + 3 * k_, yc - s_ * 0.5)]
+    dr.polygon(tak, fill=(214, 196, 160, 255), outline=(*BLEKK, 255), width=max(1.0, 1.6 * k_ ** 0.5))
+    n_ = max(2, int(2 * w_ / (4.5 * k_)))
+    for k in range(n_):
+        x1 = xc - w_ + (k + 0.5) * 2 * w_ / n_
+        dr.line([(x1 + 2 * k_, yc - s_ * 1.5), (x1, yc - s_ * 0.6)], fill=(*BLEKK, 170), width=max(0.6, 1.0 * k_ ** 0.5))
+    dr.rectangle([xc - 2 * k_, yc + 2 * k_, xc + 2 * k_, yc + s_], fill=(*BLEKK, 220))
+
 tegnet_hus = []
-for sl in ([] if ENKEL else ndi.find_objects(merket)):
+if FIN:
+    # alle bygninger fra zoom 17, store først; størrelsen følger grunnflaten
+    lab_, n_ = ndi.label(bygg17)
+    A_ = ndi.sum(bygg17, lab_, range(1, n_ + 1))
+    sentre = ndi.center_of_mass(bygg17, lab_, range(1, n_ + 1))
+    for k in np.argsort(-A_):
+        if A_[k] < 20:
+            continue
+        yc, xc = sentre[k][0] / 2, sentre[k][1] / 2
+        if not hovedoy[int(yc), int(xc)]:
+            continue
+        s_ = float(np.clip(math.sqrt(A_[k]) / 2 * 0.6 + 2, 4, 11))
+        if any(math.hypot(xc - hx_, yc - hy_) < (s_ + hs_) * 1.15 for hx_, hy_, hs_ in tegnet_hus):
+            continue
+        tegnet_hus.append((xc, yc, s_))
+        tegn_hus(xc, yc + s_ * 0.2, s_, bredde=1.15 if s_ > 8 else 1.0)
+for sl in ([] if ENKEL or FIN else ndi.find_objects(merket)):
     yc, xc = (sl[0].start + sl[0].stop) / 2, (sl[1].start + sl[1].stop) / 2
-    if fritt[int(yc), int(xc)] or (not FIN and (min(math.hypot(xc - gx_, yc - gy_) for gx_, gy_ in GRENDER) > 170 or random.random() < 0.4)):
+    if fritt[int(yc), int(xc)] or min(math.hypot(xc - gx_, yc - gy_) for gx_, gy_ in GRENDER) > 170 or random.random() < 0.4:
         continue
-    # fin utgave: alle hus, men mindre, og aldri oppå hverandre
-    if FIN and any(math.hypot(xc - hx_, yc - hy_) < 20 for hx_, hy_ in tegnet_hus):
-        continue
-    tegnet_hus.append((xc, yc))
-    s_ = 6 if FIN else 8
-    dr.rectangle([xc - s_, yc - s_ * 0.5, xc + s_, yc + s_], fill=(*PAPIR, 255), outline=(*BLEKK, 255), width=1.6)
-    tak = [(xc - s_ - 3, yc - s_ * 0.5), (xc - s_ + 3, yc - s_ * 1.6), (xc + s_ - 3, yc - s_ * 1.6), (xc + s_ + 3, yc - s_ * 0.5)]
-    dr.polygon(tak, fill=(214, 196, 160, 255), outline=(*BLEKK, 255), width=1.6)
-    for k in range(4):
-        x1 = xc - s_ + 1 + k * 4.5
-        dr.line([(x1 + 2, yc - s_ * 1.5), (x1, yc - s_ * 0.6)], fill=(*BLEKK, 170), width=1.0)
-    dr.rectangle([xc - 2, yc + 2, xc + 2, yc + s_], fill=(*BLEKK, 220))
+    tegn_hus(xc, yc, 8)
 
 if FIN:
     # ---------- Steiner i strandkanten og gresstuster på de åpne flatene ----------
@@ -634,6 +719,36 @@ for c in measure.find_contours(avstand_ut, 9):
     if len(c) < 30:
         continue
     dr.strek([(p[1], p[0]) for p in c[::2]], (*SEPIA, 150), 1.2, lukket=True, ujevn=1.0)
+if FIN:
+    # ---------- Brygger: trebrygger med planker, der Kartverket har dem ----------
+    lab_, n_ = ndi.label(brygge17)
+    for k, sl in enumerate(ndi.find_objects(lab_), start=1):
+        m_ = lab_[sl] == k
+        m_ = np.pad(m_, 2)
+        y0_, x0_ = sl[0].start - 2, sl[1].start - 2
+        ys_, xs_ = np.nonzero(m_)
+        cx_, cy_ = xs_.mean(), ys_.mean()
+        if len(xs_) > 2:
+            ev, evec = np.linalg.eigh(np.cov(np.vstack([xs_ - cx_, ys_ - cy_])))
+            ux, uy = evec[:, 1]
+        else:
+            ux, uy = 1.0, 0.0
+        for c in measure.find_contours(ndi.gaussian_filter(m_.astype(float), 0.7), 0.45):
+            if len(c) < 6:
+                continue
+            pts_ = [((x0_ + q[1]) / 2, (y0_ + q[0]) / 2) for q in c]
+            dr._flate(pts_, (196, 166, 120, 255))
+            dr.strek(pts_, (*BLEKK, 240), 0.7, lukket=True, ujevn=0.25)
+        # planker på tvers av lengderetningen
+        tt = np.arange(-60, 60, 0.5)
+        for o in np.arange(-60, 60, 2.6):
+            bx_ = cx_ + ux * o - uy * tt; by_ = cy_ + uy * o + ux * tt
+            inne_ = (bx_ >= 0) & (bx_ < m_.shape[1] - 1) & (by_ >= 0) & (by_ < m_.shape[0] - 1)
+            ok = np.zeros(len(tt), bool)
+            ok[inne_] = ndi.binary_erosion(m_)[by_[inne_].astype(int), bx_[inne_].astype(int)]
+            for px_, py_ in biter(bx_, by_, ok):
+                if len(px_) >= 2:
+                    dr.strek([((x0_ + px_[0]) / 2, (y0_ + py_[0]) / 2), ((x0_ + px_[-1]) / 2, (y0_ + py_[-1]) / 2)], (*BLEKK, 150), 0.5, spiss=False, ujevn=0.2)
 # ---------- Symboler for stedene ----------
 def kirke(x, y):
     s = 1.6
