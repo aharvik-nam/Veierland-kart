@@ -37,12 +37,12 @@ typography:
     fontWeight: 600
     lineHeight: 1.15
   body:
-    fontFamily: "'Source Sans 3', 'Segoe UI', system-ui, sans-serif"
-    fontSize: "17px"
+    fontFamily: "'EB Garamond', 'Iowan Old Style', Georgia, serif"
+    fontSize: "18px"
     fontWeight: 400
-    lineHeight: 1.45
+    lineHeight: 1.4
   label:
-    fontFamily: "'Source Sans 3', 'Segoe UI', system-ui, sans-serif"
+    fontFamily: "'EB Garamond', 'Iowan Old Style', Georgia, serif"
     fontSize: "0.92rem"
     fontWeight: 400
 rounded:
@@ -101,7 +101,7 @@ Lesbarhet ute i sol går foran stemning: all tekst holder WCAG AA mot pergamente
 - Sinober betyr reiseruten og hovedhandlingen – ingenting annet.
 - Dobbel rammelinje (strek, papir, strek) rammer inn kart, kartusj og kort.
 - Ukjent land er blyant; besøkt land er blekk.
-- Tegnede SVG-ikoner med blekkstrek; aldri tegn- eller emojiikoner.
+- Ikonene er tegnet med samme penn som kartet: ujevn strek med spisse ender; aldri tegn- eller emojiikoner.
 
 ## Colors
 
@@ -129,17 +129,16 @@ Jordpigmenter på pergament: blekk og sepia til strek og tekst, sinober til rute
 
 ## Typography
 
-**Tittelskrift:** EB Garamond (med Georgia som reserve) – en klassisk boktrykkskrift i halvfet (600), til titler, tall, stedsnavn og kartusjen.
-**Tekstskrift:** Source Sans 3 – en nøytral, svært lettlest grotesk til all brukstekst, også ute i sol.
+**Én skrift:** EB Garamond (med Georgia som reserve), som på eventyrkartet: halvfet (600) til titler, tall, stedsnavn og kartusjen, vanlig (400) til brukstekst og fet (700) til knapper. Garamond har lave småbokstaver, så brødteksten er 18px for å leses ute i sol.
 
-Bare disse to skriftene, uten kapitéler og uten kursiv. Brukeren syntes tre skrifter ble for mye.
+Ingen kapitéler. Kursiv bare i stedsnavn på kartet, som på eventyrkartet.
 
 ### Hierarchy
 - **Kartusj** (600, 1.55rem, 1, 0.02em): øyas navn i kartusjen.
 - **Display** (600, 1.7rem, 1.1): panelets hovedtittel.
 - **Title** (600, 1.2–1.45rem, 1.15): navn på sted, fortelling og ferdig tur; tallene i turlinja og faktaraden.
 - **Headline** (600, 1.1rem): spørsmålene i panelet («Hvor starter dere?»), fulgt av en tynn linje.
-- **Body** (400, 17px, 1.45): alt annet.
+- **Body** (400, 18px, 1.4): alt annet.
 - **Label** (400–700, 0.86–0.95rem): klokkeslett, km, typer og hjelpetekst i sepia.
 
 ## Layout
@@ -189,8 +188,8 @@ Rette, trykte former. Rammer og kort har nesten skarpe hjørner (4px); knapper o
 ### Do:
 - **Do** legge alt på pergament (#f2e6c9) og bruke blekk (#2a1f16) til tekst og strek.
 - **Do** bruke sinober (#a8321c) bare til ruten, hovedhandlingen og det man har funnet eller besøkt.
-- **Do** tegne nye ikoner som SVG-strek i `ikoner.tsx` (24×24, strek 2, runde ender).
-- **Do** holde brødtekst på 17px og trykkflater på minst 44px; dette brukes ute i sol.
+- **Do** tegne nye ikoner som SVG-strek i `ikoner.tsx` (24×24, strek 2, runde ender) og kjøre `verktoy/ikoner/tegn_ikoner.py`, som tegner dem om med kartets penn.
+- **Do** holde brødtekst på 18px og trykkflater på minst 44px; dette brukes ute i sol.
 - **Do** vise ukjent land med stiplet sepia og besøkt land med hel strek.
 
 ### Don't:
@@ -199,4 +198,4 @@ Rette, trykte former. Rammer og kort har nesten skarpe hjørner (4px); knapper o
 - **Don't** legge små etiketter med store bokstaver over titler.
 - **Don't** låne navn, runer, figurer eller kartkunst fra kjente bøker og filmer; verden er generisk gammelt kart.
 - **Don't** legge kort inne i kort; skill med linjer og luft.
-- **Don't** bruke flere enn to skrifter, kapitéler eller kursiv.
+- **Don't** bruke andre skrifter enn EB Garamond, kapitéler, eller kursiv utenfor stedsnavn på kartet.

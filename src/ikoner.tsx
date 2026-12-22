@@ -1,6 +1,9 @@
-// Enkle strekikoner for hver interesse, og for fortellinger. Tegnet på et 24×24-rutenett.
+// Ikoner for hver interesse, for fortellinger og for knappene. Strekene under er tegnet på et
+// 24×24-rutenett; verktoy/ikoner/tegn_ikoner.py tegner dem om med pennen fra eventyrkartet
+// (ujevn bredde, spisse ender) til fylte omriss i data/ikonerTegnet.json, som er det som vises.
 // Brukes både i kartet (som HTML) og i panelet (som React).
 import type { InteresseId } from './interesser';
+import tegnet from './data/ikonerTegnet.json';
 
 export type IkonId =
   | InteresseId
@@ -62,28 +65,36 @@ const tegning: Record<IkonId, string> = {
   tilbake: 'M19 12H5M11 6l-6 6 6 6',
 };
 
-const attrs = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+const omriss = tegnet as Partial<Record<IkonId, string>>;
+
+/** Er ikonet tegnet med pennen, fylles omrisset; ellers vises den jevne streken */
+function sti(id: IkonId) {
+  const d = omriss[id];
+  return d ? { d, fill: 'currentColor', stroke: 'none' } : { d: tegning[id], fill: 'none', stroke: 'currentColor' };
+}
 
 /** Ikonet som HTML, til Leaflet-markører */
 export function ikonHtml(id: IkonId, storrelse = 16): string {
-  return `<svg ${attrs} width="${storrelse}" height="${storrelse}" aria-hidden="true"><path d="${tegning[id]}"/></svg>`;
+  const { d, fill, stroke } = sti(id);
+  return `<svg viewBox="0 0 24 24" width="${storrelse}" height="${storrelse}" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 }
 
 /** Ikonet som React-element */
 export function Ikon({ id, storrelse = 16 }: { id: IkonId; storrelse?: number }) {
+  const { d, fill, stroke } = sti(id);
   return (
     <svg
       viewBox="0 0 24 24"
       width={storrelse}
       height={storrelse}
-      fill="none"
-      stroke="currentColor"
+      fill={fill}
+      stroke={stroke}
       strokeWidth={2}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <path d={tegning[id]} />
+      <path d={d} />
     </svg>
   );
 }

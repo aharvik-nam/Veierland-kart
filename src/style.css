@@ -11,14 +11,15 @@
   --sinober-mork: #8a2614;
   --indigo: #2f4a7d;
   --varsel: #f3d9a0;
-  /* To skrifter: EB Garamond til titler og tall, Source Sans 3 til all brukstekst */
+  /* Én skrift, som på eventyrkartet: EB Garamond til både titler og brukstekst.
+     Garamond har lavere småbokstaver enn en grotesk, så brødteksten er 18px for å leses ute i sol. */
   --tittel-font: 'EB Garamond', 'Iowan Old Style', Georgia, serif;
-  --tekst-font: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
+  --tekst-font: var(--tittel-font);
   --skygge: 0 2px 6px rgba(42, 31, 22, 0.22);
   --raskt: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
   font-family: var(--tekst-font);
-  font-size: 17px;
-  line-height: 1.45;
+  font-size: 18px;
+  line-height: 1.4;
   color: var(--blekk);
   accent-color: var(--sinober);
 }
