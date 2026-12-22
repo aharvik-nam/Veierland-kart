@@ -663,12 +663,13 @@ if FLISER:
     stor = Image.fromarray(stor, 'RGBA')
     # Utzoomet blir skygger, trær og streker for mange og for mørke: alt unntatt kystlinja
     # blekes mot papiret, mest på de laveste nivåene. Kystlinja står like skarp.
-    DEMP = {12: 0.62, 13: 0.52, 14: 0.38, 15: 0.15} if os.environ.get('DEMP') == '1' else {}
+    DEMP = {12: 0.42, 13: 0.34, 14: 0.24, 15: 0.08} if os.environ.get('DEMP') == '1' else {}
     kyst_ = glatt > 0.5
     kystlinje_ = kyst_ ^ ndi.binary_erosion(kyst_)
     fra_kyst = ndi.distance_transform_edt(~kystlinje_)
     dempmaske = Image.fromarray((np.clip((fra_kyst - 3) / 3, 0, 1) * 255).astype(np.uint8))
     PAPIRTONE = np.array([243, 233, 206], np.float32)
+    landmaske_ = Image.fromarray((ndi.gaussian_filter(land.astype(float), 3) * 255).astype(np.uint8))
     antall_ = 0
     for z in range(12, 18):
         f_ = 2 ** (z - 16)
@@ -678,6 +679,10 @@ if FLISER:
             a_ = np.asarray(bilde_z).astype(np.float32)
             m_ = np.asarray(dempmaske.resize((w_, h_), Image.BILINEAR)).astype(np.float32)[..., None] / 255 * DEMP[z]
             a_[..., :3] = a_[..., :3] * (1 - m_) + PAPIRTONE * m_
+            # bleking gjør fargene grå; gi dem tilbake metningen, så trærne er grønne og skyggen varm
+            lum_ = a_[..., :3].mean(axis=2, keepdims=True)
+            l_ = np.asarray(landmaske_.resize((w_, h_), Image.BILINEAR)).astype(np.float32)[..., None] / 255
+            a_[..., :3] = lum_ + (a_[..., :3] - lum_) * (1 + 1.6 * m_ * l_)
             bilde_z = Image.fromarray(np.clip(a_, 0, 255).astype(np.uint8), 'RGBA')
         ox, oy = X0 * 256 * f_, Y0 * 256 * f_
         tx0, ty0 = math.floor(ox / 256), math.floor(oy / 256)
