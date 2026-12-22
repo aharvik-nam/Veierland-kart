@@ -16,6 +16,12 @@
     "navn": "Villa Veierland (kafé)",
     "interesse": "mat",
     "beskrivelse": "Kafé, pizza og butikk. Albyveien 27. Sommeråpent.",
+    "bilde": {
+      "fil": "villa-veierland.jpg",
+      "fotograf": "PeterFisk",
+      "lisens": "CC BY-SA 4.0",
+      "kilde": "https://commons.wikimedia.org/wiki/File:Villa_Veierland.jpg"
+    },
     "nettside": "https://www.villaveierland.no/",
     "lat": 59.155874,
     "lng": 10.353078
@@ -166,6 +172,12 @@
     "navn": "Krika",
     "interesse": "historie",
     "beskrivelse": "Krika (norrønt: kriki, «den innerste kroken i en bukt») ble øyas femte gård, skilt ut fra Vestgården en gang under middelalderen, men før 1398. En engelsk sølvmynt fra kong Edward I (1272–1307) funnet her antyder at folk fra øya deltok i handelen mellom Tønsberg og England. Det er også funnet et spinnehjul i kobberlegering og en liten slaggbit som kan tyde på smedvirksomhet i området.",
+    "bilde": {
+      "fil": "krikakilen.jpg",
+      "fotograf": "PeterFisk",
+      "lisens": "CC BY-SA 4.0",
+      "kilde": "https://commons.wikimedia.org/wiki/File:Krikakilen,_Veierland.jpg"
+    },
     "lat": 59.1564,
     "lng": 10.3546
   }
