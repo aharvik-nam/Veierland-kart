@@ -305,7 +305,7 @@ lasur(sjo, (228, 224, 204), 0.45)
 lasur(hovedoy, PAPIR, 0.5)
 lasur(naboland, (236, 224, 192), 0.35)
 lasur((klasse == 2) & hovedoy, (234, 214, 160), 0.22)
-lasur((klasse == 1) & hovedoy, (164, 172, 112), 0.32 if OVERSIKT else 0.08)
+lasur((klasse == 1) & hovedoy, (176, 182, 128), 0.16 if OVERSIKT else 0.08)
 lasur((klasse == 3) & hovedoy, (196, 202, 196), 0.22)
 mork = np.clip((0.78 - skygge) * (2.2 if OVERSIKT else 1.7), 0, 0.6 if OVERSIKT else 0.5) * hovedoy
 lasur(ndi.gaussian_filter(mork, 3 if OVERSIKT else 2)[..., None], (120, 88, 56), 1)
@@ -368,8 +368,8 @@ skogtett = morphology.binary_opening(skogtett, morphology.disk(6))
 skogtett = morphology.remove_small_objects(skogtett, max_size=900)
 
 # ---------- Åsene: streker nedover skråningen, i rader langs høydekurvene ----------
-TRINN = 2.0
-for niva in ([] if OVERSIKT else np.arange(TRINN, 60, TRINN)):
+TRINN = 5.0 if OVERSIKT else 2.0
+for niva in np.arange(TRINN, 60, TRINN):
     for c in measure.find_contours(hoyde, niva):
         if len(c) < 8:
             continue
@@ -383,13 +383,13 @@ for niva in ([] if OVERSIKT else np.arange(TRINN, 60, TRINN)):
             if not (0 <= i_ < H and 0 <= j_ < W):
                 s_ += 4; continue
             sk = skygge[i_, j_]
-            s_ += 2.6 + 4.5 * sk
+            s_ += (2.6 + 4.5 * sk) * (3.2 if OVERSIKT else 1)
             hel = helning[i_, j_]
-            if hel < 0.045 or not hovedoy[i_, j_] or fritt[i_, j_] or klasse[i_, j_] == 3:
+            if hel < (0.09 if OVERSIKT else 0.045) or not hovedoy[i_, j_] or fritt[i_, j_] or klasse[i_, j_] == 3:
                 continue
             ux, uy = -gx[i_, j_] / hel, -gy[i_, j_] / hel
-            lengde = float(np.clip(TRINN / (hel * MPP), 3, 18))
-            bredde = 1.0 + 2.0 * (1 - sk) * min(1, hel / 0.2)
+            lengde = float(np.clip(TRINN / (hel * MPP), 3 * K, 14 * K) if OVERSIKT else np.clip(TRINN / (hel * MPP), 3, 18))
+            bredde = (1.0 + 2.0 * (1 - sk) * min(1, hel / 0.2)) * (2.2 if OVERSIKT else 1)
             alfa = int(np.clip(150 + (0.85 - sk) * 220, 140, 245))
             dr.line([(x, y), (x + ux * lengde, y + uy * lengde)], fill=(*BLEKK, alfa), width=bredde)
 
@@ -460,6 +460,7 @@ vd = ImageDraw.Draw(veimaske)
 for e in vn['edges']:
     vd.line([noder[e[0]], noder[e[1]]], fill=255, width=24)
 veimaske = np.asarray(veimaske) > 0
+veimaske_ov = ndi.binary_dilation(veimaske, iterations=2) if OVERSIKT else None
 
 def kjeder(kanter):
     """Sett kanter sammen til lengre linjer, så strekene flyter."""
@@ -554,6 +555,17 @@ for y in range(0, H, TY):
             traer.append((jx, jy, random.uniform(1.15, 1.5) * K, klynge[i_, j_]))  # tett
         elif skog_m[i_, j_] and random.random() < (0.12 if OVERSIKT else 0.05):
             traer.append((jx, jy, random.uniform(1.0, 1.3) * K, klynge[i_, j_]))
+if OVERSIKT:
+    traer = []
+    skog_ov = morphology.remove_small_objects(skog_m & ~veimaske_ov, max_size=300)
+    merk_skog, _ = ndi.label(skog_ov)
+    for sl in ndi.find_objects(merk_skog):
+        if sl is not None:
+            skraver(skog_ov, sl, math.radians(-45), 13, (88, 98, 52, 120), 1.8, ujevn=1.0)
+    # mykt omriss rundt skogen, som en gammel skogkant
+    for c in measure.find_contours(ndi.gaussian_filter(skog_ov.astype(float), 3), 0.5):
+        if len(c) > 30:
+            dr.strek([(p[1], p[0]) for p in c[::3]], (88, 98, 52, 130), 1.8, lukket=True, ujevn=1.2)
 traer.sort(key=lambda p: p[1])
 def skyggefarge(farge, x, y):
     sk = skygge[min(H - 1, max(0, int(y - 10 * K))), min(W - 1, max(0, int(x)))]
