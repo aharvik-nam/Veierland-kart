@@ -111,11 +111,15 @@ export default function Kart(props: Props) {
     L.control.zoom({ position: 'topright' }).addTo(kart);
     L.control.scale({ position: 'topright', imperial: false, maxWidth: 110 }).addTo(kart);
 
-    // Gråtonekartet blandes inn i pergamentet, så veier, høydekurver og navn står som blekk
-    L.tileLayer('https://cache.kartverket.no/v1/wmts/1.0.0/topograatone/default/webmercator/{z}/{y}/{x}.png', {
+    // Gråtonekartet blandes inn i pergamentet, så veier, høydekurver og navn står som blekk.
+    // Det samme kartet ligger to ganger oppå hverandre: strekene blir mørkere og synes i sol,
+    // mens det lyse papiret blir nesten som før.
+    const fliser = 'https://cache.kartverket.no/v1/wmts/1.0.0/topograatone/default/webmercator/{z}/{y}/{x}.png';
+    L.tileLayer(fliser, {
       maxZoom: 18,
       attribution: '&copy; <a href="https://www.kartverket.no/">Kartverket</a>, &copy; OpenStreetMap',
     }).addTo(kart);
+    L.tileLayer(fliser, { maxZoom: 18, className: 'blekk-lag', opacity: 0.7 }).addTo(kart);
 
     const turLag = L.layerGroup();
     for (const tur of turer) {
