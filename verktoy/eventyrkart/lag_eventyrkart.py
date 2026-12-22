@@ -10,7 +10,8 @@
 # Bruk:
 #   python3 lag_eventyrkart.py                  hele kartet som bilde, med navn, ramme og kompass
 #   FLISER=1 FLISER_UT=../../public/eventyrkart python3 lag_eventyrkart.py
-#                                               kartbiter til appen (zoom 12–17, uten navn og symboler)
+#                                               kartbiter til appen (zoom 12–17, uten navn og symboler,
+#                                               med gjennomsiktig kant)
 import base64, json, math, os, random, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -655,9 +656,10 @@ if FLISER:
     Hs, Ws = stor.shape[:2]
     yy_, xx_ = np.ogrid[0:Hs, 0:Ws]
     kantavst = np.minimum(np.minimum(xx_, Ws - 1 - xx_), np.minimum(yy_, Hs - 1 - yy_)) / S
-    fade = np.clip(kantavst / 140, 0, 1) ** 1.5
-    stor = stor * fade[..., None] + np.array(BAK, np.float32) * (1 - fade[..., None])
-    stor = Image.fromarray(np.clip(stor, 0, 255).astype(np.uint8))
+    # Kanten blir gjennomsiktig, så kartet glir over i papiret bak i appen uten en synlig firkant
+    fade = np.clip(kantavst / 380, 0, 1) ** 1.6
+    stor = np.dstack([np.clip(stor, 0, 255), fade[..., None] * 255]).astype(np.uint8)
+    stor = Image.fromarray(stor, 'RGBA')
     antall_ = 0
     for z in range(12, 18):
         f_ = 2 ** (z - 16)
@@ -666,7 +668,7 @@ if FLISER:
         ox, oy = X0 * 256 * f_, Y0 * 256 * f_
         tx0, ty0 = math.floor(ox / 256), math.floor(oy / 256)
         tx1, ty1 = math.ceil((ox + w_) / 256), math.ceil((oy + h_) / 256)
-        lerret = Image.new('RGB', ((tx1 - tx0) * 256, (ty1 - ty0) * 256), BAK)
+        lerret = Image.new('RGBA', ((tx1 - tx0) * 256, (ty1 - ty0) * 256), (*BAK, 0))
         lerret.paste(bilde_z, (round(ox - tx0 * 256), round(oy - ty0 * 256)))
         for tx in range(tx0, tx1):
             os.makedirs(f'{UT}/{z}/{tx}', exist_ok=True)

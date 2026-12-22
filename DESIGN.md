@@ -90,14 +90,14 @@ components:
 
 **Creative North Star: "Reisekartet"**
 
-Turen er en oppdagelsesferd tegnet i blekk på et gammelt kart. Hele flaten er pergament; Kartverkets gråtonekart trykkes inn som blekk (multiply og sepia), så veier, høydekurver og stedsnavn står som strek på papiret. Reiseruten er det eneste som får sterk farge: sinober, som blekkes inn fra brygga når turen lages og deretter står som fotspor.
+Turen er en oppdagelsesferd tegnet i blekk på et gammelt kart. Hele flaten er pergament, og kartet er vårt eget håndtegnede eventyrkart over øya: blekkstrek, bakkestreker og sepiaskygge, olivengrønne trekroner og sjø med bølgestreker. Det glir over i papiret mot kanten. Stedsnavnene ligger som eget lag i EB Garamond og dukker opp etter hvor langt man zoomer inn. Reiseruten er det eneste som får sterk farge: sinober, som blekkes inn fra brygga når turen lages og deretter står som fotspor.
 
 Det man ennå ikke har sett, er ukjent land: steder utenfor turen er tegnet med blyant (stiplet og blekt). Det man har vært innom, blir blekket inn. Stopp er milepæler som får sinoberstempel, og fortellinger langs ruten telles som funn. Verden er generisk gammelt håndtegnet kart – ingen navn, runer, figurer eller kartkunst fra kjente bøker.
 
 Lesbarhet ute i sol går foran stemning: all tekst holder WCAG AA mot pergamentet, brødtekst er 17px, og trykkflater er minst 44px.
 
 **Key Characteristics:**
-- Pergament bærer hele flaten; kartet er blekk, ikke farger.
+- Pergament bærer hele flaten; kartet er tegnet i blekk med dempede jordfarger.
 - Sinober betyr reiseruten og hovedhandlingen – ingenting annet.
 - Dobbel rammelinje (strek, papir, strek) rammer inn kart, kartusj og kort.
 - Ukjent land er blyant; besøkt land er blekk.
@@ -125,7 +125,7 @@ Jordpigmenter på pergament: blekk og sepia til strek og tekst, sinober til rute
 ### Named Rules
 **The Sinober Rule.** Sinober betyr «veien du skal gå» og «gjør det nå». Et element i sinober som ikke er ruten, en hovedhandling eller noe man har funnet, er en feil.
 
-**The Blekk-ikke-farge Rule.** Kartgrunnen er alltid gråtonekartet trykket som blekk. Fargede kartfliser hører ikke hjemme her.
+**The Eventyrkart Rule.** Kartgrunnen er alltid det håndtegnede eventyrkartet (lages med `verktoy/eventyrkart`). Alt som ligger på kartet skal se tegnet ut på samme papir: blekkstrek, papirfyll og en liten sepiaskygge ned mot høyre, som trærne har.
 
 ## Typography
 
@@ -174,9 +174,13 @@ Rette, trykte former. Rammer og kort har nesten skarpe hjørner (4px); knapper o
 
 **Kartusj.** Øyas navn øverst til venstre i dobbel ramme. Skjules på tur, når kartet trenger plassen.
 
+**Målestokk.** Som på eventyrkartet: et bånd med vekselvis blekk og papir, med lengden i EB Garamond over.
+
+**Papir.** Panelet og kartets bakgrunn har den samme svake papirstrukturen som kartet (`public/papir.webp`).
+
 **Kompassrose.** Knappen som viser hvor du er: 60px, blekkrose med sinober nordspiss, dreier litt ved hover.
 
-**Milepæler og markører.** Stopp er nummererte sirkler fylt med typens pigment og en liten typeplakett; besøkt stopp blir sinober med hake. Steder utenfor turen er blyant (stiplet, blekt). Fortellinger er en liten bok: stiplet til den er funnet, sinober etterpå.
+**Milepæler og markører.** Steder er papirmedaljonger: blekkring, en tynn indre ring og ikonet i typens pigment, og en liten sepiaskygge. Stopp er nummererte sirkler fylt med typens pigment og en liten typeplakett; besøkt stopp blir sinober med hake. Steder utenfor turen er blyant (stiplet, blekt). Fortellinger er en liten bok: stiplet til den er funnet, sinober etterpå.
 
 **Reiseruten.** Sinober, 5px, med lys papirkant (11px) under. Blekkes inn på 1,1s (stroke-dashoffset), og står så som fotspor (`0.1 11`, rund ende). Uten bevegelse (prefers-reduced-motion) står fotsporene med en gang.
 
@@ -190,7 +194,7 @@ Rette, trykte former. Rammer og kort har nesten skarpe hjørner (4px); knapper o
 - **Do** vise ukjent land med stiplet sepia og besøkt land med hel strek.
 
 ### Don't:
-- **Don't** bruke fargede kartfliser eller flate, fargede nåler.
+- **Don't** bruke andre kartfliser enn eventyrkartet, eller flate, fargede nåler.
 - **Don't** bruke tegn eller emoji som ikoner (✕ ▶ ★ ✓ 🚶).
 - **Don't** legge små etiketter med store bokstaver over titler.
 - **Don't** låne navn, runer, figurer eller kartkunst fra kjente bøker og filmer; verden er generisk gammelt kart.

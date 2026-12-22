@@ -11,6 +11,8 @@ export type Kartnavn = {
   /** Grader med klokka, for navn som følger et sund eller et vann */
   vinkel?: number;
   undertekst?: string;
+  /** Navnet står til venstre for punktet, for eksempel så det ikke dekker en markør der */
+  side?: 'venstre';
 };
 
 export const kartnavn = navn as Kartnavn[];

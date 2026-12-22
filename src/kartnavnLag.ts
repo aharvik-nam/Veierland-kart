@@ -5,6 +5,7 @@ function lagIkon(n: Kartnavn): L.DivIcon {
   const el = document.createElement('div');
   el.className = `kartnavn kartnavn-${n.type}`;
   if (n.vinkel) el.style.transform = `translate(-50%, -50%) rotate(${n.vinkel}deg)`;
+  if (n.side === 'venstre') el.style.transform = 'translate(calc(-100% - 26px), -50%)';
   const tittel = document.createElement('span');
   tittel.textContent = n.navn;
   el.append(tittel);

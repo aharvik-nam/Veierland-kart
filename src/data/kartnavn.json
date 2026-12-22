@@ -2,7 +2,7 @@
   { "navn": "Tønsbergfjorden", "type": "fjord", "lat": 59.1509, "lng": 10.3349, "vinkel": -88, "fraZoom": 13 },
   { "navn": "Tjømekjæla", "type": "fjord", "lat": 59.1575, "lng": 10.3699, "vinkel": 88, "fraZoom": 13 },
 
-  { "navn": "Vestgården", "type": "grend", "lat": 59.1645, "lng": 10.3415, "fraZoom": 13.5 },
+  { "navn": "Vestgården", "type": "grend", "lat": 59.1650133, "lng": 10.3434834, "side": "venstre", "fraZoom": 13.5 },
   { "navn": "Tangen", "type": "grend", "lat": 59.1505, "lng": 10.346, "fraZoom": 13.5 },
   { "navn": "Oslebakke", "type": "grend", "lat": 59.146, "lng": 10.3655, "fraZoom": 13.5 },
   { "navn": "Alby", "type": "grend", "lat": 59.1655, "lng": 10.353, "fraZoom": 14.5 },

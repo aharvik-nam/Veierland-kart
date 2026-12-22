@@ -123,6 +123,7 @@ export default function Kart(props: Props) {
       bounds: EVENTYRKART,
       attribution: 'Tegnet etter &copy; <a href="https://www.kartverket.no/">Kartverket</a>',
     }).addTo(kart);
+    kart.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
     leggTilKartnavn(kart);
 
     const turLag = L.layerGroup();
