@@ -36,9 +36,26 @@ button { font: inherit; color: inherit; }
 .kart-wrap { position: absolute; inset: 0; background: var(--pergament); }
 .kart { position: absolute; inset: 0; background: var(--pergament); }
 .leaflet-container { font-family: inherit; background: var(--pergament); }
-.leaflet-tile-pane { mix-blend-mode: multiply; filter: grayscale(1) sepia(0.3) contrast(1.12); }
-/* Andre lag av samme kart: ganger strekene med seg selv, så de blir mørkere (se Kart.tsx) */
-.leaflet-tile-pane .blekk-lag { mix-blend-mode: multiply; }
+
+/* Stedsnavn på eventyrkartet: eget lag over kartbitene, som skrift tegnet med blekk (se kartnavn.ts) */
+.kartnavn-anker { pointer-events: none; }
+.kartnavn {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex; flex-direction: column; align-items: center;
+  font-family: var(--tittel-font);
+  color: var(--blekk);
+  white-space: nowrap;
+  line-height: 1;
+  text-shadow: 0 0 3px rgba(242, 230, 201, 0.9), 0 0 6px rgba(242, 230, 201, 0.7);
+}
+.kartnavn-grend { font-size: 20px; font-weight: 600; letter-spacing: 0.01em; }
+.kartnavn-sted { font-size: 15px; font-style: italic; font-weight: 500; }
+.kartnavn-topp { font-size: 17px; font-weight: 600; }
+.kartnavn-topp small { margin-top: 2px; font-size: 11px; font-style: italic; font-weight: 500; color: var(--sepia); }
+.kartnavn-kirke { font-size: 13px; font-style: italic; color: var(--sinober); }
+.kartnavn-vann { font-size: 13px; font-style: italic; letter-spacing: 0.2em; color: var(--indigo); }
+.kartnavn-fjord { font-size: 15px; letter-spacing: 0.35em; text-transform: uppercase; color: var(--indigo); }
 /* Gammelt papir er mørkere mot kantene */
 .kart-wrap::before {
   content: '';

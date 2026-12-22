@@ -1,0 +1,41 @@
+import L from 'leaflet';
+import { kartnavn, synligeNavn, type Kartnavn } from './kartnavn';
+
+function lagIkon(n: Kartnavn): L.DivIcon {
+  const el = document.createElement('div');
+  el.className = `kartnavn kartnavn-${n.type}`;
+  if (n.vinkel) el.style.transform = `translate(-50%, -50%) rotate(${n.vinkel}deg)`;
+  const tittel = document.createElement('span');
+  tittel.textContent = n.navn;
+  el.append(tittel);
+  if (n.undertekst) {
+    const under = document.createElement('small');
+    under.textContent = n.undertekst;
+    el.append(under);
+  }
+  return L.divIcon({ html: el, className: 'kartnavn-anker', iconSize: [0, 0] });
+}
+
+/**
+ * Stedsnavnene ligger som et eget lag over kartbitene, under markørene.
+ * De dukker opp etter hvert som man zoomer inn.
+ */
+export function leggTilKartnavn(kart: L.Map): void {
+  kart.createPane('kartnavn').style.zIndex = '450';
+  const lag = L.layerGroup().addTo(kart);
+  const markorer = new Map(
+    kartnavn.map((n) => [
+      n,
+      L.marker([n.lat, n.lng], { icon: lagIkon(n), pane: 'kartnavn', interactive: false, keyboard: false }),
+    ]),
+  );
+  const oppdater = () => {
+    const synlige = new Set(synligeNavn(kart.getZoom()));
+    for (const [n, m] of markorer) {
+      if (synlige.has(n)) lag.addLayer(m);
+      else lag.removeLayer(m);
+    }
+  };
+  kart.on('zoomend', oppdater);
+  oppdater();
+}

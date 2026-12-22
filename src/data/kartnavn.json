@@ -1,0 +1,21 @@
+[
+  { "navn": "Tønsbergfjorden", "type": "fjord", "lat": 59.1509, "lng": 10.3349, "vinkel": -88, "fraZoom": 13 },
+  { "navn": "Tjømekjæla", "type": "fjord", "lat": 59.1575, "lng": 10.3699, "vinkel": 88, "fraZoom": 13 },
+
+  { "navn": "Vestgården", "type": "grend", "lat": 59.1645, "lng": 10.3415, "fraZoom": 13.5 },
+  { "navn": "Tangen", "type": "grend", "lat": 59.1505, "lng": 10.346, "fraZoom": 13.5 },
+  { "navn": "Oslebakke", "type": "grend", "lat": 59.146, "lng": 10.3655, "fraZoom": 13.5 },
+  { "navn": "Alby", "type": "grend", "lat": 59.1655, "lng": 10.353, "fraZoom": 14.5 },
+  { "navn": "Krika", "type": "grend", "lat": 59.1568, "lng": 10.356, "fraZoom": 14.5 },
+  { "navn": "Hverven", "type": "grend", "lat": 59.143, "lng": 10.3445, "fraZoom": 14.5 },
+
+  { "navn": "Brentås", "type": "topp", "undertekst": "øyas høyeste punkt", "lat": 59.1553, "lng": 10.3612, "fraZoom": 15.5 },
+  { "navn": "Myra", "type": "vann", "lat": 59.1592, "lng": 10.3505, "vinkel": -82, "fraZoom": 15.5 },
+  { "navn": "Veierland kirke", "type": "kirke", "lat": 59.1621, "lng": 10.3461, "fraZoom": 15.5 },
+  { "navn": "Jutodden", "type": "sted", "lat": 59.1703, "lng": 10.3512, "fraZoom": 15.5 },
+  { "navn": "Kjølholmen", "type": "sted", "lat": 59.1655, "lng": 10.364, "fraZoom": 15.5 },
+  { "navn": "Hvervodden", "type": "sted", "lat": 59.1445, "lng": 10.3545, "fraZoom": 15.5 },
+  { "navn": "Kongshavn", "type": "sted", "lat": 59.1462, "lng": 10.3345, "fraZoom": 15.5 },
+  { "navn": "Salteriodden", "type": "sted", "lat": 59.138, "lng": 10.35, "fraZoom": 15.5 },
+  { "navn": "Røysodden", "type": "sted", "lat": 59.1355, "lng": 10.366, "fraZoom": 15.5 }
+]

@@ -13,6 +13,7 @@ import BildeMedKreditt from './BildeMedKreditt';
 import { bildeHtml } from './bilder';
 import { Ikon, ikonHtml } from './ikoner';
 import Kompass from './Kompass';
+import { leggTilKartnavn } from './kartnavnLag';
 import type { Fortelling, Underveis } from './fortellinger';
 import type { LatLng } from './veinett';
 
@@ -68,6 +69,8 @@ type Props = {
 };
 
 const VEIERLAND: L.LatLngBoundsExpression = [[59.133, 10.335], [59.17, 10.368]];
+/** Området eventyrkartet er tegnet for (kartbitene i public/eventyrkart) */
+const EVENTYRKART: L.LatLngBoundsExpression = [[59.1309, 10.3272], [59.1731, 10.3765]];
 
 export default function Kart(props: Props) {
   const { fane, valgtTur, velgTur, planlagt, underveis, start, folger, tilpass } = props;
@@ -104,22 +107,23 @@ export default function Kart(props: Props) {
   // Opprett kartet én gang
   useEffect(() => {
     // Start med hele øya i bildet, litt over arket som dekker bunnen av kartet
-    const kart = L.map(elRef.current!, { zoomControl: false, zoomSnap: 0.5 }).fitBounds(VEIERLAND, {
+    const kart = L.map(elRef.current!, { zoomControl: false, zoomSnap: 0.5, minZoom: 12 }).fitBounds(VEIERLAND, {
       paddingTopLeft: [10, 10],
       paddingBottomRight: [10, sist.current.bunn + 10],
     });
     L.control.zoom({ position: 'topright' }).addTo(kart);
     L.control.scale({ position: 'topright', imperial: false, maxWidth: 110 }).addTo(kart);
 
-    // Gråtonekartet blandes inn i pergamentet, så veier, høydekurver og navn står som blekk.
-    // Det samme kartet ligger to ganger oppå hverandre: strekene blir mørkere og synes i sol,
-    // mens det lyse papiret blir nesten som før.
-    const fliser = 'https://cache.kartverket.no/v1/wmts/1.0.0/topograatone/default/webmercator/{z}/{y}/{x}.png';
-    L.tileLayer(fliser, {
+    // Eventyrkartet: vårt eget tegnede kart over øya, laget med verktoy/eventyrkart.
+    // Bitene finnes for zoom 12–17 og forstørres ved zoom 18. Stedsnavnene ligger som eget lag.
+    L.tileLayer('/eventyrkart/{z}/{x}/{y}.webp', {
+      minZoom: 12,
+      maxNativeZoom: 17,
       maxZoom: 18,
-      attribution: '&copy; <a href="https://www.kartverket.no/">Kartverket</a>, &copy; OpenStreetMap',
+      bounds: EVENTYRKART,
+      attribution: 'Tegnet etter &copy; <a href="https://www.kartverket.no/">Kartverket</a>',
     }).addTo(kart);
-    L.tileLayer(fliser, { maxZoom: 18, className: 'blekk-lag', opacity: 0.7 }).addTo(kart);
+    leggTilKartnavn(kart);
 
     const turLag = L.layerGroup();
     for (const tur of turer) {
