@@ -13,6 +13,9 @@
 #                                               kartbiter til appen (zoom 12–17, uten navn og symboler,
 #                                               med gjennomsiktig kant; DEMP=1 bleker alt unntatt
 #                                               kystlinja på zoom 12–15)
+#   ENKEL=1 FLISER_ZOOM=12-14 ...               enkel utgave til de utzoomede nivåene
+#   FIN=1 FLISER_ZOOM=15-18 ...                 fin utgave til de innzoomede nivåene (4x oppløsning,
+#                                               tekstur i trærne, alle hus, steiner og gresstuster)
 import base64, json, math, os, random, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -123,7 +126,11 @@ skygge = np.sin(alt) * np.cos(np.arctan(helning * 5)) + np.cos(alt) * np.sin(np.
 skygge = np.clip(skygge, 0, 1)
 
 # ---------- Penn: tegner i S ganger oppløsning, med håndtegnede streker ----------
-S = 3
+# Fin utgave til de innzoomede nivåene (zoom 15–18): tegnes i 4 ganger oppløsning, så zoom 18
+# blir skarp, med tekstur i trekronene, lettere bakkestreker, myke skygger, alle hus,
+# steiner i strandkanten og gresstuster på de åpne flatene.
+FIN = os.environ.get('FIN') == '1'
+S = 4 if FIN else 3
 # Enkel utgave til de utzoomede nivåene: færre og litt større trær, færre bakkestreker,
 # svakere skygge, ingen stier, hus, åkerfurer eller steinprikker. Samme penn og stil.
 ENKEL = os.environ.get('ENKEL') == '1'
@@ -152,7 +159,7 @@ class Penn:
         L = np.concatenate([[0], np.cumsum(seg)])
         if L[-1] < 0.3:
             return
-        steg = max(1.2, min(4.0, width * 0.9))
+        steg = max(3.6 / S, min(12 / S, width * 0.9))
         t = np.linspace(0, L[-1], max(3, int(L[-1] / steg) + 2))
         x = np.interp(t, L, p[:, 0]); y = np.interp(t, L, p[:, 1])
         dx = np.gradient(x); dy = np.gradient(y)
@@ -313,7 +320,7 @@ lasur(ndi.gaussian_filter(mork, 2)[..., None], (120, 88, 56), 1)
 lys = np.clip((skygge - 0.85) * 2.0, 0, 0.25) * hovedoy
 lasur(lys[..., None], (255, 251, 236), 1)
 
-img = Image.fromarray(np.clip(bilde, 0, 255).astype(np.uint8)).resize((W * S, H * S), Image.BICUBIC).convert('RGBA')
+img = Image.fromarray(np.clip(bilde, 0, 255).astype(np.uint8)).resize((W * S, H * S), Image.BICUBIC).convert('RGB' if FIN else 'RGBA')
 dr = Penn(img)
 
 def biter(xs_, ys_, ok):
@@ -348,7 +355,7 @@ for y in range(0, H, 7):
             lengde = random.randint(10, 26)
             x2 = min(W - 1, x + lengde)
             if avst[y, x2] > 2:
-                alfa = int(190 * (1 - d0 / 50))
+                alfa = int((240 if FIN else 190) * (1 - d0 / 50) ** (0.6 if FIN else 1))
                 dr.line([(x, y), (x2, y)], fill=(*SEPIA, alfa), width=1.8)
             x = x2 + random.randint(3, 8)
         else:
@@ -384,13 +391,13 @@ for niva in np.arange(TRINN, 60, TRINN):
             if not (0 <= i_ < H and 0 <= j_ < W):
                 s_ += 4; continue
             sk = skygge[i_, j_]
-            s_ += (2.6 + 4.5 * sk) * (2.2 if ENKEL else 1)
+            s_ += (2.6 + 4.5 * sk) * (2.2 if ENKEL else 1.3 if FIN else 1)
             hel = helning[i_, j_]
             if hel < (0.08 if ENKEL else 0.045) or not hovedoy[i_, j_] or fritt[i_, j_] or klasse[i_, j_] == 3:
                 continue
             ux, uy = -gx[i_, j_] / hel, -gy[i_, j_] / hel
             lengde = float(np.clip(TRINN / (hel * MPP), 3, 18))
-            bredde = (1.0 + 2.0 * (1 - sk) * min(1, hel / 0.2)) * (1.4 if ENKEL else 1)
+            bredde = (1.0 + 2.0 * (1 - sk) * min(1, hel / 0.2)) * (1.4 if ENKEL else 0.7 if FIN else 1)
             alfa = int(np.clip(150 + (0.85 - sk) * 220, 140, 245))
             dr.line([(x, y), (x + ux * lengde, y + uy * lengde)], fill=(*BLEKK, alfa), width=bredde)
 
@@ -487,7 +494,7 @@ def kjeder(kanter):
 
 # Lys stripe under stier og småveier, så de løfter seg fra skyggen
 for linje in kjeder([(e[0], e[1]) for e in ([] if ENKEL else stier) + smaveier]):
-    dr.strek(linje, (*PAPIR, 150), 7, ujevn=0.5, spiss=False)
+    dr.strek(linje, (*PAPIR, 235 if FIN else 150), 7, ujevn=0.5, spiss=False)
 for linje in kjeder([(e[0], e[1]) for e in ([] if ENKEL else stier)]):
     p_ = np.asarray(linje)
     seg = np.hypot(*np.diff(p_, axis=0).T)
@@ -512,7 +519,7 @@ for bredde, farge in ((10, (*BLEKK, 235)), (5.5, (*PAPIR, 255))):
 husnaer = ndi.binary_dilation(hus & hovedoy, iterations=9)
 LOV, BAR = (222, 220, 184, 255), (206, 208, 168, 255)
 def lovtre(x, y, s):
-    dr.ellipse([x - 3 * s, y - 1 * s, x + 15 * s, y + 5 * s], fill=(*SEPIA, 30))
+    dr.ellipse([x - 3 * s, y - 1 * s, x + 15 * s, y + 5 * s], fill=(*SEPIA, 60 if FIN else 30))
     klumper = [(x + dx * s, y + dy * s, rr * s, random.uniform(0, 6.28)) for dx, dy, rr in ((-5, -9, 7), (5, -10, 7), (0, -16, 7.5))]
     def klump(cx, cy, rr, f, ekstra):
         v = np.linspace(0, 2 * np.pi, 22)
@@ -522,6 +529,13 @@ def lovtre(x, y, s):
         dr._flate(klump(*k_, 1.4 * T), (*BLEKK, 235))
     for k_ in klumper:
         dr._flate(klump(*k_, 0), LOV)
+    if FIN:  # løvverk: små buer i kronene, tettest på skyggesiden
+        for cx, cy, rr, f in klumper:
+            for _ in range(5):
+                v_ = random.uniform(-0.6, 2.4); d_ = rr * random.uniform(0.25, 0.7)
+                bx_, by_ = cx + math.cos(v_) * d_, cy + math.sin(v_) * d_
+                b_ = rr * random.uniform(0.28, 0.4)
+                dr.arc([bx_ - b_, by_ - b_ * 0.8, bx_ + b_, by_ + b_ * 0.8], 20, 160, fill=(*BLEKK, 120), width=0.55)
     dr.arc([x - 9 * s, y - 23 * s, x + 2 * s, y - 12 * s], 200, 290, fill=(*BLEKK, 150), width=1.0 * T)
     for k in range(3):  # skravur på skyggesiden
         x1 = x + (2 + k * 2.6) * s
@@ -529,7 +543,7 @@ def lovtre(x, y, s):
     dr.line([(x, y - 3 * s), (x + 0.3, y + 4 * s)], fill=(*BLEKK, 240), width=1.8 * T)
 
 def bartre(x, y, s):
-    dr.ellipse([x - 2 * s, y - 0.5 * s, x + 12 * s, y + 4.5 * s], fill=(*SEPIA, 30))
+    dr.ellipse([x - 2 * s, y - 0.5 * s, x + 12 * s, y + 4.5 * s], fill=(*SEPIA, 60 if FIN else 30))
     venstre, hoyre = [], []
     for k, (bb, hh) in enumerate(((4, -19), (6.5, -14), (8, -8), (10, -1))):
         venstre.append((x - bb * s, y + hh * s)); hoyre.append((x + bb * s, y + hh * s))
@@ -537,6 +551,10 @@ def bartre(x, y, s):
             venstre.append((x - bb * 0.45 * s, y + (hh + 2.5) * s)); hoyre.append((x + bb * 0.45 * s, y + (hh + 2.5) * s))
     pts = [(x, y - 26 * s)] + hoyre + [(x, y - 1 * s)] + venstre[::-1]
     dr.polygon(pts, fill=BAR, outline=(*BLEKK, 235), width=1.5 * T)
+    if FIN:  # små grener langs stammen
+        for hh in (-21, -16, -11, -5):
+            for side in (-1, 1):
+                dr.line([(x, y + hh * s), (x + side * 2.6 * s, y + (hh + 1.8) * s)], fill=(*BLEKK, 130), width=0.55)
     for k in range(3):
         x1 = x + (1.5 + k * 2.4) * s
         dr.line([(x1, y - (16 - k * 3) * s), (x1, y - (3 + k) * s)], fill=(*BLEKK, 160), width=1.0 * T)
@@ -567,11 +585,16 @@ for x, y, s, k in traer:
 # ---------- Hus: bare ved gårdene, uten røde tak ----------
 merket, _ = ndi.label(morphology.binary_opening(hus & hovedoy, morphology.disk(1)))
 GRENDER = [px(59.1645, 10.3440), px(59.1634, 10.3525), px(59.1556, 10.3535), px(59.1511, 10.3460), px(59.1453, 10.3641)]
+tegnet_hus = []
 for sl in ([] if ENKEL else ndi.find_objects(merket)):
     yc, xc = (sl[0].start + sl[0].stop) / 2, (sl[1].start + sl[1].stop) / 2
-    if fritt[int(yc), int(xc)] or min(math.hypot(xc - gx_, yc - gy_) for gx_, gy_ in GRENDER) > 170 or random.random() < 0.4:
+    if fritt[int(yc), int(xc)] or (not FIN and (min(math.hypot(xc - gx_, yc - gy_) for gx_, gy_ in GRENDER) > 170 or random.random() < 0.4)):
         continue
-    s_ = 8
+    # fin utgave: alle hus, men mindre, og aldri oppå hverandre
+    if FIN and any(math.hypot(xc - hx_, yc - hy_) < 20 for hx_, hy_ in tegnet_hus):
+        continue
+    tegnet_hus.append((xc, yc))
+    s_ = 6 if FIN else 8
     dr.rectangle([xc - s_, yc - s_ * 0.5, xc + s_, yc + s_], fill=(*PAPIR, 255), outline=(*BLEKK, 255), width=1.6)
     tak = [(xc - s_ - 3, yc - s_ * 0.5), (xc - s_ + 3, yc - s_ * 1.6), (xc + s_ - 3, yc - s_ * 1.6), (xc + s_ + 3, yc - s_ * 0.5)]
     dr.polygon(tak, fill=(214, 196, 160, 255), outline=(*BLEKK, 255), width=1.6)
@@ -579,6 +602,26 @@ for sl in ([] if ENKEL else ndi.find_objects(merket)):
         x1 = xc - s_ + 1 + k * 4.5
         dr.line([(x1 + 2, yc - s_ * 1.5), (x1, yc - s_ * 0.6)], fill=(*BLEKK, 170), width=1.0)
     dr.rectangle([xc - 2, yc + 2, xc + 2, yc + s_], fill=(*BLEKK, 220))
+
+if FIN:
+    # ---------- Steiner i strandkanten og gresstuster på de åpne flatene ----------
+    inn_ = ndi.distance_transform_edt(land)
+    for _ in range(int(hovedoy.sum() / 110)):
+        y = random.randrange(H); x = random.randrange(W)
+        if hovedoy[y, x] and 2.5 < inn_[y, x] < 9 and not veimaske[y, x] and not husnaer[y, x]:
+            for _ in range(random.randint(2, 4)):
+                sx_, sy_ = x + random.uniform(-4, 4), y + random.uniform(-2.5, 2.5)
+                rr = random.uniform(1.3, 2.6)
+                dr.ellipse([sx_ - rr, sy_ - rr * 0.7, sx_ + rr, sy_ + rr * 0.7], fill=(222, 210, 184, 255), outline=(*BLEKK, 220), width=0.8)
+                dr.arc([sx_ - rr * 0.6, sy_ - rr * 0.3, sx_ + rr * 0.9, sy_ + rr * 0.6], 10, 110, fill=(*BLEKK, 120), width=0.45)
+    apen_ = (klasse == 2) & hovedoy & ~veimaske & ~husnaer
+    for _ in range(int(apen_.sum() / 140)):
+        y = random.randrange(H); x = random.randrange(W)
+        if apen_[y, x]:
+            for v in (-28, -8, 12, 30):
+                rad = math.radians(v - 90 + random.uniform(-6, 6))
+                l_ = random.uniform(2.2, 3.4)
+                dr.line([(x, y), (x + math.cos(rad) * l_, y + math.sin(rad) * l_)], fill=(*SEPIA, 170), width=0.55)
 
 # ---------- Kystlinja: kraftig strek og en tynn følgelinje ute i sjøen ----------
 glatt = ndi.gaussian_filter(land.astype(float), 2.5)
@@ -660,13 +703,13 @@ if FLISER:
     # ---------- Kartbiter: zoom 12–17, webp, myk overgang til pergamentet mot kanten ----------
     UT = os.environ.get('FLISER_UT', HER + 'fliser')
     BAK = (242, 230, 201)
-    stor = np.asarray(img.convert('RGB')).astype(np.float32)
+    stor = np.asarray(img.convert('RGB'))
     Hs, Ws = stor.shape[:2]
     yy_, xx_ = np.ogrid[0:Hs, 0:Ws]
     kantavst = np.minimum(np.minimum(xx_, Ws - 1 - xx_), np.minimum(yy_, Hs - 1 - yy_)) / S
     # Kanten blir gjennomsiktig, så kartet glir over i papiret bak i appen uten en synlig firkant
     fade = np.clip(kantavst / 380, 0, 1) ** 1.6
-    stor = np.dstack([np.clip(stor, 0, 255), fade[..., None] * 255]).astype(np.uint8)
+    stor = np.dstack([stor, (fade * 255).astype(np.uint8)])
     stor = Image.fromarray(stor, 'RGBA')
     # Utzoomet blir skygger, trær og streker for mange og for mørke: alt unntatt kystlinja
     # blekes mot papiret, mest på de laveste nivåene. Kystlinja står like skarp.
