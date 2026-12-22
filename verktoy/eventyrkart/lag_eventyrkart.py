@@ -124,6 +124,10 @@ skygge = np.clip(skygge, 0, 1)
 
 # ---------- Penn: tegner i S ganger oppløsning, med håndtegnede streker ----------
 S = 3
+# Enkel utgave til de utzoomede nivåene: færre og litt større trær, færre bakkestreker,
+# svakere skygge, ingen stier, hus, åkerfurer eller steinprikker. Samme penn og stil.
+ENKEL = os.environ.get('ENKEL') == '1'
+T = 1.3 if ENKEL else 1.0  # trærnes størrelse og avstand
 
 class Penn:
     """Samme grensesnitt som ImageDraw, men koordinater i 1x og streker som ser håndtegnet ut:
@@ -304,7 +308,7 @@ lasur(naboland, (236, 224, 192), 0.35)
 lasur((klasse == 2) & hovedoy, (234, 214, 160), 0.22)
 lasur((klasse == 1) & hovedoy, (176, 182, 128), 0.08)
 lasur((klasse == 3) & hovedoy, (196, 202, 196), 0.22)
-mork = np.clip((0.78 - skygge) * 1.7, 0, 0.5) * hovedoy
+mork = np.clip((0.78 - skygge) * 1.7, 0, 0.5) * hovedoy * (0.6 if ENKEL else 1)
 lasur(ndi.gaussian_filter(mork, 2)[..., None], (120, 88, 56), 1)
 lys = np.clip((skygge - 0.85) * 2.0, 0, 0.25) * hovedoy
 lasur(lys[..., None], (255, 251, 236), 1)
@@ -365,7 +369,7 @@ skogtett = morphology.binary_opening(skogtett, morphology.disk(6))
 skogtett = morphology.remove_small_objects(skogtett, max_size=900)
 
 # ---------- Åsene: streker nedover skråningen, i rader langs høydekurvene ----------
-TRINN = 2.0
+TRINN = 4.0 if ENKEL else 2.0
 for niva in np.arange(TRINN, 60, TRINN):
     for c in measure.find_contours(hoyde, niva):
         if len(c) < 8:
@@ -380,13 +384,13 @@ for niva in np.arange(TRINN, 60, TRINN):
             if not (0 <= i_ < H and 0 <= j_ < W):
                 s_ += 4; continue
             sk = skygge[i_, j_]
-            s_ += 2.6 + 4.5 * sk
+            s_ += (2.6 + 4.5 * sk) * (2.2 if ENKEL else 1)
             hel = helning[i_, j_]
-            if hel < 0.045 or not hovedoy[i_, j_] or fritt[i_, j_] or klasse[i_, j_] == 3:
+            if hel < (0.08 if ENKEL else 0.045) or not hovedoy[i_, j_] or fritt[i_, j_] or klasse[i_, j_] == 3:
                 continue
             ux, uy = -gx[i_, j_] / hel, -gy[i_, j_] / hel
             lengde = float(np.clip(TRINN / (hel * MPP), 3, 18))
-            bredde = 1.0 + 2.0 * (1 - sk) * min(1, hel / 0.2)
+            bredde = (1.0 + 2.0 * (1 - sk) * min(1, hel / 0.2)) * (1.4 if ENKEL else 1)
             alfa = int(np.clip(150 + (0.85 - sk) * 220, 140, 245))
             dr.line([(x, y), (x + ux * lengde, y + uy * lengde)], fill=(*BLEKK, alfa), width=bredde)
 
@@ -406,6 +410,8 @@ grense[:, 1:] |= celle[:, 1:] != celle[:, :-1]
 grense[1:, :] |= celle[1:, :] != celle[:-1, :]
 grense = ndi.binary_dilation(grense, iterations=2)
 celle[~apne_m | grense] = 0
+if ENKEL:
+    celle[:] = 0
 for k, sl in enumerate(ndi.find_objects(celle), start=1):
     if sl is None:
         continue
@@ -425,7 +431,7 @@ for k, sl in enumerate(ndi.find_objects(celle), start=1):
                 dr.ellipse([x - 1.1, y - 1.1, x + 1.1, y + 1.1], fill=(*SEPIA, 150))
 
 # ---------- Berg: små steinprikker ----------
-for _ in range(int(((klasse == 5) & hovedoy).sum() / 70)):
+for _ in range(0 if ENKEL else int(((klasse == 5) & hovedoy).sum() / 70)):
     y = random.randrange(H); x = random.randrange(W)
     if klasse[y, x] == 5 and hovedoy[y, x] and not fritt[y, x]:
         rr = random.uniform(1.2, 2.6)
@@ -480,9 +486,9 @@ def kjeder(kanter):
     return ut_
 
 # Lys stripe under stier og småveier, så de løfter seg fra skyggen
-for linje in kjeder([(e[0], e[1]) for e in stier + smaveier]):
+for linje in kjeder([(e[0], e[1]) for e in ([] if ENKEL else stier) + smaveier]):
     dr.strek(linje, (*PAPIR, 150), 7, ujevn=0.5, spiss=False)
-for linje in kjeder([(e[0], e[1]) for e in stier]):
+for linje in kjeder([(e[0], e[1]) for e in ([] if ENKEL else stier)]):
     p_ = np.asarray(linje)
     seg = np.hypot(*np.diff(p_, axis=0).T)
     L = np.concatenate([[0], np.cumsum(seg)])
@@ -513,14 +519,14 @@ def lovtre(x, y, s):
         rad = (rr + ekstra) * (1 + 0.07 * np.sin(v * 3 + f))
         return list(zip(cx + np.cos(v) * rad, cy + np.sin(v) * rad))
     for k_ in klumper:
-        dr._flate(klump(*k_, 1.4), (*BLEKK, 235))
+        dr._flate(klump(*k_, 1.4 * T), (*BLEKK, 235))
     for k_ in klumper:
         dr._flate(klump(*k_, 0), LOV)
-    dr.arc([x - 9 * s, y - 23 * s, x + 2 * s, y - 12 * s], 200, 290, fill=(*BLEKK, 150), width=1.0)
+    dr.arc([x - 9 * s, y - 23 * s, x + 2 * s, y - 12 * s], 200, 290, fill=(*BLEKK, 150), width=1.0 * T)
     for k in range(3):  # skravur på skyggesiden
         x1 = x + (2 + k * 2.6) * s
-        dr.line([(x1, y - (12 - k) * s), (x1 + 1.5 * s, y - (4 + k * 0.6) * s)], fill=(*BLEKK, 170), width=1.1)
-    dr.line([(x, y - 3 * s), (x + 0.3, y + 4 * s)], fill=(*BLEKK, 240), width=1.8)
+        dr.line([(x1, y - (12 - k) * s), (x1 + 1.5 * s, y - (4 + k * 0.6) * s)], fill=(*BLEKK, 170), width=1.1 * T)
+    dr.line([(x, y - 3 * s), (x + 0.3, y + 4 * s)], fill=(*BLEKK, 240), width=1.8 * T)
 
 def bartre(x, y, s):
     dr.ellipse([x - 2 * s, y - 0.5 * s, x + 12 * s, y + 4.5 * s], fill=(*SEPIA, 30))
@@ -530,24 +536,25 @@ def bartre(x, y, s):
         if k < 3:
             venstre.append((x - bb * 0.45 * s, y + (hh + 2.5) * s)); hoyre.append((x + bb * 0.45 * s, y + (hh + 2.5) * s))
     pts = [(x, y - 26 * s)] + hoyre + [(x, y - 1 * s)] + venstre[::-1]
-    dr.polygon(pts, fill=BAR, outline=(*BLEKK, 235), width=1.5)
+    dr.polygon(pts, fill=BAR, outline=(*BLEKK, 235), width=1.5 * T)
     for k in range(3):
         x1 = x + (1.5 + k * 2.4) * s
-        dr.line([(x1, y - (16 - k * 3) * s), (x1, y - (3 + k) * s)], fill=(*BLEKK, 160), width=1.0)
-    dr.line([(x, y - 1 * s), (x, y + 4 * s)], fill=(*BLEKK, 240), width=1.8)
+        dr.line([(x1, y - (16 - k * 3) * s), (x1, y - (3 + k) * s)], fill=(*BLEKK, 160), width=1.0 * T)
+    dr.line([(x, y - 1 * s), (x, y + 4 * s)], fill=(*BLEKK, 240), width=1.8 * T)
 
 traer = []
-for y in range(0, H, 14):
-    for x in range(0, W, 16):
-        jx = x + random.uniform(-6, 6) + (8 if (y // 14) % 2 else 0)
-        jy = y + random.uniform(-5, 5)
+TY, TX = (int(14 * T * 1.25), int(16 * T * 1.25)) if ENKEL else (14, 16)  # i den enkle utgaven står trærne glissere
+for y in range(0, H, TY):
+    for x in range(0, W, TX):
+        jx = x + random.uniform(-6, 6) * T + (TX // 2 if (y // TY) % 2 else 0)
+        jy = y + random.uniform(-5, 5) * T
         i_, j_ = int(jy), int(jx)
         if not (0 <= i_ < H and 0 <= j_ < W) or veimaske[i_, j_] or husnaer[i_, j_] or fritt[i_, j_]:
             continue
         if skogtett[i_, j_]:
-            traer.append((jx, jy, random.uniform(1.15, 1.5), klynge[i_, j_]))  # tett
+            traer.append((jx, jy, random.uniform(1.15, 1.5) * T, klynge[i_, j_]))  # tett
         elif skog_m[i_, j_] and random.random() < 0.05:
-            traer.append((jx, jy, random.uniform(1.0, 1.3), klynge[i_, j_]))
+            traer.append((jx, jy, random.uniform(1.0, 1.3) * T, klynge[i_, j_]))
 traer.sort(key=lambda p: p[1])
 def skyggefarge(farge, x, y):
     sk = skygge[min(H - 1, max(0, int(y - 10))), min(W - 1, max(0, int(x)))]
@@ -560,7 +567,7 @@ for x, y, s, k in traer:
 # ---------- Hus: bare ved gårdene, uten røde tak ----------
 merket, _ = ndi.label(morphology.binary_opening(hus & hovedoy, morphology.disk(1)))
 GRENDER = [px(59.1645, 10.3440), px(59.1634, 10.3525), px(59.1556, 10.3535), px(59.1511, 10.3460), px(59.1453, 10.3641)]
-for sl in ndi.find_objects(merket):
+for sl in ([] if ENKEL else ndi.find_objects(merket)):
     yc, xc = (sl[0].start + sl[0].stop) / 2, (sl[1].start + sl[1].stop) / 2
     if fritt[int(yc), int(xc)] or min(math.hypot(xc - gx_, yc - gy_) for gx_, gy_ in GRENDER) > 170 or random.random() < 0.4:
         continue
@@ -672,7 +679,8 @@ if FLISER:
     GRAA = {12: 0.9, 13: 0.85, 14: 0.7, 15: 0.35}  # hvor mye fargen tas ut av landet
     landmaske_ = Image.fromarray((ndi.gaussian_filter(land.astype(float), 3) * 255).astype(np.uint8))
     antall_ = 0
-    for z in range(12, 18):
+    z0_, z1_ = (int(v) for v in os.environ.get('FLISER_ZOOM', '12-17').split('-'))
+    for z in range(z0_, z1_ + 1):
         f_ = 2 ** (z - 16)
         w_, h_ = round(W * f_), round(H * f_)
         bilde_z = stor.resize((w_, h_), Image.LANCZOS)
