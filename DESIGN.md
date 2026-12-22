@@ -17,32 +17,32 @@ colors:
   pigment-natur: "#4d6a23"
 typography:
   display:
-    fontFamily: "'IM Fell English', 'Iowan Old Style', Georgia, serif"
+    fontFamily: "'EB Garamond', 'Iowan Old Style', Georgia, serif"
     fontSize: "1.7rem"
-    fontWeight: 400
+    fontWeight: 600
     lineHeight: 1.1
   kartusj:
-    fontFamily: "'IM Fell English SC', 'IM Fell English', Georgia, serif"
+    fontFamily: "'EB Garamond', 'Iowan Old Style', Georgia, serif"
     fontSize: "1.55rem"
-    fontWeight: 400
+    fontWeight: 600
     lineHeight: 1
-    letterSpacing: "0.04em"
+    letterSpacing: "0.02em"
   headline:
-    fontFamily: "'IM Fell English SC', 'IM Fell English', Georgia, serif"
+    fontFamily: "'EB Garamond', 'Iowan Old Style', Georgia, serif"
     fontSize: "1.1rem"
-    fontWeight: 400
+    fontWeight: 600
   title:
-    fontFamily: "'IM Fell English', Georgia, serif"
+    fontFamily: "'EB Garamond', 'Iowan Old Style', Georgia, serif"
     fontSize: "1.35rem"
-    fontWeight: 400
+    fontWeight: 600
     lineHeight: 1.15
   body:
-    fontFamily: "'Alegreya Sans', 'Segoe UI', system-ui, sans-serif"
+    fontFamily: "'Source Sans 3', 'Segoe UI', system-ui, sans-serif"
     fontSize: "17px"
     fontWeight: 400
     lineHeight: 1.45
   label:
-    fontFamily: "'Alegreya Sans', 'Segoe UI', system-ui, sans-serif"
+    fontFamily: "'Source Sans 3', 'Segoe UI', system-ui, sans-serif"
     fontSize: "0.92rem"
     fontWeight: 400
 rounded:
@@ -129,15 +129,16 @@ Jordpigmenter på pergament: blekk og sepia til strek og tekst, sinober til rute
 
 ## Typography
 
-**Display Font:** IM Fell English (med Georgia som reserve) – en gammel trykkskrift med ujevne kanter, til titler, tall og stedsnavn.
-**Kartusj og overskrifter:** IM Fell English SC – kapitéler som på et kartblad.
-**Body Font:** Alegreya Sans – en humanistisk grotesk med kalligrafisk opphav, til all brukstekst. Den holder seg lesbar i sol der Fell ville blitt for tynn.
+**Tittelskrift:** EB Garamond (med Georgia som reserve) – en klassisk boktrykkskrift i halvfet (600), til titler, tall, stedsnavn og kartusjen.
+**Tekstskrift:** Source Sans 3 – en nøytral, svært lettlest grotesk til all brukstekst, også ute i sol.
+
+Bare disse to skriftene, uten kapitéler og uten kursiv. Brukeren syntes tre skrifter ble for mye.
 
 ### Hierarchy
-- **Kartusj** (400, 1.55rem, 1, 0.04em): øyas navn i kartusjen.
-- **Display** (400, 1.7rem, 1.1): panelets hovedtittel.
-- **Title** (400, 1.2–1.45rem, 1.15): navn på sted, fortelling og ferdig tur; tallene i turlinja og faktaraden.
-- **Headline** (SC 400, 1.1rem): spørsmålene i panelet («Hvor starter dere?»), fulgt av en tynn linje.
+- **Kartusj** (600, 1.55rem, 1, 0.02em): øyas navn i kartusjen.
+- **Display** (600, 1.7rem, 1.1): panelets hovedtittel.
+- **Title** (600, 1.2–1.45rem, 1.15): navn på sted, fortelling og ferdig tur; tallene i turlinja og faktaraden.
+- **Headline** (600, 1.1rem): spørsmålene i panelet («Hvor starter dere?»), fulgt av en tynn linje.
 - **Body** (400, 17px, 1.45): alt annet.
 - **Label** (400–700, 0.86–0.95rem): klokkeslett, km, typer og hjelpetekst i sepia.
 
@@ -169,7 +170,7 @@ Rette, trykte former. Rammer og kort har nesten skarpe hjørner (4px); knapper o
 
 **Faner.** To faner som i en håndbok: den valgte har blekkramme og lyst papir, og går i ett med linja under.
 
-**Kort (sted og fortelling).** Lyst pergament, 1,5px blekkramme med indre strek, 4–6px hjørner. Tittel i Fell; bilder får blekkramme og et svakt sepiaskjær. Fortellingskortet rulles ut ovenfra (clip-path, 260ms) og viser «Funn x av y» i sinober ved «Les opp».
+**Kort (sted og fortelling).** Lyst pergament, 1,5px blekkramme med indre strek, 4–6px hjørner. Tittel i EB Garamond; bilder får blekkramme og et svakt sepiaskjær. Fortellingskortet rulles ut ovenfra (clip-path, 260ms) og viser «Funn x av y» i sinober ved «Les opp».
 
 **Kartusj.** Øyas navn øverst til venstre i dobbel ramme. Skjules på tur, når kartet trenger plassen.
 
@@ -194,3 +195,4 @@ Rette, trykte former. Rammer og kort har nesten skarpe hjørner (4px); knapper o
 - **Don't** legge små etiketter med store bokstaver over titler.
 - **Don't** låne navn, runer, figurer eller kartkunst fra kjente bøker og filmer; verden er generisk gammelt kart.
 - **Don't** legge kort inne i kort; skill med linjer og luft.
+- **Don't** bruke flere enn to skrifter, kapitéler eller kursiv.

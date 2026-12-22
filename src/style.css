@@ -11,9 +11,9 @@
   --sinober-mork: #8a2614;
   --indigo: #2f4a7d;
   --varsel: #f3d9a0;
-  --fell: 'IM Fell English', 'Iowan Old Style', Georgia, serif;
-  --fell-sc: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
-  --tekst-font: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
+  /* To skrifter: EB Garamond til titler og tall, Source Sans 3 til all brukstekst */
+  --tittel-font: 'EB Garamond', 'Iowan Old Style', Georgia, serif;
+  --tekst-font: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
   --skygge: 0 2px 6px rgba(42, 31, 22, 0.22);
   --raskt: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
   font-family: var(--tekst-font);
@@ -73,8 +73,8 @@ button { font: inherit; color: inherit; }
   text-align: center;
   pointer-events: none;
 }
-.kartusj strong { display: block; font-family: var(--fell-sc); font-weight: 400; font-size: 1.55rem; line-height: 1; letter-spacing: 0.04em; }
-.kartusj span { display: block; margin-top: 2px; font-family: var(--fell); font-style: italic; font-size: 0.82rem; color: var(--sepia); }
+.kartusj strong { display: block; font-family: var(--tittel-font); font-weight: 600; font-size: 1.55rem; line-height: 1; letter-spacing: 0.02em; }
+.kartusj span { display: block; margin-top: 2px; font-family: var(--tittel-font); font-size: 0.82rem; color: var(--sepia); }
 .kartusj.skjult { display: none; }
 
 /* Målestokk fra Leaflet, tegnet som en målestokk på et kart */
@@ -84,7 +84,7 @@ button { font: inherit; color: inherit; }
   border-top: none;
   background: rgba(250, 243, 225, 0.85);
   color: var(--blekk);
-  font-family: var(--fell);
+  font-family: var(--tittel-font);
   font-size: 0.8rem;
   line-height: 1.3;
 }
@@ -121,7 +121,7 @@ button { font: inherit; color: inherit; }
 .kompass-mork.nord { fill: var(--sinober); stroke: var(--sinober-mork); }
 .kompass-lys.nord { stroke: var(--sinober-mork); }
 .kompass-midt { fill: var(--pergament-lys); stroke: var(--blekk); stroke-width: 1; }
-.kompass-n { font-family: var(--fell); font-size: 8px; text-anchor: middle; fill: var(--sinober); }
+.kompass-n { font-family: var(--tittel-font); font-size: 8px; text-anchor: middle; fill: var(--sinober); }
 
 /* ---------- Panelet: et ark papir som ligger over kartet ---------- */
 .panel {
@@ -146,14 +146,14 @@ button { font: inherit; color: inherit; }
 .lav-tips { display: none; margin: 0; padding: 0 16px 18px; text-align: center; color: var(--sepia); font-size: 0.95rem; }
 .ark-lav .lav-tips { display: block; }
 
-h1 { font-family: var(--fell); font-weight: 400; font-size: 1.7rem; line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.005em; }
+h1 { font-family: var(--tittel-font); font-weight: 600; font-size: 1.7rem; line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.005em; }
 h2 {
   display: flex;
   align-items: center;
   gap: 10px;
   margin: 22px 0 10px;
-  font-family: var(--fell-sc);
-  font-weight: 400;
+  font-family: var(--tittel-font);
+  font-weight: 600;
   font-size: 1.1rem;
   color: var(--blekk);
 }
@@ -223,7 +223,7 @@ h2::after { content: ''; flex: 1; height: 0; border-top: 1px solid var(--strek);
   margin: 0 0 14px;
 }
 .fakta-rad dt { font-size: 0.8rem; color: var(--sepia); }
-.fakta-rad dd { margin: 0; white-space: nowrap; font-family: var(--fell); font-size: 1.35rem; line-height: 1.15; color: var(--blekk); }
+.fakta-rad dd { margin: 0; white-space: nowrap; font-family: var(--tittel-font); font-size: 1.35rem; line-height: 1.15; color: var(--blekk); }
 .resultat .fakta-rad { padding: 0 0 12px; border-bottom: 1px solid var(--strek); }
 
 .funn-tekst { margin: -4px 0 12px; color: var(--sepia); font-size: 0.95rem; }
@@ -255,7 +255,7 @@ h2::after { content: ''; flex: 1; height: 0; border-top: 1px solid var(--strek);
 
 .stopp-liste li.fortelling { padding: 2px 0; font-size: 0.95rem; color: var(--sepia); }
 .stopp-liste li.fortelling details { flex: 1; }
-.stopp-liste li.fortelling summary { cursor: pointer; padding: 8px 0; font-family: var(--fell); font-style: italic; font-size: 1.02rem; }
+.stopp-liste li.fortelling summary { cursor: pointer; padding: 8px 0; font-family: var(--tittel-font); font-size: 1.02rem; }
 .stopp-liste li.fortelling summary svg { vertical-align: -3px; margin-right: 2px; font-style: normal; }
 .stopp-liste li.fortelling.funnet summary { color: var(--sinober); font-style: normal; }
 .stopp-liste li.fortelling p { margin: 4px 0 6px; color: var(--blekk); white-space: pre-line; font-style: normal; }
@@ -306,7 +306,7 @@ h2::after { content: ''; flex: 1; height: 0; border-top: 1px solid var(--strek);
   transition: border-color var(--raskt);
 }
 .tur-liste button:hover { border-color: var(--blekk); }
-.tur-liste strong { font-family: var(--fell); font-weight: 400; font-size: 1.2rem; }
+.tur-liste strong { font-family: var(--tittel-font); font-weight: 600; font-size: 1.2rem; }
 .fakta { color: var(--sepia); font-size: 0.95rem; }
 .vanskelighet { font-weight: 700; }
 .tilbake { border: none; background: none; padding: 6px 0; margin-bottom: 6px; font-weight: 700; color: var(--sinober); cursor: pointer; }
@@ -328,7 +328,7 @@ h2::after { content: ''; flex: 1; height: 0; border-top: 1px solid var(--strek);
   border-top: 1px solid var(--strek);
 }
 .turlinje-tekst { flex: 1; min-width: 0; line-height: 1.2; }
-.turlinje-tekst strong { display: block; font-family: var(--fell); font-weight: 400; font-size: 1.45rem; }
+.turlinje-tekst strong { display: block; font-family: var(--tittel-font); font-weight: 600; font-size: 1.45rem; }
 .turlinje-tekst span { font-size: 0.92rem; color: var(--sepia); }
 .turlinje button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: background var(--raskt), transform var(--raskt); }
 .turlinje button:active { transform: scale(0.97); }
@@ -349,19 +349,19 @@ h2::after { content: ''; flex: 1; height: 0; border-top: 1px solid var(--strek);
 .leaflet-popup-tip { background: var(--pergament-lys); border: 1.5px solid var(--blekk); box-shadow: none; }
 .leaflet-popup-content { margin: 14px 16px; font-size: 0.98rem; line-height: 1.45; }
 .leaflet-container a.leaflet-popup-close-button { width: 32px; height: 32px; font-size: 22px; color: var(--sepia); }
-.leaflet-tooltip { background: var(--pergament-lys); color: var(--blekk); border: 1.5px solid var(--blekk); border-radius: 4px; font-family: var(--fell); font-size: 1rem; box-shadow: var(--skygge); }
+.leaflet-tooltip { background: var(--pergament-lys); color: var(--blekk); border: 1.5px solid var(--blekk); border-radius: 4px; font-family: var(--tittel-font); font-size: 1rem; box-shadow: var(--skygge); }
 .leaflet-tooltip-top::before { border-top-color: var(--blekk); }
 
 .sted-kort .sted-type { display: flex; align-items: center; gap: 6px; font-size: 0.86rem; font-weight: 700; }
 .sted-kort .sted-type svg:last-child:not(:first-child) { margin-left: 2px; }
-.sted-kort strong { display: block; margin: 4px 0 2px; font-family: var(--fell); font-weight: 400; font-size: 1.35rem; line-height: 1.15; }
+.sted-kort strong { display: block; margin: 4px 0 2px; font-family: var(--tittel-font); font-weight: 600; font-size: 1.35rem; line-height: 1.15; }
 .sted-kort p { margin: 0 0 10px; }
 .sted-kort a { color: var(--sinober); font-weight: 700; }
 .sted-kort button { width: 100%; min-height: 46px; margin-top: 4px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: background var(--raskt); }
 .sted-kort .legg-til { border: 1.5px solid var(--sinober-mork); background: var(--sinober); color: var(--pergament-lys); }
 .sted-kort .legg-til:hover { background: var(--sinober-mork); }
 .sted-kort .fjern { border: 1.5px solid var(--blekk); background: var(--pergament-lys); color: var(--blekk); }
-.sted-kort .kan-ikke { color: var(--sepia); font-style: italic; }
+.sted-kort .kan-ikke { color: var(--sepia); }
 .kopier { margin-top: 6px; padding: 6px 12px; border-radius: 6px; border: 1.5px solid var(--blekk); background: var(--pergament-lys); cursor: pointer; }
 
 .fortelling-kort {
@@ -382,8 +382,8 @@ h2::after { content: ''; flex: 1; height: 0; border-top: 1px solid var(--strek);
 }
 @keyframes utrulling { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
 .fortelling-kort .kort-fot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.fortelling-kort .funn { margin-top: 10px; font-family: var(--fell); font-size: 1.05rem; color: var(--sinober); }
-.fortelling-kort strong { display: block; font-family: var(--fell); font-weight: 400; font-size: 1.4rem; line-height: 1.15; }
+.fortelling-kort .funn { margin-top: 10px; font-family: var(--tittel-font); font-size: 1.05rem; color: var(--sinober); }
+.fortelling-kort strong { display: block; font-family: var(--tittel-font); font-weight: 600; font-size: 1.4rem; line-height: 1.15; }
 .fortelling-kort strong svg { vertical-align: -2px; margin-right: 4px; }
 .fortelling-kort p { margin: 6px 0 0; white-space: pre-line; }
 .fortelling-kort .lukk, .hjemskjerm-tips .lukk {
@@ -520,7 +520,7 @@ h2::after { content: ''; flex: 1; height: 0; border-top: 1px solid var(--strek);
   font-size: 14px;
   box-shadow: 0 0 0 2px var(--pergament-lys), 0 0 0 3px var(--blekk), 0 2px 6px 3px rgba(42, 31, 22, 0.2);
 }
-.klynge-ikon b { font-family: var(--fell); font-weight: 400; font-size: 16px; color: var(--blekk); }
+.klynge-ikon b { font-family: var(--tittel-font); font-weight: 600; font-size: 16px; color: var(--blekk); }
 .klynge-ikon.bleik span { border-style: dashed; box-shadow: 0 0 0 2px var(--pergament-lys), 0 0 0 3px rgba(42, 31, 22, 0.4); }
 
 /* Deg på tur, og den reisende i avspillingen */
@@ -539,7 +539,7 @@ h2::after { content: ''; flex: 1; height: 0; border-top: 1px solid var(--strek);
 /* ---------- Bilder ---------- */
 .bilde { margin: 0 0 10px; }
 .bilde img { display: block; width: 100%; height: 140px; object-fit: cover; border: 1.5px solid var(--blekk); border-radius: 3px; filter: sepia(0.3) contrast(1.02); background: var(--pergament-mork); }
-.bilde figcaption { margin-top: 3px; font-size: 0.76rem; color: var(--sepia); font-style: italic; }
+.bilde figcaption { margin-top: 3px; font-size: 0.76rem; color: var(--sepia); }
 .bilde figcaption a { color: inherit; }
 .sted-kort .bilde { margin: -2px -2px 10px; }
 .fortelling-kort .bilde { margin-top: 10px; }
@@ -553,7 +553,7 @@ h2::after { content: ''; flex: 1; height: 0; border-top: 1px solid var(--strek);
   border-top: 1.5px dashed var(--sepia);
   font-size: 0.95rem;
 }
-.hjemskjerm-tips strong { font-family: var(--fell); font-weight: 400; font-size: 1.15rem; }
+.hjemskjerm-tips strong { font-family: var(--tittel-font); font-weight: 600; font-size: 1.15rem; }
 .hjemskjerm-tips p { margin: 4px 0 0; }
 .hjemskjerm-tips p svg { vertical-align: -3px; }
 .hjemskjerm-tips .legg-til { margin-top: 10px; min-height: 44px; padding: 8px 18px; border: 1.5px solid var(--sinober-mork); border-radius: 8px; background: var(--sinober); color: var(--pergament-lys); font-weight: 700; cursor: pointer; }
