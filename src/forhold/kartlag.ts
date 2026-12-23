@@ -9,6 +9,8 @@ import { solposisjon } from './sol';
 const BLEKK = 'rgba(42, 31, 22, ';
 const SOLTONE = [240, 180, 60];
 const SKYGGETONE = [62, 78, 118];
+/** Hvor sterk skyggen under trekronene er, mot skygge på åpen mark */
+const SKOGSKYGGE = 0.55;
 
 /** Lerret over kartet, plassert i kartets koordinater og tegnet på nytt når det flyttes */
 abstract class Skjermlerret extends L.Layer {
@@ -112,6 +114,7 @@ function maske(g: Terreng, verdi: (i: number) => number, farge: number[]): HTMLC
 export class Sollag extends Skjermlerret {
   private skygge: HTMLCanvasElement | null = null;
   private sol: HTMLCanvasElement | null = null;
+  private skog: HTMLCanvasElement | null = null;
   private skravur = document.createElement('canvas');
 
   constructor(private terreng: Terreng) {
@@ -124,6 +127,9 @@ export class Sollag extends Skjermlerret {
     const midt = solposisjon(tid, (g.minLat + g.maxLat) / 2, (g.minLng + g.maxLng) / 2);
     const felt = solfelt(g, midt.asimut, midt.hoyde);
     this.skygge = maske(g, (i) => (felt[i] === 0 ? 1 : 0), SKYGGETONE);
+    // Under trekronene er det skygge, men kartet viser bare omrisset uten trær når sola er på:
+    // skogen får en svakere skyggefarge uten skravur, så den skiller seg fra skygge på åpen mark
+    this.skog = maske(g, (i) => (felt[i] === 2 ? SKOGSKYGGE : 0), SKYGGETONE);
     // Lav sol gir svakere gyllen tone
     const styrke = Math.min(1, Math.max(0, midt.hoyde / 20)) * 0.42;
     this.sol = maske(g, (i) => (felt[i] === 1 ? styrke : 0), SOLTONE);
@@ -132,7 +138,7 @@ export class Sollag extends Skjermlerret {
 
   protected tegn() {
     const kart = this.kart;
-    if (!kart || !this.skygge || !this.sol) return;
+    if (!kart || !this.skygge || !this.sol || !this.skog) return;
     const pr = this.lerret.width / kart.getSize().x;
     const ctx = this.lerret.getContext('2d')!;
     ctx.setTransform(pr, 0, 0, pr, 0, 0);
@@ -144,6 +150,7 @@ export class Sollag extends Skjermlerret {
     // Skyggen som vannfarge
     ctx.globalAlpha = 0.3;
     ctx.drawImage(this.skygge, x, y, b, h);
+    ctx.drawImage(this.skog, x, y, b, h);
     ctx.globalAlpha = 1;
 
     // Skravur: skrå indigostreker oppå vannfargen, bare der det er skygge
