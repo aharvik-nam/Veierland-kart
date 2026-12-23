@@ -3,15 +3,18 @@ import { tolkKartlag } from './kartlag';
 
 describe('tolkKartlag', () => {
   it('viser tegnede trær, hus og navn når ingenting er lagret', () => {
-    expect(tolkKartlag(null)).toEqual({ skog: 'traer', hus: true, navn: true });
+    expect(tolkKartlag(null)).toEqual({ skog: 'traer', hus: true, navn: true, sol: false, vind: false });
   });
   it('husker grønn skogbunn og lag som er slått av', () => {
-    expect(tolkKartlag('{"skog":"gronn","navn":false}')).toEqual({ skog: 'gronn', hus: true, navn: false });
+    expect(tolkKartlag('{"skog":"gronn","navn":false}')).toEqual({ skog: 'gronn', hus: true, navn: false, sol: false, vind: false });
   });
   it('forstår den gamle av/på-lagringen for trær', () => {
-    expect(tolkKartlag('{"traer":false,"hus":true,"navn":true}')).toEqual({ skog: 'av', hus: true, navn: true });
+    expect(tolkKartlag('{"traer":false,"hus":true,"navn":true}')).toEqual({ skog: 'av', hus: true, navn: true, sol: false, vind: false });
+  });
+  it('husker sol og vind', () => {
+    expect(tolkKartlag('{"skog":"traer","sol":true,"vind":true}')).toMatchObject({ sol: true, vind: true });
   });
   it('tåler ødelagt lagring', () => {
-    expect(tolkKartlag('{ikke json')).toEqual({ skog: 'traer', hus: true, navn: true });
+    expect(tolkKartlag('{ikke json')).toEqual({ skog: 'traer', hus: true, navn: true, sol: false, vind: false });
   });
 });

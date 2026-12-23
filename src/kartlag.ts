@@ -4,7 +4,7 @@
 // med LAG=1), stedsnavnene et eget lag. Valget huskes i nettleseren.
 
 export type Skogvisning = 'traer' | 'gronn' | 'av';
-export type Kartlagvalg = { skog: Skogvisning; hus: boolean; navn: boolean };
+export type Kartlagvalg = { skog: Skogvisning; hus: boolean; navn: boolean; sol: boolean; vind: boolean };
 
 export const SKOGVALG: { id: Skogvisning; navn: string }[] = [
   { id: 'traer', navn: 'Tegnede trær' },
@@ -17,8 +17,14 @@ export const AVKRYSNING: { id: 'hus' | 'navn'; navn: string }[] = [
   { id: 'navn', navn: 'Stedsnavn' },
 ];
 
+/** Sol og vind regnes ut fra terrenget og været (src/forhold) */
+export const FORHOLD: { id: 'sol' | 'vind'; navn: string }[] = [
+  { id: 'sol', navn: 'Sol og skygge' },
+  { id: 'vind', navn: 'Vind og le' },
+];
+
 const NOKKEL = 'veierland.kartlag';
-const STANDARD: Kartlagvalg = { skog: 'traer', hus: true, navn: true };
+const STANDARD: Kartlagvalg = { skog: 'traer', hus: true, navn: true, sol: false, vind: false };
 
 /** Valget fra lagringen; standard hvis ingenting er lagret eller lagringen er ødelagt */
 export function tolkKartlag(lagret: string | null): Kartlagvalg {
@@ -28,7 +34,7 @@ export function tolkKartlag(lagret: string | null): Kartlagvalg {
     // Eldre lagring hadde bare av/på for trærne
     const skog: Skogvisning =
       v.skog === 'traer' || v.skog === 'gronn' || v.skog === 'av' ? v.skog : v.traer === false ? 'av' : 'traer';
-    return { skog, hus: v.hus !== false, navn: v.navn !== false };
+    return { skog, hus: v.hus !== false, navn: v.navn !== false, sol: v.sol === true, vind: v.vind === true };
   } catch {
     return { ...STANDARD };
   }

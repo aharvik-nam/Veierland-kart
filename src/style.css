@@ -183,8 +183,18 @@ button { font: inherit; color: inherit; }
 .kartlag-gruppe { margin: 0; padding: 0; border: none; }
 .kartlag-gruppe + .kartlag-gruppe { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--strek); }
 .kartlag-gruppe legend { float: left; width: 100%; margin-bottom: 2px; font-weight: 600; font-size: 1rem; }
-.kartlag-valg { clear: both; display: flex; align-items: center; gap: 10px; min-height: 34px; font-size: 1rem; cursor: pointer; }
+.kartlag-valg { clear: both; display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: 1rem; cursor: pointer; }
 .kartlag-valg input { width: 20px; height: 20px; margin: 0; accent-color: var(--blekk); }
+.kartlag-ark { max-height: calc(100vh - var(--ark, 0px) - 150px); overflow-y: auto; }
+.forhold-tid { display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: 0.95rem; }
+.forhold-tid span { min-width: 4.2em; font-variant-numeric: tabular-nums; }
+.forhold-tid input { flex: 1; accent-color: var(--blekk); }
+.forhold-info { margin: 2px 0 4px; max-width: 220px; font-size: 0.9rem; font-style: italic; color: var(--sepia); line-height: 1.3; }
+.forhold-info span { display: block; }
+.forhold-info .feil { color: var(--sinober); }
+.forhold-tid[hidden], .forhold-info[hidden] { display: none; }
+/* Sol og vind tegnes på lerreter over kartbitene, under markørene */
+.forhold-lerret { position: absolute; pointer-events: none; }
 
 /* Kompassrosa er knappen som viser hvor du er */
 .posisjon-knapp {

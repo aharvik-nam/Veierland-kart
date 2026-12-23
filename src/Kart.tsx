@@ -14,7 +14,8 @@ import { bildeHtml } from './bilder';
 import { Ikon, ikonHtml } from './ikoner';
 import Kompass from './Kompass';
 import { leggTilKartnavn } from './kartnavnLag';
-import { AVKRYSNING, SKOGVALG, lagreKartlag, lesKartlag, type Kartlagvalg } from './kartlag';
+import { AVKRYSNING, FORHOLD, SKOGVALG, lagreKartlag, lesKartlag, type Kartlagvalg } from './kartlag';
+import { lagForhold, type Forhold, type Forholdsinfo } from './forhold/forhold';
 import type { Fortelling, Underveis } from './fortellinger';
 import type { LatLng } from './veinett';
 
@@ -138,12 +139,16 @@ export default function Kart(props: Props) {
         else lagFliser[id].remove();
       }
       navnerute.style.display = v.navn ? '' : 'none';
+      forhold.settSol(v.sol);
+      forhold.settVind(v.vind);
     };
-    bruk(valg);
-    lagKartlagknapp(valg, (ny) => {
+    const knapp = lagKartlagknapp(valg, (ny) => {
       bruk(ny);
       lagreKartlag(ny);
-    }).addTo(kart);
+    }, (tid) => forhold.settTid(tid));
+    const forhold: Forhold = lagForhold(kart, (info) => knapp.visInfo(info));
+    knapp.addTo(kart);
+    bruk(valg);
 
     const turLag = L.layerGroup();
     for (const tur of turer) {
@@ -538,9 +543,23 @@ function tegnInn(linje: L.Polyline) {
   linje.once('remove', ferdig);
 }
 
-/** Knappen i kartet som endrer lagene: et ark med valg for skogen og avkrysning for hus og navn */
-function lagKartlagknapp(start: Kartlagvalg, endre: (valg: Kartlagvalg) => void): L.Control {
+/** Knappen i kartet som endrer lagene: et ark med valg for skogen, avkrysning for hus og navn,
+ *  og sol og vind med et klokkeslett man kan dra i */
+function lagKartlagknapp(
+  start: Kartlagvalg,
+  endre: (valg: Kartlagvalg) => void,
+  endreTid: (tid: Date) => void,
+): L.Control & { visInfo(info: Forholdsinfo): void } {
   const valg = { ...start };
+  const info = document.createElement('p');
+  info.className = 'forhold-info';
+  info.setAttribute('aria-live', 'polite');
+  const tidsrad = document.createElement('label');
+  tidsrad.className = 'forhold-tid';
+  const oppdaterSynlig = () => {
+    tidsrad.hidden = !(valg.sol || valg.vind);
+    info.hidden = tidsrad.hidden;
+  };
   const Kontroll = L.Control.extend({
     onAdd() {
       const boks = L.DomUtil.create('div', 'kartlag leaflet-control');
@@ -552,6 +571,48 @@ function lagKartlagknapp(start: Kartlagvalg, endre: (valg: Kartlagvalg) => void)
       knapp.innerHTML = ikonHtml('lag', 22);
       const ark = L.DomUtil.create('div', 'kartlag-ark', boks);
       ark.hidden = true;
+
+      const avkrysning = (tittel: string, liste: { id: 'hus' | 'navn' | 'sol' | 'vind'; navn: string }[]) => {
+        const gruppe = L.DomUtil.create('fieldset', 'kartlag-gruppe', ark);
+        L.DomUtil.create('legend', '', gruppe).textContent = tittel;
+        for (const { id, navn } of liste) {
+          const rad = L.DomUtil.create('label', 'kartlag-valg', gruppe);
+          const boksen = L.DomUtil.create('input', '', rad) as HTMLInputElement;
+          boksen.type = 'checkbox';
+          boksen.checked = valg[id];
+          boksen.onchange = () => {
+            valg[id] = boksen.checked;
+            oppdaterSynlig();
+            endre({ ...valg });
+          };
+          rad.append(navn);
+        }
+        return gruppe;
+      };
+      const forhold = avkrysning('Sol og vind', FORHOLD);
+
+      // Klokkeslett i dag: nå og fram til 18 timer fram i tid, i halvtimer
+      const tekst = document.createElement('span');
+      const glider = document.createElement('input');
+      glider.type = 'range';
+      glider.min = '0';
+      glider.max = '36';
+      glider.step = '1';
+      glider.value = '0';
+      glider.setAttribute('aria-label', 'Klokkeslett for sol og vind');
+      const settTekst = () => {
+        const n = Number(glider.value);
+        const t = new Date(Date.now() + n * 30 * 60000);
+        if (n > 0) t.setMinutes(t.getMinutes() < 30 ? 0 : 30, 0, 0);
+        tekst.textContent = n === 0 ? 'Nå' : `kl. ${t.toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' })}`;
+        return t;
+      };
+      settTekst();
+      glider.oninput = () => settTekst();
+      glider.onchange = () => endreTid(settTekst());
+      tidsrad.append(tekst, glider);
+      forhold.append(tidsrad, info);
+      oppdaterSynlig();
 
       const skog = L.DomUtil.create('fieldset', 'kartlag-gruppe', ark);
       L.DomUtil.create('legend', '', skog).textContent = 'Skog';
@@ -569,19 +630,7 @@ function lagKartlagknapp(start: Kartlagvalg, endre: (valg: Kartlagvalg) => void)
         rad.append(navn);
       }
 
-      const vis = L.DomUtil.create('fieldset', 'kartlag-gruppe', ark);
-      L.DomUtil.create('legend', '', vis).textContent = 'Vis i kartet';
-      for (const { id, navn } of AVKRYSNING) {
-        const rad = L.DomUtil.create('label', 'kartlag-valg', vis);
-        const boksen = L.DomUtil.create('input', '', rad) as HTMLInputElement;
-        boksen.type = 'checkbox';
-        boksen.checked = valg[id];
-        boksen.onchange = () => {
-          valg[id] = boksen.checked;
-          endre({ ...valg });
-        };
-        rad.append(navn);
-      }
+      avkrysning('Vis i kartet', AVKRYSNING);
 
       knapp.onclick = () => {
         ark.hidden = !ark.hidden;
@@ -592,5 +641,19 @@ function lagKartlagknapp(start: Kartlagvalg, endre: (valg: Kartlagvalg) => void)
       return boks;
     },
   });
-  return new Kontroll({ position: 'topright' });
+  const visInfo = ({ linjer, feil }: Forholdsinfo) => {
+    info.replaceChildren();
+    for (const l of linjer) {
+      const s = document.createElement('span');
+      s.textContent = l;
+      info.append(s);
+    }
+    if (feil) {
+      const s = document.createElement('span');
+      s.className = 'feil';
+      s.textContent = feil;
+      info.append(s);
+    }
+  };
+  return Object.assign(new Kontroll({ position: 'topright' }), { visInfo });
 }
