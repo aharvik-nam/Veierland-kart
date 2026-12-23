@@ -628,6 +628,44 @@ h2::after { content: ''; flex: 1; height: 0; border-top: 1px solid var(--strek);
 .reiserute { stroke-linecap: round; stroke-linejoin: round; }
 .reiserute.tegnes { animation: blekkes 1100ms cubic-bezier(0.3, 0.6, 0.2, 1) forwards; }
 @keyframes blekkes { to { stroke-dashoffset: 0; } }
+/* ---------- Håndtegnede kanter ----------
+   Knapper, kort og meldinger får blekkstrek tegnet med samme penn som kartet
+   (public/ramme/*.svg, laget med verktoy/rammer/tegn_rammer.py) i stedet for rette CSS-bokser.
+   border-image med «fill» tegner også flaten, så bakgrunnen tas bort. */
+.valg button, .tur-liste button, .handlinger button, .turlinje .spill, .turlinje .start,
+.sted-kort .legg-til, .sted-kort .fjern, .kopier, .les-opp, .melding, .egen-melding,
+.statuslinje, .statuslinje button, .hjemskjerm-tips .legg-til, .leaflet-tooltip {
+  border-color: transparent;
+  border-style: solid;
+  border-image: url('/ramme/knapp-lys.svg') 16 fill / 8px stretch;
+  background: none;
+}
+.valg button, .tur-liste button, .statuslinje button { border-image-source: url('/ramme/knapp-svak.svg'); }
+.valg button:hover, .tur-liste button:hover, .statuslinje button:hover { border-image-source: url('/ramme/knapp-lys.svg'); }
+.valg button[aria-pressed='true'], .handlinger button:last-child, .les-opp[aria-pressed='true'] { border-image-source: url('/ramme/knapp-mork.svg'); background: none; }
+.turlinje .start, .sted-kort .legg-til, .hjemskjerm-tips .legg-til { border-image-source: url('/ramme/knapp-rod.svg'); }
+.turlinje .start { box-shadow: none; filter: drop-shadow(0 2px 4px rgba(138, 38, 20, 0.3)); }
+.turlinje .start:hover, .turlinje .start:disabled, .handlinger button:last-child:hover, .handlinger button:hover { background: none; filter: brightness(0.9); }
+.melding { border-image-source: url('/ramme/knapp-gul.svg'); }
+.egen-melding { border-image-source: url('/ramme/knapp-stiplet.svg'); }
+.statuslinje, .leaflet-tooltip { box-shadow: none; filter: drop-shadow(0 2px 4px rgba(42, 31, 22, 0.22)); }
+.leaflet-tooltip::before { display: none; }
+
+/* Fanene: valgt fane er en håndtegnet fane som står på en skjelvende linje */
+.faner { border-bottom: none; background: url('/ramme/linje.svg') left bottom / 100% 3px no-repeat; }
+.faner button { border-color: transparent; }
+.faner button[aria-pressed='true'] { border-image: url('/ramme/fane.svg') 16 16 0 16 fill / 8px 8px 0 8px stretch; background: none; }
+
+/* Stedkortet på kartet er et papirark som lagarket */
+.leaflet-popup-content-wrapper {
+  border: 17px solid transparent;
+  border-image: url('/ramme/ark.svg') 34 fill / 17px stretch;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 4px 8px rgba(42, 31, 22, 0.3));
+}
+.leaflet-popup-content { margin: 0 4px; }
+
 @media (prefers-reduced-motion: reduce) {
   .reiserute.tegnes, .fortelling-kort { animation: none; }
   .reiserute.tegnes { stroke-dashoffset: 0; }
