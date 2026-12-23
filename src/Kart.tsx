@@ -6,7 +6,7 @@ import 'leaflet.markercluster';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import { interesse, type InteresseId } from './interesser';
 import { steder, type Sted, type Startpunkt } from './steder';
-import { kanNas, type PlanlagtTur } from './planlegg';
+import { kanNas, type Rute } from './rute';
 import LesOppKnapp from './LesOppKnapp';
 import BildeMedKreditt from './BildeMedKreditt';
 import { bildeHtml } from './bilder';
@@ -25,12 +25,11 @@ const PERGAMENT = '#faf3e1';
 /** Prikkene i ruten når den er tegnet inn: fotspor */
 const FOTSPOR = '0.1 11';
 
-/** Noe kartet følger langs turen: figuren i avspillingen, eller deg selv på tur */
+/** Deg selv på tur: kartet følger posisjonen din langs ruten */
 export type Folger = {
   pos: LatLng;
-  ikon: 'gaende' | 'meg';
-  /** Indeks i turens stopp som skal fremheves, ellers null */
-  stopp: number | null;
+  /** Om man står ved målet */
+  fremme: boolean;
   fortelling: Fortelling | null;
   lukkFortelling?: () => void;
   /** Om fortellingen som vises leses opp akkurat nå */
@@ -47,17 +46,15 @@ export type Folger = {
 };
 
 type Props = {
-  planlagt: PlanlagtTur | null;
+  rute: Rute | null;
   underveis: Underveis[];
-  start: Startpunkt;
+  /** Der ruten starter */
+  start: Startpunkt | null;
   folger: Folger | null;
-  /** Piksler nederst i kartet som dekkes av panelet (arket på mobil) */
+  /** Piksler nederst i kartet som dekkes av stripa */
   bunn: number;
-  /** Om kartet skal vise hele turen når den endres; ikke når man endrer den fra kartet */
-  tilpass: boolean;
-  endreSted: (id: string, leggTil: boolean) => void;
-  /** Når man trykker på et sted i kartet */
-  stedTrykket: () => void;
+  /** «Gå hit» på kortet til et sted */
+  gaaHit: (sted: Sted) => void;
   /** Stedene som er huket av i dag */
   besokt: Set<string>;
   /** Fortellingene som er funnet i dag, etter navn */
@@ -69,7 +66,7 @@ const VEIERLAND: L.LatLngBoundsExpression = [[59.133, 10.335], [59.17, 10.368]];
 const EVENTYRKART: L.LatLngBoundsExpression = [[59.1309, 10.3272], [59.1731, 10.3765]];
 
 export default function Kart(props: Props) {
-  const { planlagt, underveis, start, folger, tilpass } = props;
+  const { rute, underveis, start, folger } = props;
   const elRef = useRef<HTMLDivElement>(null);
   const kartRef = useRef<L.Map | null>(null);
   const planLagRef = useRef<L.LayerGroup | null>(null);
@@ -77,10 +74,10 @@ export default function Kart(props: Props) {
   const klyngeRef = useRef<L.MarkerClusterGroup | null>(null);
   const posisjonRef = useRef<L.CircleMarker | null>(null);
   const ruteRef = useRef<L.Polyline | null>(null);
-  const stoppMarkorerRef = useRef<L.Marker[]>([]);
+  const malRef = useRef<L.Marker | null>(null);
   const folgerRef = useRef<L.Marker | null>(null);
   const fortellingMarkorerRef = useRef<Map<string, L.Marker>>(new Map());
-  const forrigeStoppRef = useRef<number | null>(null);
+  const forrigeFremmeRef = useRef(false);
 
   // Siste verdier, så markører og kort laget tidligere bruker dem
   const sist = useRef(props);
@@ -202,84 +199,76 @@ export default function Kart(props: Props) {
     const klynge = klyngeRef.current!;
     lag.clearLayers();
     klynge.clearLayers();
-    stoppMarkorerRef.current = [];
+    malRef.current = null;
     const iKlynge: L.Marker[] = [];
-    const nummer = new Map(planlagt?.stopp.map((s, n) => [s.sted.id, n]));
-    const harTur = nummer.size > 0;
+    const mal = rute?.stopp[0]?.sted.id ?? null;
+    const harTur = mal !== null;
 
     for (const sted of steder) {
-      const n = nummer.get(sted.id);
+      const erMal = sted.id === mal;
       const farge = interesse(sted.interesse).farge;
-      // Steder utenfor turen er ukjent land: tegnet med blyant til man har vært der
+      // Med en rute blir de andre stedene små og bleke, men kan fortsatt trykkes på
       const klasse = ['sted-ikon', harTur && 'bleik', sist.current.besokt.has(sted.id) && 'besokt'].filter(Boolean).join(' ');
-      const icon =
-        n !== undefined
-          ? stoppIkon(sted, n, sist.current.besokt.has(sted.id))
-          : L.divIcon({
-              className: klasse,
-              html: `<span style="--farge:${farge}">${ikonHtml(sted.interesse, harTur ? 13 : 16)}</span>`,
-              iconSize: harTur ? [26, 26] : [32, 32],
-            });
+      const icon = erMal
+        ? malIkon(sted, sist.current.besokt.has(sted.id))
+        : L.divIcon({
+            className: klasse,
+            html: `<span style="--farge:${farge}">${ikonHtml(sted.interesse, harTur ? 13 : 16)}</span>`,
+            iconSize: harTur ? [26, 26] : [32, 32],
+          });
       const markor = L.marker([sted.lat, sted.lng], {
         icon,
         title: sted.navn,
-        zIndexOffset: n !== undefined ? 500 : 0,
+        zIndexOffset: erMal ? 500 : 0,
         // Leses av klyngeikonet
         interesse: sted.interesse,
         bleik: harTur,
-      } as L.MarkerOptions)
-        .bindPopup(() => stedKort(sted, n), {
-          maxWidth: 260,
-          autoPanPaddingTopLeft: [20, 20],
-          autoPanPaddingBottomRight: [20, sist.current.bunn + 20],
-        })
-        .on('click', () => sist.current.stedTrykket());
-      // Turens stopp står alltid for seg selv, med nummer
-      if (n !== undefined) markor.addTo(lag);
-      else iKlynge.push(markor);
-      if (n !== undefined) {
-        markor.bindTooltip(`${n + 1}. ${sted.navn}`, { direction: 'top', offset: [0, -16] });
-        stoppMarkorerRef.current[n] = markor;
-      }
+      } as L.MarkerOptions).bindPopup(() => stedKort(sted), {
+        maxWidth: 260,
+        autoPanPaddingTopLeft: [20, 20],
+        autoPanPaddingBottomRight: [20, sist.current.bunn + 20],
+      });
+      // Målet står alltid for seg selv
+      if (erMal) {
+        markor.bindTooltip(sted.navn, { direction: 'top', offset: [0, -16] }).addTo(lag);
+        malRef.current = markor;
+      } else iKlynge.push(markor);
     }
 
     klynge.addLayers(iKlynge);
 
     // Kortet som åpnes når man trykker på et sted
-    function stedKort(sted: Sted, n: number | undefined) {
+    function stedKort(sted: Sted) {
       const i = interesse(sted.interesse);
       const kort = document.createElement('div');
       kort.className = 'sted-kort';
       kort.innerHTML =
         (sted.bilde ? bildeHtml(sted.bilde, sted.navn) : '') +
         `<div class="sted-type" style="color:${i.farge}">${ikonHtml(sted.interesse, 16)} ${i.navn}${sted.anbefalt ? ` · ${ikonHtml('stjerne', 14)} Anbefalt` : ''}</div>` +
-        `<strong>${n !== undefined ? `${n + 1}. ` : ''}${sted.navn}</strong><p>${sted.beskrivelse}</p>` +
+        `<strong>${sted.navn}</strong><p>${sted.beskrivelse}</p>` +
         (sted.nettside ? `<a href="${sted.nettside}" target="_blank" rel="noreferrer">Nettside</a>` : '');
       if (!kanNas(sted)) {
         kort.insertAdjacentHTML('beforeend', '<p class="kan-ikke">Kan ikke nås til fots.</p>');
         return kort;
       }
       const knapp = document.createElement('button');
-      knapp.className = n !== undefined ? 'fjern' : 'legg-til';
-      knapp.textContent = n !== undefined ? 'Fjern fra turen' : 'Legg til i turen';
+      knapp.className = 'ga-hit';
+      knapp.innerHTML = `${ikonHtml('gaende', 18)} Gå hit`;
       knapp.onclick = () => {
         kartRef.current?.closePopup();
-        sist.current.endreSted(sted.id, n === undefined);
+        sist.current.gaaHit(sted);
       };
       kort.append(knapp);
       return kort;
     }
-  }, [planlagt]);
+  }, [rute]);
 
-  // Avhukede stopp får en hake, uten å tegne stedene på nytt (så åpne kort blir stående)
+  // Målet får en hake når man er fremme, uten å tegne stedene på nytt (så åpne kort blir stående)
   const { besokt } = props;
   useEffect(() => {
-    if (!planlagt) return;
-    stoppMarkorerRef.current.forEach((m, n) => {
-      const sted = planlagt.stopp[n]?.sted;
-      if (sted) m.setIcon(stoppIkon(sted, n, besokt.has(sted.id)));
-    });
-  }, [besokt, planlagt]);
+    const sted = rute?.stopp[0]?.sted;
+    if (sted) malRef.current?.setIcon(malIkon(sted, besokt.has(sted.id)));
+  }, [besokt, rute]);
 
   // Funne fortellinger blekkes inn, uten å tegne ruten på nytt
   const { funn } = props;
@@ -287,7 +276,7 @@ export default function Kart(props: Props) {
     for (const [navn, m] of fortellingMarkorerRef.current) m.setIcon(fortellingIkon(funn.has(navn)));
   }, [funn, underveis]);
 
-  // Tegn planlagt tur med nummererte stopp
+  // Tegn ruten fra start til målet
   useEffect(() => {
     const kart = kartRef.current!;
     const lag = planLagRef.current!;
@@ -295,16 +284,16 @@ export default function Kart(props: Props) {
     ruteRef.current = null;
     fortellingMarkorerRef.current.clear();
 
+    if (!rute || !start || rute.linje.length < 2) return;
     L.marker([start.lat, start.lng], {
       icon: L.divIcon({ className: 'start-ikon', html: `<span>${ikonHtml('flagg', 16)}</span>`, iconSize: [32, 32] }),
     })
       .bindTooltip(`Start: ${start.navn}`)
       .addTo(lag);
-    if (!planlagt || planlagt.linje.length < 2) return;
 
     // Lys papirkant under ruten, så blekket står klart over veiene i kartet
-    L.polyline(planlagt.linje, { color: PERGAMENT, weight: 11, opacity: 0.9, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(lag);
-    const linje = L.polyline(planlagt.linje, {
+    L.polyline(rute.linje, { color: PERGAMENT, weight: 11, opacity: 0.9, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(lag);
+    const linje = L.polyline(rute.linje, {
       color: SINOBER,
       weight: 5,
       opacity: 1,
@@ -324,46 +313,46 @@ export default function Kart(props: Props) {
         .addTo(lag);
       fortellingMarkorerRef.current.set(f.navn, m);
     }
-    // Endrer man turen fra kartet, flytter ikke kartet seg med mindre turen går ut av bildet
-    if (tilpass || !kart.getBounds().contains(linje.getBounds())) vis(linje.getBounds());
-  }, [planlagt, underveis, start]);
+    // Turmodus flytter kartet til deg; ellers vises hele ruten
+    if (!sist.current.folger) vis(linje.getBounds());
+  }, [rute, underveis, start]);
 
-  // Når arket har fått ny høyde, vises turen (eller øya) i det synlige området igjen
+  // Når stripa nederst har fått ny høyde, vises ruten (eller øya) i det synlige området igjen
   useEffect(() => {
     if (sist.current.folger || selvFlyttetRef.current) return;
     const tid = setTimeout(() => vis(ruteRef.current?.getBounds() ?? VEIERLAND), 320);
     return () => clearTimeout(tid);
   }, [props.bunn]);
 
-  // Kartet følger figuren i avspillingen, eller deg selv på tur
+  // På tur følger kartet deg
   useEffect(() => {
     const kart = kartRef.current!;
     if (!folger) {
       if (folgerRef.current) {
         folgerRef.current.remove();
         folgerRef.current = null;
-        stoppMarkorerRef.current.forEach((m) => m.closeTooltip());
+        malRef.current?.closeTooltip();
         if (ruteRef.current) vis(ruteRef.current.getBounds());
       }
-      forrigeStoppRef.current = null;
+      forrigeFremmeRef.current = false;
       return;
     }
     if (!folgerRef.current) {
-      const html = folger.ikon === 'gaende' ? `<span>${ikonHtml('gaende', 20)}</span>` : '<span></span>';
       folgerRef.current = L.marker(folger.pos, {
-        icon: L.divIcon({ className: `${folger.ikon}-ikon`, html, iconSize: [34, 34] }),
+        icon: L.divIcon({ className: 'meg-ikon', html: '<span></span>', iconSize: [34, 34] }),
         zIndexOffset: 1000,
       }).addTo(kart);
-      kart.setView(folger.pos, folger.ikon === 'meg' ? 17 : 16);
+      kart.setView(folger.pos, 17);
     } else {
       folgerRef.current.setLatLng(folger.pos);
-      kart.panTo(folger.pos, { animate: folger.ikon === 'meg' });
+      kart.panTo(folger.pos, { animate: true });
     }
-    if (folger.stopp !== forrigeStoppRef.current) {
+    // Fremme: navnet på målet vises over det
+    if (folger.fremme !== forrigeFremmeRef.current) {
       kart.closePopup();
-      stoppMarkorerRef.current.forEach((m) => m.closeTooltip());
-      if (folger.stopp !== null) stoppMarkorerRef.current[folger.stopp]?.openTooltip();
-      forrigeStoppRef.current = folger.stopp;
+      if (folger.fremme) malRef.current?.openTooltip();
+      else malRef.current?.closeTooltip();
+      forrigeFremmeRef.current = folger.fremme;
     }
   }, [folger]);
 
@@ -454,14 +443,14 @@ function lagKlyngeIkon(klynge: L.MarkerCluster) {
   });
 }
 
-/** Milepæl: nummerert stopp på turen, med type – eller sinoberstempel med hake når det er besøkt */
-function stoppIkon(sted: Sted, n: number, besokt: boolean) {
+/** Målet: stedets ikon i typens farge, eller sinoberstempel med hake når man er fremme */
+function malIkon(sted: Sted, besokt: boolean) {
   const farge = interesse(sted.interesse).farge;
   return L.divIcon({
     className: besokt ? 'stopp-ikon besokt' : 'stopp-ikon',
     html: besokt
-      ? `<span>${n + 1}<i>${ikonHtml('hake', 11)}</i></span>`
-      : `<span style="background:${farge}">${n + 1}<i style="color:${farge}">${ikonHtml(sted.interesse, 11)}</i></span>`,
+      ? `<span>${ikonHtml('hake', 16)}</span>`
+      : `<span style="background:${farge}">${ikonHtml(sted.interesse, 16)}</span>`,
     iconSize: [32, 32],
   });
 }

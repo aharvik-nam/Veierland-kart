@@ -1,6 +1,6 @@
-// På tur: hvor man er på den planlagte turen ut fra posisjonen sin, hva som er neste stopp,
+// På tur: hvor man er på ruten ut fra posisjonen sin, hva som er neste stopp,
 // og hvilke fortellinger man er nær nok til at de skal vises.
-import { GANGFART_M_PER_MIN, type PlanlagtTur } from './planlegg';
+import { GANGFART_M_PER_MIN, type Rute } from './rute';
 import type { Underveis } from './fortellinger';
 import { avstand, linjelengde, passeringer, type LatLng } from './veinett';
 
@@ -35,7 +35,7 @@ export type TurStatus = {
  * Status for en posisjon på turen. `forrigeMeter` er hvor langt man var kommet sist, så
  * en rute som går samme vei fram og tilbake regner med at man er på vei videre.
  */
-export function statusPaTur(tur: PlanlagtTur, underveis: Underveis[], pos: LatLng, forrigeMeter = 0): TurStatus {
+export function statusPaTur(tur: Rute, underveis: Underveis[], pos: LatLng, forrigeMeter = 0): TurStatus {
   const skala = tur.meter / Math.max(linjelengde(tur.linje), 1);
   const alle = passeringer(tur.linje, pos).map((p) => ({ meter: p.meter * skala, avstand: p.avstand }));
   const naermest = (liste: typeof alle) => liste.reduce((a, b) => (b.avstand < a.avstand ? b : a), liste[0]);

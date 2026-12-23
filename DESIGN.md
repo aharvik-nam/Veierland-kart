@@ -92,14 +92,14 @@ components:
 
 Turen er en oppdagelsesferd tegnet i blekk på et gammelt kart. Hele flaten er pergament, og kartet er vårt eget håndtegnede eventyrkart over øya: blekkstrek, bakkestreker og sepiaskygge, olivengrønne trekroner og sjø med bølgestreker. Det glir over i papiret mot kanten. Stedsnavnene ligger som eget lag i EB Garamond og dukker opp etter hvor langt man zoomer inn. Reiseruten er det eneste som får sterk farge: sinober, som blekkes inn fra brygga når turen lages og deretter står som fotspor.
 
-Det man ennå ikke har sett, er ukjent land: steder utenfor turen er tegnet med blyant (stiplet og blekt). Det man har vært innom, blir blekket inn. Stopp er milepæler som får sinoberstempel, og fortellinger langs ruten telles som funn. Verden er generisk gammelt håndtegnet kart – ingen navn, runer, figurer eller kartkunst fra kjente bøker.
+Det man ennå ikke har sett, er ukjent land: med en rute er de andre stedene tegnet med blyant (stiplet og blekt). Målet er en milepæl som får sinoberstempel når man er fremme, og fortellinger langs ruten telles som funn. Verden er generisk gammelt håndtegnet kart – ingen navn, runer, figurer eller kartkunst fra kjente bøker.
 
 Lesbarhet ute i sol går foran stemning: all tekst holder WCAG AA mot pergamentet, brødtekst er 17px, og trykkflater er minst 44px.
 
 **Key Characteristics:**
 - Pergament bærer hele flaten; kartet er tegnet i blekk med dempede jordfarger.
 - Sinober betyr reiseruten og hovedhandlingen – ingenting annet.
-- Dobbel rammelinje (strek, papir, strek) rammer inn kartet. Ark som ligger oppå kartet (lagarket, fortellingskortet) har håndtegnet blekkkant fra `public/ramme/ark.svg` (laget med `verktoy/rammer/tegn_rammer.py`), aldri en rett CSS-boks. Det samme gjelder knapper, kort og meldinger i panelet: de tegnes med `border-image` fra `public/ramme/knapp-*.svg` (svak, lys, mork, rod, gul, stiplet), med samme penn.
+- Dobbel rammelinje (strek, papir, strek) rammer inn kartet. Ark som ligger oppå kartet (lagarket, fortellingskortet) har håndtegnet blekkkant fra `public/ramme/ark.svg` (laget med `verktoy/rammer/tegn_rammer.py`), aldri en rett CSS-boks. Det samme gjelder knapper, kort og stripa nederst: de tegnes med `border-image` fra `public/ramme/knapp-*.svg` (svak, lys, mork, rod, gul, stiplet), med samme penn.
 - Ukjent land er blyant; besøkt land er blekk.
 - Ikonene er tegnet med samme penn som kartet: ujevn strek med spisse ender; aldri tegn- eller emojiikoner.
 
@@ -108,10 +108,10 @@ Lesbarhet ute i sol går foran stemning: all tekst holder WCAG AA mot pergamente
 Jordpigmenter på pergament: blekk og sepia til strek og tekst, sinober til ruten, og dempede pigmenter som lasur for typene.
 
 ### Primary
-- **Sinober** (#a8321c): reiseruten, «Start turen», «Legg til i turen», funne fortellinger, besøkte milepæler og lenker. Mørk sinober (#8a2614) til kant og hover.
+- **Sinober** (#a8321c): reiseruten, «Gå hit», «Start», funne fortellinger, besøkt mål og lenker. Mørk sinober (#8a2614) til kant og hover.
 
 ### Neutral
-- **Pergament** (#f2e6c9): grunnen under alt – kart, panel og turlinje.
+- **Pergament** (#f2e6c9): grunnen under alt – kart og stripa nederst.
 - **Lyst pergament** (#faf3e1): kort, valg og knapper som ligger oppå grunnen.
 - **Mørkt pergament** (#e8d7b0): hover på lyse knapper og bakgrunn for bilder som lastes.
 - **Blekk** (#2a1f16): tekst, rammelinjer, valgte valg og startflagget (14,5:1 mot lyst pergament).
@@ -135,15 +135,13 @@ Ingen kapitéler. Kursiv bare i stedsnavn på kartet, som på eventyrkartet.
 
 ### Hierarchy
 - **Kartusj** (600, 2.05rem, 1, 0.06em): øyas navn skrevet rett på kartet; undertittelen i kursiv.
-- **Display** (600, 1.7rem, 1.1): panelets hovedtittel.
-- **Title** (600, 1.2–1.45rem, 1.15): navn på sted og fortelling; tallene i turlinja og faktaraden.
-- **Headline** (600, 1.1rem): spørsmålene i panelet («Hvor starter dere?»), fulgt av en tynn linje.
+- **Title** (600, 1.2–1.45rem, 1.15): navn på sted og fortelling, og målet i stripa nederst.
 - **Body** (400, 18px, 1.4): alt annet.
 - **Label** (400–700, 0.86–0.95rem): klokkeslett, km, typer og hjelpetekst i sepia.
 
 ## Layout
 
-Mobil først. Kartet fyller skjermen, og panelet er et ark som ligger over i tre høyder (100px, halv, nesten full); CSS-variabelen `--ark` holder høyden, og knapper på kartet følger den. Fra 800px ligger panelet fast til venstre (400px) og kartet til høyre. Innholdet i panelet har 18px marg; seksjoner skilles med 22px og en overskrift med linje. Turlinja med tid og «Start turen» står alltid nederst i panelet.
+Mobil først. Kartet fyller skjermen; nederst ligger en smal stripe papir med «Trykk på et sted i kartet for å gå dit.», eller målet med lengde, gangtid og «Start». CSS-variabelen `--ark` holder stripas høyde, og knapper på kartet følger den. Fra 800px er stripa et smalt ark (520px) midt nederst. Det finnes ingen planlegging og ikke noe panel: man trykker på et sted og «Gå hit».
 
 ## Elevation & Depth
 
@@ -152,20 +150,16 @@ Dybde er papir på papir: kort, kartusj og statuslinje ligger på kartet med en 
 **Shadow Vocabulary**
 - `0 2px 6px rgba(42, 31, 22, 0.22)`: knapper og kort som ligger på kartet.
 - `inset 0 0 0 3px <papir>, inset 0 0 0 4px <blekk eller strek>`: den indre linja i dobbel ramme.
-- `0 -10px 28px rgba(42, 31, 22, 0.22)`: arket på mobil.
+- `0 -10px 28px rgba(42, 31, 22, 0.22)`: stripa nederst.
 - Kartet har en svak vignett mot kantene (radial, sepia 22 %).
 
 ## Shapes
 
-Rette, trykte former. Rammer og kort har nesten skarpe hjørner (4px); knapper og valg 8px; arket på mobil 14px øverst. Markører, kompass og klynger er sirkler. Strek er 1,5px blekk; blyant er stiplet sepia.
+Rette, trykte former. Rammer og kort har nesten skarpe hjørner (4px); knapper 8px; stripa nederst 14px øverst. Markører, kompass og klynger er sirkler. Strek er 1,5px blekk; blyant er stiplet sepia.
 
 ## Components
 
-**Start turen.** Hovedhandlingen: sinober med lyst pergament, 50px høy, 8px hjørner, gående-ikon foran teksten. Mørkere sinober ved hover; trykkes inn (scale 0.97).
-
-**Sekundærknapper.** Lyst pergament med 1,5px blekkramme, 46px høye. Den siste i en rad («Del turen») er fylt med blekk.
-
-**Valg.** Merkelapper med 1,5px strek i 24 % blekk og 8px hjørner, minst 44px høye. Valgt valg er fylt med blekk og lys tekst. Typer har en liten sirkel i sitt pigment foran navnet.
+**Gå hit og Start.** Hovedhandlingen: sinober med lyst pergament, 50px høy, 8px hjørner, gående-ikon foran teksten. Mørkere sinober ved hover; trykkes inn (scale 0.97).
 
 **Kort (sted og fortelling).** Lyst pergament, 1,5px blekkramme med indre strek, 4–6px hjørner. Tittel i EB Garamond; bilder får blekkramme og et svakt sepiaskjær. Fortellingskortet rulles ut ovenfra (clip-path, 260ms) og viser «Funn x av y» i sinober ved «Les opp».
 
@@ -173,11 +167,11 @@ Rette, trykte former. Rammer og kort har nesten skarpe hjørner (4px); knapper o
 
 **Målestokk.** Som på eventyrkartet: et bånd med vekselvis blekk og papir, med lengden i EB Garamond over.
 
-**Papir.** Panelet og kartets bakgrunn har den samme svake papirstrukturen som kartet (`public/papir.webp`).
+**Papir.** Stripa og kartets bakgrunn har den samme svake papirstrukturen som kartet (`public/papir.webp`).
 
 **Kompassrose.** Knappen som viser hvor du er: 60px, blekkrose med sinober nordspiss, dreier litt ved hover.
 
-**Milepæler og markører.** Steder er papirmedaljonger: blekkring, en tynn indre ring og ikonet i typens pigment, og en liten sepiaskygge. Stopp er nummererte sirkler fylt med typens pigment og en liten typeplakett; besøkt stopp blir sinober med hake. Steder utenfor turen er blyant (stiplet, blekt). Fortellinger er en liten bok: stiplet til den er funnet, sinober etterpå.
+**Milepæler og markører.** Steder er papirmedaljonger: blekkring, en tynn indre ring og ikonet i typens pigment, og en liten sepiaskygge. Målet er en sirkel fylt med typens pigment og typens ikon; når man er fremme, blir det sinober med hake. Med en rute blir de andre stedene blyant (stiplet, blekt). Fortellinger er en liten bok: stiplet til den er funnet, sinober etterpå.
 
 **Reiseruten.** Sinober, 5px, med lys papirkant (11px) under. Blekkes inn på 1,1s (stroke-dashoffset), og står så som fotspor (`0.1 11`, rund ende). Uten bevegelse (prefers-reduced-motion) står fotsporene med en gang.
 

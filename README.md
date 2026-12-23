@@ -1,17 +1,14 @@
 # Turer på Veierland
 
-Planlegg en gåtur på Veierland etter hva dere er interessert i.
+Et tegnet kart over Veierland. Trykk på et sted, og appen viser veien dit til fots.
 
-- **Planlegg tur:** velg startpunkt (Vestgården, Tangen eller min posisjon), interesser og tid (1–4 t).
-  Appen lager en rundtur langs veier og stier, med stopp, klokkeslett og opphold. Turen kan deles som lenke.
-- **Fortellinger underveis:** stedsnavn og lokalhistorie langs ruten står mellom stoppene i lista.
-- **Spill av turen:** en gående figur følger ruten i kartet og stopper ved stopp og fortellinger.
-- **Velg i kartet:** trykk på et sted for å se mer og legge det til i turen, eller fjerne det. Man kan også begynne med blanke ark og velge alle stedene selv. Stedene har ikon etter type.
-- **Arket på mobil:** panelet kan dras (eller trykkes) mellom lavt, halvt og høyt, så kartet kan bli nesten hele skjermen.
-- **På tur:** «Start turen» følger posisjonen din (GPS), viser neste stopp og avstand, sier fra om du er kommet bort fra ruten, og viser fortellingene når du går forbi (med en kort vibrering) og leser dem høyt. Opplesningen kan slås av med høyttaler-knappen. Skjermen holdes våken mens du går.
-- **Avhuking:** på tur hukes et stopp av når dere kommer fram, i kartet og i listen. Man kan også trykke på nummeret i listen. Hakene huskes resten av dagen.
-- **Funn:** fortellingene dere går forbi på tur, telles som funn («Funn 3 av 14»). Funne fortellinger blir røde i kartet og listen, og huskes resten av dagen.
-- **Les opp:** hver fortelling har en «Les opp»-knapp, i listen og i kortet i kartet. Stemmen er telefonens egen; norsk stemme brukes når telefonen har en.
+- **Gå hit:** trykk på et sted i kartet for å se bilde og beskrivelse, og trykk «Gå hit». Er du på øya, går ruten fra der du står og turmodus starter av seg selv; ellers går den fra fergekaien nærmest deg, og du trykker «Start» når du er der. Stripa nederst viser lengde og gangtid.
+- **Fortellinger underveis:** stedsnavn og lokalhistorie langs ruten vises som små bøker i kartet.
+- **Kartlag:** knappen øverst til høyre slår skog, hus og stedsnavn av og på, og viser sol og skygge eller vind og le.
+- **På tur:** appen følger posisjonen din (GPS), viser hvor langt det er igjen, sier fra om du er kommet bort fra ruten, og viser fortellingene når du går forbi (med en kort vibrering) og leser dem høyt. Opplesningen kan slås av med høyttaler-knappen. Skjermen holdes våken mens du går.
+- **Avhuking:** målet hukes av i kartet når dere kommer fram, og haken huskes resten av dagen.
+- **Funn:** fortellingene dere går forbi på tur, telles som funn («Funn 3 av 14»). Funne fortellinger blir røde i kartet, og huskes resten av dagen.
+- **Les opp:** hver fortelling har en «Les opp»-knapp i kortet. Stemmen er telefonens egen; norsk stemme brukes når telefonen har en.
 - **Hjemskjerm:** appen kan legges på hjemskjermen og åpnes da i fullskjerm som en vanlig app. Appen viser et tips om hvordan (iPhone: Del → «Legg til på Hjem-skjerm»; Android: «Legg til»-knapp).
 - Hold fingeren på kartet (eller høyreklikk) for å se koordinatene til et punkt.
 
@@ -32,22 +29,20 @@ npm run build    # lager ferdig versjon i dist/
 
 | Fil | Innhold |
 | --- | --- |
-| `src/planlegg.ts` | Lager en planlagt tur ut fra startpunkt, interesser og tid |
+| `src/rute.ts` | Ruten til et sted: startpunkt, korteste vei, lengde og gangtid |
 | `src/veinett.ts` | Veinettet og korteste vei mellom to punkter |
-| `src/interesser.ts` | De 5 interessene, med farge, ikon og opphold |
+| `src/interesser.ts` | De 5 typene steder, med farge og ikon |
 | `src/steder.ts` | Stedene og fergekaiene |
 | `src/fortellinger.ts` | Finner fortellingene turen går forbi |
-| `src/avspilling.ts` | Hvor man er på turen under avspilling |
-| `src/lenke.ts` | Delelenke: valgene lagres i nettadressen |
 | `src/bilder.ts` | Bilder av steder og fortellinger, med fotograf og lisens |
 | `public/bilder/` | Bildefilene |
-| `src/besokt.ts` | Avhuking av stopp og funne fortellinger, husket resten av dagen |
+| `src/besokt.ts` | Avhuking av mål og funne fortellinger, husket resten av dagen |
 | `src/ikoner.tsx`, `src/Kompass.tsx` | Ikonene og kompassrosa, tegnet som SVG |
 | `src/style.css` | Utseendet (se [DESIGN.md](DESIGN.md)) |
 | `src/opplesning.ts` | Leser fortellinger høyt med telefonens talestemme |
 | `src/brukHjemskjerm.ts` | Tipset om å legge appen på hjemskjermen |
 | `public/` | Appikon og `manifest.webmanifest` for hjemskjermen |
-| `src/App.tsx`, `src/PlanleggTur.tsx`, `src/Kart.tsx` | Skjermbildene |
+| `src/App.tsx`, `src/Kart.tsx` | Skjermbildene |
 | `src/data/steder.json` | **Alle steder.** Legg til nye her |
 | `src/data/fortellinger.json` | **Alle fortellinger** (stedsnavn og lokalhistorie). Legg til nye her |
 | `src/data/veinett.json` | Veier og stier fra OpenStreetMap |
@@ -61,9 +56,9 @@ Legg til en linje i `src/data/steder.json`:
 { "navn": "Navn på stedet", "interesse": "bading", "beskrivelse": "Kort tekst.", "lat": 59.15, "lng": 10.35 }
 ```
 
-Legg til `"anbefalt": true` for steder som er verdt en omvei. De velges foran nærmere steder når tiden rekker.
+Legg til `"anbefalt": true` for steder som er verdt en omvei. De får en stjerne på kortet.
 
-`interesse` er en av `historie`, `bading`, `mat`, `natur` og `havn`. Steder lenger enn 150 m fra en sti blir ikke med i planlagte turer.
+`interesse` er en av `historie`, `bading`, `mat`, `natur` og `havn`. Steder lenger enn 150 m fra en sti får «Kan ikke nås til fots» i stedet for «Gå hit».
 
 ## Legge til et bilde
 

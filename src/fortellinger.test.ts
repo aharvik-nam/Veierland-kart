@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { fortellingerLangs, type Fortelling } from './fortellinger';
-import { planleggTur } from './planlegg';
-import { fergekaier } from './steder';
-import type { PlanlagtTur } from './planlegg';
+import { ruteTil, type Rute } from './rute';
+import { fergekaier, steder } from './steder';
 
 // Rett linje østover, 2000 m (ca. 0,035 grader ved 59° N)
-const tur: PlanlagtTur = { stopp: [], linje: [[59, 10], [59, 10.035]], meter: 2000, minutter: 30, mangler: [] };
+const tur: Rute = { stopp: [], linje: [[59, 10], [59, 10.035]], meter: 2000, minutter: 30 };
 const f = (navn: string, lat: number, lng: number): Fortelling => ({ navn, tekst: '', lat, lng });
 
 describe('fortellingerLangs', () => {
@@ -15,11 +14,11 @@ describe('fortellingerLangs', () => {
     expect(svar[0].meter).toBeCloseTo(200, -1);
   });
 
-  it('finner fortellinger langs en ekte planlagt tur', () => {
-    const planlagt = planleggTur({ start: fergekaier[0], interesser: ['historie', 'bading'], minutter: 120, variant: 0 });
-    const svar = fortellingerLangs(planlagt);
+  it('finner fortellinger langs en ekte rute', () => {
+    const rute = ruteTil(fergekaier[0], steder.find((s) => s.navn === 'Hvervodden')!);
+    const svar = fortellingerLangs(rute);
     expect(svar.length).toBeGreaterThan(0);
     expect(svar.every((u, i) => i === 0 || u.meter >= svar[i - 1].meter)).toBe(true);
-    expect(svar.every((u) => u.meter >= 0 && u.meter <= planlagt.meter)).toBe(true);
+    expect(svar.every((u) => u.meter >= 0 && u.meter <= rute.meter)).toBe(true);
   });
 });

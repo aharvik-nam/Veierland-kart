@@ -1,8 +1,8 @@
-// På tur-modus: følger posisjonen din mens du går den planlagte turen, og viser
+// På tur-modus: følger posisjonen din mens du går ruten, og viser
 // fortellingene av seg selv når du kommer forbi dem.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { statusPaTur, type TurStatus } from './paTur';
-import type { PlanlagtTur } from './planlegg';
+import type { Rute } from './rute';
 import type { Underveis } from './fortellinger';
 import { avstand, type LatLng } from './veinett';
 
@@ -14,7 +14,7 @@ export type PaTur = {
   feil: string;
 };
 
-export function brukPaTur(planlagt: PlanlagtTur | null, underveis: Underveis[]) {
+export function brukPaTur(rute: Rute | null, underveis: Underveis[]) {
   const [paTur, setPaTur] = useState<PaTur | null>(null);
   const vaktRef = useRef<number | null>(null);
   const vakenRef = useRef<{ release: () => Promise<void> } | null>(null);
@@ -30,7 +30,7 @@ export function brukPaTur(planlagt: PlanlagtTur | null, underveis: Underveis[]) 
   }, []);
 
   const start = () => {
-    if (!planlagt) return;
+    if (!rute) return;
     if (!navigator.geolocation) {
       setPaTur({ pos: null, status: null, fortelling: null, feil: 'Nettleseren din kan ikke vise posisjon.' });
       return;
@@ -47,7 +47,7 @@ export function brukPaTur(planlagt: PlanlagtTur | null, underveis: Underveis[]) 
     vaktRef.current = navigator.geolocation.watchPosition(
       ({ coords }) => {
         const pos: LatLng = [coords.latitude, coords.longitude];
-        const status = statusPaTur(planlagt, underveis, pos, meterRef.current);
+        const status = statusPaTur(rute, underveis, pos, meterRef.current);
         meterRef.current = Math.max(meterRef.current, status.meter);
         // Den nærmeste av fortellingene man ikke har sett ennå
         const ny = status.naer
@@ -72,7 +72,7 @@ export function brukPaTur(planlagt: PlanlagtTur | null, underveis: Underveis[]) 
   const lukkFortelling = useCallback(() => setPaTur((f) => f && { ...f, fortelling: null }), []);
 
   // Avslutt når turen endres, og når appen lukkes
-  useEffect(() => avslutt, [planlagt, avslutt]);
+  useEffect(() => avslutt, [rute, avslutt]);
 
   return { paTur, start, avslutt, lukkFortelling };
 }

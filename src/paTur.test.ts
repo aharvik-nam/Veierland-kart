@@ -1,17 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { statusPaTur } from './paTur';
-import type { PlanlagtTur } from './planlegg';
+import type { Rute } from './rute';
 import type { Sted } from './steder';
 
 // Ca. 1000 m østover til et badested, og samme vei tilbake
 const ost = 10.0175;
 const sted: Sted = { id: 'sted', navn: 'Badestedet', interesse: 'bading', beskrivelse: '', lat: 59, lng: ost };
-const tur: PlanlagtTur = {
-  stopp: [{ sted, ankomst: 15, meter: 1000, opphold: 30 }],
+const tur: Rute = {
+  stopp: [{ sted, ankomst: 15, meter: 1000 }],
   linje: [[59, 10], [59, ost], [59, 10]],
   meter: 2000,
-  minutter: 60,
-  mangler: [],
+  minutter: 30,
 };
 const fortelling = { navn: 'Hverven', tekst: 'Her ble det bygget skuter.', lat: 59.0003, lng: 10.00875 };
 const underveis = [{ fortelling, meter: 500 }];

@@ -14,10 +14,10 @@ Primært dagsbesøkende og turister som tar ferga til Veierland og ikke kjenner 
 
 ## Product Purpose
 
-Lager en rundtur på Veierland ut fra hvor man starter, hva man er interessert i (historie og kulturminner, bading, mat og kafé, natur, havn og sjø) og hvor mye tid man har – eller ut fra steder man velger selv i kartet. Underveis følger appen posisjonen, viser neste stopp og forteller stedsnavn og lokalhistorie når man går forbi.
+Viser Veierland som et tegnet kart med badeplasser, kafeer, kulturminner, natur og havner. Man trykker på et sted og får veien dit til fots, fra der man står eller fra fergekaia. Underveis følger appen posisjonen, viser hvor langt det er igjen og forteller stedsnavn og lokalhistorie når man går forbi. De fleste vil bare finne fram til ett sted, så kartet får skjermen; det finnes ingen turplanlegging.
 
 Appen lykkes når besøkende:
-- rekker ferga – turen passer tiden de har, og de er tilbake på kaia i tide
+- ser med en gang hva som finnes på øya, og hvor langt det er dit
 - finner stedene – badeplasser, kafeer og kulturminner – uten å gå seg bort
 - lærer lokalhistorie og stedsnavn mens de går
 
@@ -25,23 +25,22 @@ Den skal erstatte den gamle appen på veierland-kart.vercel.app når den er test
 
 ## Positioning
 
-En turplanlegger laget for én bestemt øy: ruter langs Veierlands egne veier og stier (OpenStreetMap), med lokale stedsnavn og fortellinger knyttet til punktene man faktisk går forbi. Ikke en generell kartapp.
+Et turkart laget for én bestemt øy: ruter langs Veierlands egne veier og stier (OpenStreetMap), med lokale stedsnavn og fortellinger knyttet til punktene man faktisk går forbi. Ikke en generell kartapp.
 
 ## Operating Context
 
 - Ute, til fots, med telefonen i hånda; ofte sol og gjenskinn, gjerne med barn eller i følge.
 - God 5G-dekning på øya.
-- Bruken starter typisk ved fergekaia; tidspunktet for ferga tilbake styrer turen.
-- Turer kan deles som lenke (valgene ligger i nettadressen).
+- Bruken starter typisk ved fergekaia.
 
 ## Capabilities and Constraints
 
-- Planlegg tur: startpunkt, interesser og tid → forslag med stopp, opphold, lengde og tid tilbake; «Vis et annet forslag».
-- Egne steder: velg og fjern steder i kartet; turen går innom akkurat dem i korteste rekkefølge.
-- Spill av turen som animasjon i kartet.
-- På tur: GPS-posisjon, neste stopp, avvik fra ruten, fortellinger som dukker opp og leses høyt (kan slås av), avhuking av besøkte stopp som huskes ut dagen.
+- Gå hit: trykk på et sted → korteste vei til fots fra der du står (på øya) eller fra nærmeste fergekai, med lengde og gangtid.
+- På tur: GPS-posisjon, avstand og tid igjen, avvik fra ruten, fortellinger som dukker opp og leses høyt (kan slås av), målet hukes av når man er fremme og huskes ut dagen.
+- Kartlag: skog, hus, stedsnavn, sol og skygge, vind og le.
+- Ingen turplanlegging (rundturer, interesser, tid): fjernet fordi folk flest bare vil gå til ett sted.
 - Ingen innlogging, konto eller server: alt kjører i nettleseren.
-- Begreper: se GLOSSARY.md (Planlagt tur, Interesse, Sted, Anbefalt sted, Stopp, Opphold, Egne steder, Startpunkt, Fortelling, På tur, Besøkt, Opplesning).
+- Begreper: se GLOSSARY.md (Sted, Interesse, Anbefalt sted, Gå hit, Rute, Mål, Startpunkt, Fortelling, På tur, Besøkt, Funn, Opplesning).
 - Stack: Vite, React, TypeScript, Leaflet; driftes på Vercel.
 - Ikke avgjort: om appen skal ha engelsk tekst for utenlandske turister (all tekst er norsk i dag); fergetider i appen.
 
@@ -59,7 +58,7 @@ En turplanlegger laget for én bestemt øy: ruter langs Veierlands egne veier og
 
 ## Product Principles
 
-1. Tiden styrer: alt skal hjelpe den besøkende å bruke timene på øya godt og rekke ferga.
+1. Ett trykk: trykk på et sted, og du får veien dit.
 2. Kartet først, telefonen i hånda: det viktigste skal kunne leses og brukes med én hånd, ute, i farten.
 3. Øya forteller: lokale stedsnavn og historie er det som gjør turen til noe mer enn en rute.
 4. Med en gang: ingen konto, ingen oppsett – åpne lenken og gå.

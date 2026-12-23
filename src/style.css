@@ -229,171 +229,36 @@ button { font: inherit; color: inherit; }
 .kompass-midt { fill: var(--pergament-lys); stroke: var(--blekk); stroke-width: 1; }
 .kompass-n { font-family: var(--tittel-font); font-size: 8px; text-anchor: middle; fill: var(--sinober); }
 
-/* ---------- Panelet: et ark papir som ligger over kartet ---------- */
-.panel {
+/* ---------- Stripa nederst: et smalt ark papir over kartet ---------- */
+.stripe {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: 1001;
-  display: flex;
-  flex-direction: column;
+  padding: 0 0 env(safe-area-inset-bottom);
   background: var(--pergament) url('/papir.webp');
   border-top: 1.5px solid var(--blekk);
   border-radius: 14px 14px 0 0;
   box-shadow: 0 -1px 0 4px rgba(242, 230, 201, 0.9), 0 -2px 0 5px rgba(42, 31, 22, 0.55), 0 -10px 28px rgba(42, 31, 22, 0.22);
-  transition: height 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.panel.drar { transition: none; }
-.handtak { flex: none; height: 28px; display: grid; place-items: center; cursor: grab; touch-action: none; }
-.handtak::before { content: ''; width: 44px; height: 4px; border-radius: 2px; background: var(--sepia); }
-.innhold { flex: 1; min-height: 0; overflow-y: auto; padding: 0 18px 18px; scrollbar-color: var(--sepia) transparent; }
-.ark-lav:not(.drar) .innhold { display: none; }
-.lav-tips { display: none; margin: 0; padding: 0 16px 18px; text-align: center; color: var(--sepia); font-size: 0.95rem; }
-.ark-lav .lav-tips { display: block; }
+.stripe-tips { margin: 0; padding: 18px 18px 20px; text-align: center; font-family: var(--tittel-font); font-size: 1.15rem; color: var(--blekk); }
+.stripe .hjemskjerm-tips { margin: 0 18px; padding: 16px 32px 0 0; border-top: none; border-bottom: 1.5px dashed var(--sepia); padding-bottom: 12px; }
 
-h1 { font-family: var(--tittel-font); font-weight: 600; font-size: 1.7rem; line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.005em; }
-h2 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 22px 0 10px;
-  font-family: var(--tittel-font);
-  font-weight: 600;
-  font-size: 1.1rem;
-  color: var(--blekk);
-}
-/* Strek etter overskriften, som en skillelinje i en atlasside */
-h2::after { content: ''; flex: 1; height: 0; border-top: 1px solid var(--strek); }
-
-.topp { margin: 0 0 14px; }
-.topp h1 { margin: 0; }
-
-
-/* Valg: merkelapper man trykker på */
-.valg { display: flex; flex-wrap: wrap; gap: 8px; }
-.valg button {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 8px 14px;
-  border: 1.5px solid var(--strek);
-  border-radius: 8px;
-  background: var(--pergament-lys);
-  color: var(--blekk);
-  font-size: 0.98rem;
-  cursor: pointer;
-  transition: border-color var(--raskt), background var(--raskt), color var(--raskt);
-}
-.valg button:hover { border-color: var(--blekk); }
-.valg button[aria-pressed='true'] { background: var(--blekk); border-color: var(--blekk); color: var(--pergament-lys); }
-.valg button:disabled { opacity: 0.55; cursor: default; }
-.chip-ikon { display: inline-grid; place-items: center; width: 26px; height: 26px; margin: -4px 8px -4px -6px; border-radius: 50%; color: var(--pergament-lys); flex: none; border: 1.5px solid var(--blekk); }
-.valg button[aria-pressed='true'] .chip-ikon { border-color: var(--pergament-lys); }
-
-.hint { color: var(--sepia); margin-top: 22px; }
-.melding { background: var(--varsel); border: 1.5px solid var(--blekk); border-radius: 8px; padding: 8px 12px; font-size: 0.95rem; }
-.lenkeknapp { padding: 0; border: none; background: none; font-weight: 700; color: var(--sinober); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.lenkeknapp:hover { color: var(--sinober-mork); }
-.lenkeknapp svg, .handlinger svg { vertical-align: -3px; margin-right: 4px; }
-
-/* ---------- Turen ---------- */
-.resultat { margin-top: 22px; padding-top: 18px; border-top: 1.5px solid var(--blekk); box-shadow: 0 -4px 0 -2.5px var(--blekk); }
-
-/* Faktarad: som tegnforklaringen i et kartblad */
-.fakta-rad {
-  display: grid;
-  grid-template-columns: repeat(4, auto);
-  justify-content: space-between;
-  gap: 8px;
-  margin: 0 0 14px;
-}
-.fakta-rad dt { font-size: 0.8rem; color: var(--sepia); }
-.fakta-rad dd { margin: 0; white-space: nowrap; font-family: var(--tittel-font); font-size: 1.35rem; line-height: 1.15; color: var(--blekk); }
-.resultat .fakta-rad { padding: 0 0 12px; border-bottom: 1px solid var(--strek); }
-
-.funn-tekst { margin: -4px 0 12px; color: var(--sepia); font-size: 0.95rem; }
-.funn-tekst strong { color: var(--sinober); }
-
-/* Reiseplanen: stopp og fortellinger i rekkefølge */
-.stopp-liste { list-style: none; margin: 0; padding: 0; }
-.stopp-liste li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px dotted rgba(42, 31, 22, 0.4); }
-.stopp-liste li.start { color: var(--sepia); font-size: 0.95rem; }
-.stopp-liste li.start svg { vertical-align: -3px; margin-right: 6px; color: var(--blekk); }
-.stopp-liste .tid { width: 3.1em; flex: none; font-variant-numeric: tabular-nums; color: var(--sepia); font-size: 0.92rem; }
-.stopp-liste .nr {
-  width: 28px;
-  height: 28px;
-  flex: none;
-  border-radius: 50%;
-  border: 1.5px solid var(--blekk);
-  color: var(--pergament-lys);
-  font-size: 0.85rem;
-  font-weight: 700;
-  display: grid;
-  place-items: center;
-}
-.stopp-liste strong { font-weight: 700; }
-.stopp-liste small { display: block; color: var(--sepia); font-size: 0.86rem; }
-.stopp-liste small svg { vertical-align: -2px; }
-.stopp-liste li > span:nth-child(3) { flex: 1; min-width: 0; }
-.stopp-liste .miniatyr { float: right; width: 46px; height: 46px; margin-left: 8px; border-radius: 4px; object-fit: cover; border: 1.5px solid var(--blekk); filter: sepia(0.25); background: var(--pergament-mork); }
-
-.stopp-liste li.fortelling { padding: 2px 0; font-size: 0.95rem; color: var(--sepia); }
-.stopp-liste li.fortelling details { flex: 1; }
-.stopp-liste li.fortelling summary { cursor: pointer; padding: 8px 0; font-family: var(--tittel-font); font-size: 1.02rem; }
-.stopp-liste li.fortelling summary svg { vertical-align: -3px; margin-right: 2px; font-style: normal; }
-.stopp-liste li.fortelling.funnet summary { color: var(--sinober); font-style: normal; }
-.stopp-liste li.fortelling p { margin: 4px 0 6px; color: var(--blekk); white-space: pre-line; font-style: normal; }
-
-.fjern-stopp { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: none; border-radius: 50%; background: none; color: var(--sepia); cursor: pointer; transition: background var(--raskt), color var(--raskt); }
-.fjern-stopp:hover { background: var(--pergament-mork); color: var(--blekk); }
-
-/* Avhuking: besøkte stopp får sinoberstempel */
-.stopp-liste button.nr { padding: 0; font-size: 0.85rem; cursor: pointer; width: 34px; height: 34px; margin: -3px; box-shadow: inset 0 0 0 2px var(--pergament); transition: transform var(--raskt); }
-.stopp-liste button.nr:active { transform: scale(0.92); }
-.stopp-liste li.besokt button.nr { background: var(--sinober) !important; border-color: var(--sinober-mork); box-shadow: inset 0 0 0 2px var(--pergament-lys); }
-.stopp-liste li.besokt strong { color: var(--sepia); text-decoration: line-through; text-decoration-color: rgba(168, 50, 28, 0.7); text-decoration-thickness: 1.5px; }
-.avhuking { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 12px 0 0; color: var(--sepia); font-size: 0.95rem; }
-
-.egen-melding { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 16px 0 0; padding: 8px 12px; border: 1.5px dashed var(--sepia); border-radius: 8px; background: var(--pergament-lys); color: var(--blekk); font-size: 0.95rem; }
-
-.handlinger { display: flex; gap: 8px; margin-top: 18px; }
-.handlinger button {
-  flex: 1;
-  min-height: 46px;
-  padding: 10px;
-  border-radius: 8px;
-  border: 1.5px solid var(--blekk);
-  background: var(--pergament-lys);
-  color: var(--blekk);
-  font-weight: 700;
-  cursor: pointer;
-  transition: background var(--raskt);
-}
-.handlinger button:hover { background: var(--pergament-mork); }
-.handlinger button:last-child { background: var(--blekk); color: var(--pergament-lys); }
-.handlinger button:last-child:hover { background: #3d2f22; }
-
-
-
-/* ---------- Linja nederst: turen i korte trekk og startknappen ---------- */
+/* ---------- Målet i stripa: navn, avstand og tid, og knappen som starter turen ---------- */
 .turlinje {
-  flex: none;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 18px calc(12px + env(safe-area-inset-bottom));
-  background: var(--pergament);
-  border-top: 1px solid var(--strek);
+  padding: 12px 12px 14px 18px;
 }
 .turlinje-tekst { flex: 1; min-width: 0; line-height: 1.2; }
 .turlinje-tekst strong { display: block; font-family: var(--tittel-font); font-weight: 600; font-size: 1.45rem; }
 .turlinje-tekst span { font-size: 0.92rem; color: var(--sepia); }
 .turlinje button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: background var(--raskt), transform var(--raskt); }
 .turlinje button:active { transform: scale(0.97); }
-.turlinje .spill { width: 50px; flex: none; border: 1.5px solid var(--blekk); background: var(--pergament-lys); color: var(--blekk); }
-.turlinje .spill:hover { background: var(--pergament-mork); }
+.turlinje .fjern-rute { width: 44px; height: 44px; flex: none; border: none; background: none; color: var(--sepia); }
+.turlinje .fjern-rute:hover { color: var(--blekk); }
 .turlinje .start { padding: 0 20px; border: 1.5px solid var(--sinober-mork); background: var(--sinober); color: var(--pergament-lys); font-size: 1.05rem; box-shadow: 0 2px 8px rgba(138, 38, 20, 0.3); }
 .turlinje .start:hover { background: var(--sinober-mork); }
 .turlinje .start:disabled { background: var(--sinober-mork); cursor: default; }
@@ -418,9 +283,8 @@ h2::after { content: ''; flex: 1; height: 0; border-top: 1px solid var(--strek);
 .sted-kort p { margin: 0 0 10px; }
 .sted-kort a { color: var(--sinober); font-weight: 700; }
 .sted-kort button { width: 100%; min-height: 46px; margin-top: 4px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: background var(--raskt); }
-.sted-kort .legg-til { border: 1.5px solid var(--sinober-mork); background: var(--sinober); color: var(--pergament-lys); }
-.sted-kort .legg-til:hover { background: var(--sinober-mork); }
-.sted-kort .fjern { border: 1.5px solid var(--blekk); background: var(--pergament-lys); color: var(--blekk); }
+.sted-kort .ga-hit { display: flex; align-items: center; justify-content: center; gap: 8px; border: 1.5px solid var(--sinober-mork); background: var(--sinober); color: var(--pergament-lys); font-size: 1.02rem; }
+.sted-kort .ga-hit:hover { background: var(--sinober-mork); }
 .sted-kort .kan-ikke { color: var(--sepia); }
 .kopier { margin-top: 6px; padding: 6px 12px; border-radius: 6px; border: 1.5px solid var(--blekk); background: var(--pergament-lys); cursor: pointer; }
 
@@ -524,7 +388,7 @@ h2::after { content: ''; flex: 1; height: 0; border-top: 1px solid var(--strek);
 .sted-ikon.bleik { opacity: 0.85; }
 .sted-ikon.besokt span { border-style: solid; border-color: var(--sinober); }
 
-/* Turens stopp: milepæler med nummer */
+/* Målet: stedets ikon i en farget milepæl, og flagget der ruten starter */
 .stopp-ikon span, .start-ikon span {
   position: relative;
   display: grid;
@@ -539,21 +403,7 @@ h2::after { content: ''; flex: 1; height: 0; border-top: 1px solid var(--strek);
   box-shadow: inset 0 0 0 2px rgba(250, 243, 225, 0.7), 1.5px 2.5px 2px rgba(102, 73, 44, 0.45);
 }
 .start-ikon span { background: var(--blekk); }
-.stopp-ikon i {
-  position: absolute;
-  top: -8px;
-  right: -8px;
-  display: grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 1px solid var(--blekk);
-  background: var(--pergament-lys);
-  font-style: normal;
-}
 .stopp-ikon.besokt span { background: var(--sinober) !important; border-color: var(--sinober-mork); }
-.stopp-ikon.besokt i { background: var(--sinober); color: var(--pergament-lys); border-color: var(--pergament-lys); }
 
 /* Fortellinger: en liten bok; funnet blir den blekket i sinober */
 .fortelling-ikon span {
@@ -587,9 +437,8 @@ h2::after { content: ''; flex: 1; height: 0; border-top: 1px solid var(--strek);
 .klynge-ikon b { font-family: var(--tittel-font); font-weight: 600; font-size: 16px; color: var(--blekk); }
 .klynge-ikon.bleik span { border-style: dashed; box-shadow: 0 0 0 2px var(--pergament-lys), 0 0 0 3px rgba(42, 31, 22, 0.4); }
 
-/* Deg på tur, og den reisende i avspillingen */
+/* Deg på tur */
 .meg-ikon span { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--indigo); border: 4px solid var(--pergament-lys); box-shadow: 0 0 0 1.5px var(--blekk), 0 0 0 9px rgba(47, 74, 125, 0.22); }
-.gaende-ikon span { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: var(--pergament-lys); border: 2px solid var(--sinober); color: var(--sinober); box-shadow: 0 0 0 1.5px var(--blekk), 0 2px 6px rgba(42, 31, 22, 0.4); }
 
 /* Reiseruten: blekkes inn når turen lages, og står så som stiplet sinober */
 .reiserute { stroke-linecap: round; stroke-linejoin: round; }
@@ -599,22 +448,19 @@ h2::after { content: ''; flex: 1; height: 0; border-top: 1px solid var(--strek);
    Knapper, kort og meldinger får blekkstrek tegnet med samme penn som kartet
    (public/ramme/*.svg, laget med verktoy/rammer/tegn_rammer.py) i stedet for rette CSS-bokser.
    border-image med «fill» tegner også flaten, så bakgrunnen tas bort. */
-.valg button, .handlinger button, .turlinje .spill, .turlinje .start,
-.sted-kort .legg-til, .sted-kort .fjern, .kopier, .les-opp, .melding, .egen-melding,
+.turlinje .start, .sted-kort .ga-hit, .kopier, .les-opp,
 .statuslinje, .statuslinje button, .hjemskjerm-tips .legg-til, .leaflet-tooltip {
   border-color: transparent;
   border-style: solid;
   border-image: url('/ramme/knapp-lys.svg') 16 fill / 8px stretch;
   background: none;
 }
-.valg button, .statuslinje button { border-image-source: url('/ramme/knapp-svak.svg'); }
-.valg button:hover, .statuslinje button:hover { border-image-source: url('/ramme/knapp-lys.svg'); }
-.valg button[aria-pressed='true'], .handlinger button:last-child, .les-opp[aria-pressed='true'] { border-image-source: url('/ramme/knapp-mork.svg'); background: none; }
-.turlinje .start, .sted-kort .legg-til, .hjemskjerm-tips .legg-til { border-image-source: url('/ramme/knapp-rod.svg'); }
-.turlinje .start { box-shadow: none; filter: drop-shadow(0 2px 4px rgba(138, 38, 20, 0.3)); }
-.turlinje .start:hover, .turlinje .start:disabled, .handlinger button:last-child:hover, .handlinger button:hover { background: none; filter: brightness(0.9); }
-.melding { border-image-source: url('/ramme/knapp-gul.svg'); }
-.egen-melding { border-image-source: url('/ramme/knapp-stiplet.svg'); }
+.statuslinje button { border-image-source: url('/ramme/knapp-svak.svg'); }
+.statuslinje button:hover { border-image-source: url('/ramme/knapp-lys.svg'); }
+.les-opp[aria-pressed='true'] { border-image-source: url('/ramme/knapp-mork.svg'); background: none; }
+.turlinje .start, .sted-kort .ga-hit, .hjemskjerm-tips .legg-til { border-image-source: url('/ramme/knapp-rod.svg'); }
+.turlinje .start, .sted-kort .ga-hit { box-shadow: none; filter: drop-shadow(0 2px 4px rgba(138, 38, 20, 0.3)); }
+.turlinje .start:hover, .sted-kort .ga-hit:hover { background: none; filter: brightness(0.9); }
 .statuslinje, .leaflet-tooltip { box-shadow: none; filter: drop-shadow(0 2px 4px rgba(42, 31, 22, 0.22)); }
 .leaflet-tooltip::before { display: none; }
 
@@ -656,15 +502,11 @@ h2::after { content: ''; flex: 1; height: 0; border-top: 1px solid var(--strek);
 .hjemskjerm-tips p svg { vertical-align: -3px; }
 .hjemskjerm-tips .legg-til { margin-top: 10px; min-height: 44px; padding: 8px 18px; border: 1.5px solid var(--sinober-mork); border-radius: 8px; background: var(--sinober); color: var(--pergament-lys); font-weight: 700; cursor: pointer; }
 
-/* ---------- Større skjerm: panelet til venstre, kartet til høyre ---------- */
+/* ---------- Større skjerm: stripa blir et smalt ark midt nederst ---------- */
 @media (min-width: 800px) {
-  .app { display: flex; flex-direction: row-reverse; }
-  .kart-wrap { position: relative; flex: 1 1 auto; }
-  .panel { position: relative; flex: 0 0 400px; height: 100%; border-radius: 0; border-top: none; border-right: 1.5px solid var(--blekk); box-shadow: 4px 0 0 0 var(--pergament), 5.5px 0 0 0 var(--blekk), 8px 0 24px rgba(42, 31, 22, 0.18); }
-  .handtak, .lav-tips { display: none; }
-  .innhold { padding-top: 20px; }
-  .posisjon-knapp { bottom: 28px; right: 24px; }
-  .statuslinje { bottom: 28px; right: 100px; left: 24px; }
+  .stripe { left: 50%; right: auto; width: 520px; transform: translateX(-50%); }
+  .posisjon-knapp { right: 24px; }
+  .statuslinje { left: calc(50% - 260px); right: auto; width: 440px; }
   .kartusj { top: 22px; left: 24px; }
   .fortelling-kort { left: auto; right: 24px; top: 22px; width: 380px; }
 }

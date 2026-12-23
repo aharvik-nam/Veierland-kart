@@ -1,53 +1,49 @@
 # Turer på Veierland
 
-En app der besøkende på Veierland planlegger en gåtur etter hva de er interessert i.
+En app der besøkende på Veierland trykker på et sted i kartet og får veien dit til fots, med stedsnavn og lokalhistorie underveis.
 
 ## Språk
 
-### Planlegging
-
-**Planlagt tur**:
-En rundtur til fots som appen setter sammen fra et **Startpunkt**, innom **Stopp** som passer valgte **Interesser**, innenfor tiden man har.
-_Unngå_: Rute, forslag, generert tur
-
-**Interesse**:
-En av fem ting man kan velge å oppleve på tur: historie og kulturminner, bading, mat og kafé, natur og friluft, eller havn og sjø.
-_Unngå_: Kategori, tema
+### Å gå til et sted
 
 **Sted**:
-Et punkt på øya som hører til nøyaktig én **Interesse** og kan bli et **Stopp**.
+Et punkt på øya man kan gå til, som hører til nøyaktig én **Interesse**.
 _Unngå_: POI, severdighet, punkt
 
+**Interesse**:
+Hva slags **Sted** det er: historie og kulturminner, bading, mat og kafé, natur og friluft, eller havn og sjø. Gir stedet ikon og farge.
+_Unngå_: Kategori, tema
+
 **Anbefalt sted**:
-Et **Sted** som er verdt en omvei, og som velges foran nærmere **Steder** med samme **Interesse** når tiden rekker.
+Et **Sted** som er verdt en omvei, merket med stjerne.
 _Unngå_: Favoritt, høydepunkt, prioritert
 
-**Stopp**:
-Et **Sted** som er med i en **Planlagt tur**, med plass i rekkefølgen og et **Opphold**.
-_Unngå_: Waypoint, besøk
+**Gå hit**:
+Knappen på kortet til et **Sted**: appen lager en **Rute** dit og starter **På tur** når man er på øya.
+_Unngå_: Naviger, veibeskrivelse
 
-**Opphold**:
-Tiden man blir på et **Stopp**, fast per **Interesse**. Den teller med i turens tid.
-_Unngå_: Pause, ventetid
+**Rute**:
+Korteste vei til fots langs øyas veier og stier fra **Startpunktet** til **Målet**, med lengde og gangtid.
+_Unngå_: Planlagt tur, forslag, rundtur
 
-**Egne steder**:
-**Steder** man har valgt selv i kartet i stedet for (eller i tillegg til) forslaget. Da går **Planlagt tur** innom akkurat disse, i den rekkefølgen som gir kortest tur, uansett tid.
-_Unngå_: Favoritter, egendefinert rute
+**Mål**:
+**Stedet** en **Rute** går til.
+_Unngå_: Destinasjon, stopp
 
 **Startpunkt**:
-Der en **Planlagt tur** starter og slutter: en fergekai på øya eller ens egen posisjon.
+Der en **Rute** starter: der man står hvis man er på øya, ellers fergekaien nærmest der man er.
 _Unngå_: Utgangspunkt, hjem
 
 **Fortelling**:
-Et stedsnavn eller litt lokalhistorie knyttet til et punkt på øya. Den vises når en **Planlagt tur** går forbi, uten å være et **Stopp**.
+Et stedsnavn eller litt lokalhistorie knyttet til et punkt på øya. Den vises når en **Rute** går forbi.
 _Unngå_: Trivia, stedsnavn, funfact
 
 **På tur**:
-Mens man går en **Planlagt tur** med telefonen: appen følger posisjonen, viser neste **Stopp** og hvor langt det er igjen, og viser hver **Fortelling** én gang når man kommer forbi – og leser den høyt, hvis opplesning er slått på.
+Mens man går en **Rute** med telefonen: appen følger posisjonen, viser hvor langt det er igjen til **Målet**, og viser hver **Fortelling** én gang når man kommer forbi – og leser den høyt, hvis opplesning er slått på.
 _Unngå_: Navigasjon, GPS-modus, live
 
 **Besøkt**:
-Et **Stopp** man har vært innom i dag. Det hukes av når man kommer fram **På tur**, eller for hånd i listen, og huskes ut dagen.
+Et **Mål** man har kommet fram til **På tur** i dag. Det hukes av i kartet og huskes ut dagen.
 _Unngå_: Ferdig, sjekket inn
 
 **Funn**:

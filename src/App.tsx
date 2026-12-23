@@ -1,19 +1,15 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import Kart, { type Folger } from './Kart';
-import PlanleggTur from './PlanleggTur';
-import { fergekaier } from './steder';
-import { planleggTur, type Valg } from './planlegg';
-import { fraLenke, tilLenke } from './lenke';
-import { posisjonEtter, type Posisjon } from './avspilling';
+import type { Sted, Startpunkt } from './steder';
+import { ruteTil, startpunkt, type Rute } from './rute';
 import { fortellingerLangs } from './fortellinger';
 import { brukPaTur } from './brukPaTur';
 import { UTENFOR_RUTEN } from './paTur';
-import { brukArk } from './brukArk';
-import TurLinje from './TurLinje';
-import { avstandTekst, km } from './format';
+import { avstandTekst, km, varighet } from './format';
 import { brukBesokt, brukFunn } from './besokt';
 import { brukHjemskjerm } from './brukHjemskjerm';
 import { Ikon } from './ikoner';
+import type { LatLng } from './veinett';
 import {
   kanLeseOpp,
   lagreOpplesning,
@@ -24,77 +20,79 @@ import {
   vekkTalen,
 } from './opplesning';
 
-const standardValg: Valg = { start: fergekaier[0], interesser: [], minutter: 120, variant: 0 };
+/** Ruten man går: hvor den starter, og selve ruten til målet */
+type Gatur = { fra: Startpunkt; rute: Rute };
 
 export default function App() {
-  const [valg, setValg] = useState<Valg>(() => fraLenke(location.search) ?? standardValg);
-
-  const planlagt = useMemo(
-    () => ((valg.egne ? valg.egne.length : valg.interesser.length) ? planleggTur(valg) : null),
-    [valg],
-  );
-  const ark = brukArk();
+  const [gatur, setGatur] = useState<Gatur | null>(null);
+  /** Navnet på stedet man vil gå til, mens posisjonen hentes */
+  const [finner, setFinner] = useState<string | null>(null);
+  const [skalStarte, setSkalStarte] = useState(false);
+  const rute = gatur?.rute ?? null;
+  const mal = rute?.stopp[0]?.sted ?? null;
+  const underveis = useMemo(() => (rute ? fortellingerLangs(rute) : []), [rute]);
   const hjemskjerm = brukHjemskjerm();
 
-  // Endringer fra panelet gir et nytt forslag og viser hele turen i kartet.
-  // Endringer fra kartet (legg til eller fjern et sted) lar kartet ligge der det er.
-  const [fraKart, setFraKart] = useState(false);
-  const settValg = (v: Valg) => {
-    setFraKart(false);
-    setValg(v);
-  };
-  const endreSted = (id: string, leggTil: boolean) => {
-    const na = valg.egne ?? planlagt?.stopp.map((s) => s.sted.id) ?? [];
-    setFraKart(true);
-    setValg({ ...valg, variant: 0, egne: leggTil ? [...na, id] : na.filter((x) => x !== id) });
-  };
-  const underveis = useMemo(() => (planlagt ? fortellingerLangs(planlagt) : []), [planlagt]);
-
-  // Avspilling av den planlagte turen i kartet
-  const [avspilling, setAvspilling] = useState<Posisjon | null>(null);
-  const rammeRef = useRef(0);
-  const stoppAvspilling = useCallback(() => {
-    cancelAnimationFrame(rammeRef.current);
-    setAvspilling(null);
+  // Stripa nederst: høyden dens holder kartets knapper og ruten fri
+  const stripeRef = useRef<HTMLElement>(null);
+  const [stripe, setStripe] = useState(72);
+  useLayoutEffect(() => {
+    const el = stripeRef.current;
+    if (!el) return;
+    const obs = new ResizeObserver(() => setStripe(el.offsetHeight));
+    obs.observe(el);
+    return () => obs.disconnect();
   }, []);
-  const spillAv = () => {
-    if (!planlagt) return;
-    ark.settHoyde('lav');
-    avsluttPaTur();
-    cancelAnimationFrame(rammeRef.current);
-    const startet = performance.now();
-    const steg = (na: number) => {
-      const p = posisjonEtter(planlagt, (na - startet) / 1000, underveis);
-      setAvspilling(p);
-      if (p.ferdig) rammeRef.current = requestAnimationFrame(() => setAvspilling(null));
-      else rammeRef.current = requestAnimationFrame(steg);
-    };
-    rammeRef.current = requestAnimationFrame(steg);
-  };
-  useEffect(() => stoppAvspilling, [planlagt, stoppAvspilling]);
 
   // På tur: følg posisjonen og vis fortellingene underveis
-  const { paTur, start: startPaTur, avslutt: avsluttPaTur, lukkFortelling } = brukPaTur(planlagt, underveis);
-  useEffect(() => avsluttPaTur, [avsluttPaTur]);
-  const startTuren = () => {
-    ark.settHoyde('lav');
-    stoppAvspilling();
+  const { paTur, start: startPaTur, avslutt: avsluttPaTur, lukkFortelling } = brukPaTur(rute, underveis);
+  useEffect(() => {
+    if (rute && skalStarte) {
+      setSkalStarte(false);
+      startPaTur();
+    }
+    // Bare når en ny rute er laget
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rute]);
+
+  // Gå hit: ruten starter der du står på øya, ellers ved fergekaien nærmest deg
+  const gaaHit = (sted: Sted) => {
     if (lydPa) vekkTalen(); // iPhone leser bare opp etter et trykk
+    avsluttPaTur();
+    setFinner(sted.navn);
+    const lag = (pos: LatLng | null) => {
+      const fra = startpunkt(pos, sted);
+      setFinner(null);
+      // Turmodus starter av seg selv når man er på øya; ellers når man trykker Start
+      setSkalStarte(fra.id === 'her');
+      setGatur({ fra, rute: ruteTil(fra, sted) });
+    };
+    if (!navigator.geolocation) return lag(null);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => lag([coords.latitude, coords.longitude]),
+      () => lag(null),
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 },
+    );
+  };
+  const startTuren = () => {
+    if (lydPa) vekkTalen();
     startPaTur();
   };
+  const fjernRuten = () => {
+    avsluttPaTur();
+    setGatur(null);
+  };
 
-  // Avhuking: stopp man kommer til på tur, hukes av av seg selv
-  const { besokt, merk: merkBesokt, veksle: veksleBesokt, nullstill: nullstillBesokt } = brukBesokt();
-  const vedStopp = paTur?.status?.vedStopp ?? null;
-  const vedSted = vedStopp !== null ? planlagt?.stopp[vedStopp]?.sted.id ?? null : null;
+  // Fremme: målet hukes av
+  const { besokt, merk: merkBesokt } = brukBesokt();
+  const fremme = paTur?.status?.vedStopp != null;
   useEffect(() => {
-    if (vedSted && !besokt.has(vedSted)) {
-      merkBesokt(vedSted);
+    if (fremme && mal && !besokt.has(mal.id)) {
+      merkBesokt(mal.id);
       navigator.vibrate?.([80, 60, 80]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vedSted]);
-  const antallBesokt = planlagt?.stopp.filter((s) => besokt.has(s.sted.id)).length ?? 0;
+  }, [fremme]);
 
   // Funn: fortellinger man kommer forbi på tur, telles som funn
   const { besokt: funn, merk: merkFunn } = brukFunn();
@@ -118,14 +116,13 @@ export default function App() {
     // Bare når en ny fortelling dukker opp, ikke når lyden slås av og på
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paTurFortelling]);
-  // Stilne når fortellingen lukkes, turen avsluttes eller avspillingen stopper
-  const visesFortelling = !!(paTurFortelling !== null || avspilling?.fortelling != null);
+  // Stilne når fortellingen lukkes eller turen avsluttes
   useEffect(() => {
-    if (!visesFortelling) {
+    if (paTurFortelling === null) {
       stoppOpplesning();
       setLeserOpp(false);
     }
-  }, [visesFortelling]);
+  }, [paTurFortelling]);
   const veksleLyd = () => {
     const pa = !lydPa;
     setLydPa(pa);
@@ -136,40 +133,22 @@ export default function App() {
     }
   };
 
-  // Det kartet følger: figuren i avspillingen, eller deg på tur
+  // På tur følger kartet deg
   let folger: Folger | null = null;
-  if (avspilling && planlagt) {
-    const ved = avspilling.stopp;
-    folger = {
-      pos: avspilling.pos,
-      ikon: 'gaende',
-      stopp: ved,
-      fortelling: avspilling.fortelling !== null ? underveis[avspilling.fortelling]?.fortelling ?? null : null,
-      status:
-        `${avspilling.minutt} min · ${km(avspilling.meter)}` +
-        (ved !== null ? ` · ${ved + 1}. ${planlagt.stopp[ved].sted.navn}` : ''),
-      avslutt: stoppAvspilling,
-      avsluttTittel: 'Stopp avspillingen',
-    };
-  } else if (paTur && planlagt) {
+  if (paTur && gatur && mal) {
     const s = paTur.status;
     let status = 'Finner posisjonen din …';
     let varsel = false;
     if (paTur.feil) [status, varsel] = [paTur.feil, true];
     else if (s && s.avvik > UTENFOR_RUTEN) [status, varsel] = [`Du er ${avstandTekst(s.avvik)} fra ruten`, true];
-    else if (s && s.vedStopp !== null)
-      status = `Fremme ved ${s.vedStopp + 1}. ${planlagt.stopp[s.vedStopp].sted.navn} · ${antallBesokt} av ${planlagt.stopp.length}`;
-    else if (s && s.nesteStopp !== null)
-      status = `Neste: ${s.nesteStopp + 1}. ${planlagt.stopp[s.nesteStopp].sted.navn} · ${avstandTekst(s.igjen)} · ca. ${s.minutterIgjen} min`;
-    else if (s && s.igjen < 50) status = 'Fremme! Turen er ferdig.';
-    else if (s) status = `Tilbake til start: ${avstandTekst(s.igjen)} · ca. ${s.minutterIgjen} min`;
+    else if (s && (s.vedStopp !== null || s.igjen < 50)) status = `Fremme ved ${mal.navn}!`;
+    else if (s) status = `${avstandTekst(s.igjen)} igjen · ca. ${varighet(Math.max(1, s.minutterIgjen))}`;
     folger = {
-      pos: paTur.pos ?? [valg.start.lat, valg.start.lng],
-      ikon: 'meg',
-      stopp: s?.vedStopp ?? s?.nesteStopp ?? null,
+      pos: paTur.pos ?? [gatur.fra.lat, gatur.fra.lng],
+      fremme,
       fortelling: paTur.fortelling !== null ? underveis[paTur.fortelling]?.fortelling ?? null : null,
       lukkFortelling,
-      funn: `Funn ${antallFunn} av ${underveis.length}`,
+      funn: underveis.length ? `Funn ${antallFunn} av ${underveis.length}` : undefined,
       leserOpp,
       lyd: kanLeseOpp() ? { pa: lydPa, veksle: veksleLyd } : undefined,
       status,
@@ -179,88 +158,67 @@ export default function App() {
     };
   }
 
-  // Adressen speiler valgene, så turen kan deles eller lagres som bokmerke
-  useEffect(() => {
-    history.replaceState(null, '', valg.interesser.length || valg.egne?.length ? tilLenke(valg) : location.pathname);
-  }, [valg]);
-
   return (
-    <div className="app" style={{ '--ark': `${ark.px}px` } as CSSProperties}>
+    <div className="app" style={{ '--ark': `${stripe}px` } as CSSProperties}>
       <Kart
-        planlagt={planlagt}
+        rute={rute}
         underveis={underveis}
-        start={valg.start}
+        start={gatur?.fra ?? null}
         folger={folger}
-        bunn={ark.px}
-        tilpass={!fraKart}
-        endreSted={endreSted}
-        stedTrykket={() => ark.settHoyde('lav')}
+        bunn={stripe}
+        gaaHit={gaaHit}
         besokt={besokt}
         funn={funn}
       />
-      <aside
-        className={`panel ark-${ark.hoyde}${ark.drar ? ' drar' : ''}`}
-        style={ark.mobil ? { height: `calc(${ark.px}px + env(safe-area-inset-bottom, 0px))` } : undefined}
-      >
-        <div
-          className="handtak"
-          role="button"
-          tabIndex={0}
-          aria-label="Gjør panelet større eller mindre"
-          {...ark.handtak}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') ark.settHoyde(ark.hoyde === 'lav' ? 'halv' : ark.hoyde === 'halv' ? 'hoy' : 'lav');
-          }}
-        />
-        <div className="innhold">
-          <header className="topp">
-            <h1>Hva vil du oppdage?</h1>
-          </header>
-          <PlanleggTur
-            valg={valg}
-            settValg={settValg}
-            planlagt={planlagt}
-            underveis={underveis}
-            fjernSted={(id) => endreSted(id, false)}
-            velgIKart={() => ark.settHoyde('lav')}
-            avhuking={
-              paTur || antallBesokt
-                ? { besokt, veksle: veksleBesokt, nullstill: nullstillBesokt, antall: antallBesokt }
-                : null
-            }
-            funn={funn}
-          />
-          {hjemskjerm.vis && (
-            <aside className="hjemskjerm-tips">
-              <button className="lukk" onClick={hjemskjerm.skjul} aria-label="Ikke vis igjen" title="Ikke vis igjen">
-                <Ikon id="lukk" storrelse={20} />
-              </button>
-              <strong>Legg Veierland på hjemskjermen</strong>
-              {hjemskjerm.installer ? (
-                <>
-                  <p>Da åpnes den som en vanlig app, i fullskjerm.</p>
-                  <button className="legg-til" onClick={hjemskjerm.installer}>
-                    Legg til
-                  </button>
-                </>
-              ) : (
-                <p>
-                  Trykk på Del-knappen <Ikon id="del" storrelse={16} /> i Safari og velg «Legg til på
-                  Hjem-skjerm». Da åpnes den som en vanlig app, i fullskjerm.
-                </p>
-              )}
-            </aside>
-          )}
-        </div>
-        {planlagt ? (
-          <TurLinje planlagt={planlagt} spillAv={spillAv} startTuren={startTuren} paTur={!!paTur} />
-        ) : (
-          <p className="lav-tips">
-            Trykk på et sted i kartet, eller dra opp for å planlegge.
+      <aside className="stripe" ref={stripeRef}>
+        {hjemskjerm.vis && !gatur && (
+          <div className="hjemskjerm-tips">
+            <button className="lukk" onClick={hjemskjerm.skjul} aria-label="Ikke vis igjen" title="Ikke vis igjen">
+              <Ikon id="lukk" storrelse={20} />
+            </button>
+            <strong>Legg Veierland på hjemskjermen</strong>
+            {hjemskjerm.installer ? (
+              <>
+                <p>Da åpnes den som en vanlig app, i fullskjerm.</p>
+                <button className="legg-til" onClick={hjemskjerm.installer}>
+                  Legg til
+                </button>
+              </>
+            ) : (
+              <p>
+                Trykk på Del-knappen <Ikon id="del" storrelse={16} /> i Safari og velg «Legg til på
+                Hjem-skjerm». Da åpnes den som en vanlig app, i fullskjerm.
+              </p>
+            )}
+          </div>
+        )}
+        {finner ? (
+          <p className="stripe-tips" role="status">
+            Finner veien til {finner} …
           </p>
+        ) : gatur && mal ? (
+          <div className="turlinje">
+            <div className="turlinje-tekst">
+              <strong>{mal.navn}</strong>
+              <span>
+                {km(gatur.rute.meter)} · ca. {varighet(gatur.rute.minutter)}
+                {gatur.fra.id !== 'her' && ` fra ${gatur.fra.navn}`}
+              </span>
+            </div>
+            {!paTur && (
+              <button className="start" onClick={startTuren}>
+                <Ikon id="gaende" storrelse={20} />
+                Start
+              </button>
+            )}
+            <button className="fjern-rute" onClick={fjernRuten} title="Fjern ruten" aria-label="Fjern ruten">
+              <Ikon id="lukk" storrelse={20} />
+            </button>
+          </div>
+        ) : (
+          <p className="stripe-tips">Trykk på et sted i kartet for å gå dit.</p>
         )}
       </aside>
     </div>
   );
 }
-

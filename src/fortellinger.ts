@@ -1,7 +1,7 @@
 // Fortellinger: stedsnavn og lokalhistorie som vises når turen går forbi.
 // Alle ligger i src/data/fortellinger.json. Legg til nye der.
 import fortellingerJson from './data/fortellinger.json';
-import type { PlanlagtTur } from './planlegg';
+import type { Rute } from './rute';
 import type { Bilde } from './bilder';
 import { linjelengde, passeringer } from './veinett';
 
@@ -26,7 +26,7 @@ export type Underveis = {
 
 /** Fortellingene turen passerer, i den rekkefølgen man kommer til dem */
 export function fortellingerLangs(
-  tur: PlanlagtTur,
+  tur: Rute,
   liste: Fortelling[] = fortellinger,
   maks = MAKS_AVSTAND_TIL_RUTE,
 ): Underveis[] {
