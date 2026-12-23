@@ -8,6 +8,8 @@ import { solposisjon } from './sol';
 
 const BLEKK = 'rgba(42, 31, 22, ';
 const SOLTONE = [240, 180, 60];
+/** Le: varm, lys rosa oker, som et lunt sted i solveggen */
+const LETONE = [206, 118, 74];
 const SKYGGETONE = [62, 78, 118];
 /** Hvor sterk skyggen under trekronene er, mot skygge på åpen mark */
 const SKOGSKYGGE = 0.55;
@@ -190,6 +192,7 @@ type Vindstrek = { x: number; y: number; alder: number; levetid: number; lengde:
 
 export class Vindlag extends Skjermlerret {
   private le: Float32Array | null = null;
+  private lemaske: HTMLCanvasElement | null = null;
   private vindFra = 0;
   private fart = 0;
   private streker: Vindstrek[] = [];
@@ -203,7 +206,11 @@ export class Vindlag extends Skjermlerret {
   settVind(vindFra: number, ms: number) {
     this.vindFra = vindFra;
     this.fart = ms;
-    this.le = lefelt(this.terreng, vindFra);
+    // Le bak åser og knauser. Skogen tar av for vinden nesten overalt på øya, og ville gjort
+    // hele øya lun; strekene blåser over tretoppene og stilner bak åsene.
+    const le = lefelt(this.terreng, vindFra, false);
+    this.le = le;
+    this.lemaske = maske(this.terreng, (i) => le[i], LETONE);
     this.streker = [];
     this.tegn();
   }
@@ -299,6 +306,15 @@ export class Vindlag extends Skjermlerret {
     const ctx = this.lerret.getContext('2d')!;
     ctx.setTransform(pr, 0, 0, pr, 0, 0);
     ctx.clearRect(0, 0, this.lerret.width / pr, this.lerret.height / pr);
+    // Lune steder som varm vannfarge under strekene
+    if (this.lemaske) {
+      const { x, y, b, h } = this.rammePaSkjerm(this.terreng);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.globalAlpha = 0.4;
+      ctx.drawImage(this.lemaske, x, y, b, h);
+      ctx.globalAlpha = 1;
+    }
     const mot = ((this.vindFra + 180) * Math.PI) / 180;
     const ux = Math.sin(mot);
     const uy = -Math.cos(mot);
