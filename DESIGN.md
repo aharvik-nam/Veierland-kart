@@ -99,7 +99,7 @@ Lesbarhet ute i sol går foran stemning: all tekst holder WCAG AA mot pergamente
 **Key Characteristics:**
 - Pergament bærer hele flaten; kartet er tegnet i blekk med dempede jordfarger.
 - Sinober betyr reiseruten og hovedhandlingen – ingenting annet.
-- Dobbel rammelinje (strek, papir, strek) rammer inn kartet. Ark som ligger oppå kartet (lagarket, fortellingskortet) har håndtegnet blekkkant fra `public/ramme/ark.svg` (laget med `verktoy/rammer/tegn_rammer.py`), aldri en rett CSS-boks. Det samme gjelder knapper, kort og stripa nederst: de tegnes med `border-image` fra `public/ramme/knapp-*.svg` (svak, lys, mork, rod, gul, stiplet), med samme penn.
+- Dobbel rammelinje (strek, papir, strek) rammer inn kartet. Ark som ligger oppå kartet (lagarket) har håndtegnet blekkkant fra `public/ramme/ark.svg` (laget med `verktoy/rammer/tegn_rammer.py`), aldri en rett CSS-boks. Det samme gjelder knapper, kort og stripa nederst: de tegnes med `border-image` fra `public/ramme/knapp-*.svg` (svak, lys, mork, rod, gul, stiplet), med samme penn.
 - Ukjent land er blyant; besøkt land er blekk.
 - Ikonene er tegnet med samme penn som kartet: ujevn strek med spisse ender; aldri tegn- eller emojiikoner.
 
@@ -141,7 +141,7 @@ Ingen kapitéler. Kursiv bare i stedsnavn på kartet, som på eventyrkartet.
 
 ## Layout
 
-Mobil først. Kartet fyller skjermen; nederst ligger en smal stripe papir med «Trykk på et sted i kartet for å gå dit.», eller målet med lengde, gangtid og «Start». CSS-variabelen `--ark` holder stripas høyde, og knapper på kartet følger den. Fra 800px er stripa et smalt ark (520px) midt nederst. Det finnes ingen planlegging og ikke noe panel: man trykker på et sted og «Gå hit».
+Mobil først. Kartet fyller skjermen; nederst ligger en smal stripe papir med «Trykk på et sted i kartet for å gå dit.», eller målet med lengde, gangtid og «Start». CSS-variabelen `--ark` holder stripas høyde, og knapper på kartet følger den. Fra 800px er stripa et smalt ark (520px) midt nederst. Det finnes ingen planlegging og ikke noe panel: man trykker på et sted, kortet kommer opp i stripa, og man trykker «Gå hit».
 
 ## Elevation & Depth
 
@@ -161,7 +161,7 @@ Rette, trykte former. Rammer og kort har nesten skarpe hjørner (4px); knapper 8
 
 **Gå hit og Start.** Hovedhandlingen: sinober med lyst pergament, 50px høy, 8px hjørner, gående-ikon foran teksten. Mørkere sinober ved hover; trykkes inn (scale 0.97).
 
-**Kort (sted og fortelling).** Lyst pergament, 1,5px blekkramme med indre strek, 4–6px hjørner. Tittel i EB Garamond; bilder får blekkramme og et svakt sepiaskjær. Fortellingskortet rulles ut ovenfra (clip-path, 260ms) og viser «Funn x av y» i sinober ved «Les opp».
+**Kort (sted og fortelling).** Kortet vises i stripa nederst, aldri som en boble over kartet: stripa vokser opp til kortet når man trykker på et sted eller en fortelling, og kartet flytter punktet over det. Typelinje, tittel i EB Garamond, bilde med blekkramme og svakt sepiaskjær, og teksten. Kortet er høyst 64 % av skjermen; teksten ruller, og knappen («Gå hit», eller «Les opp» og «Funn x av y») står fast nederst. Fortellinger som dukker opp på tur, kommer i det samme kortet. Lukkes med krysset eller ved å trykke på kartet.
 
 **Kartusj.** Øyas navn øverst til venstre, skrevet rett på kartet uten boks: en myk papirtone bak og en kalligrafisk sving (`public/ramme/sving.svg`) under navnet. Skjules på tur, når kartet trenger plassen.
 

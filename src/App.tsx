@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import Kart, { type Folger } from './Kart';
+import Kart, { type Folger, type Valgt } from './Kart';
+import { FortellingKort, StedKort } from './InfoKort';
 import type { Sted, Startpunkt } from './steder';
 import { ruteTil, startpunkt, type Rute } from './rute';
 import { fortellingerLangs } from './fortellinger';
@@ -28,6 +29,8 @@ export default function App() {
   /** Navnet på stedet man vil gå til, mens posisjonen hentes */
   const [finner, setFinner] = useState<string | null>(null);
   const [skalStarte, setSkalStarte] = useState(false);
+  /** Stedet eller fortellingen man har trykket på, vist i kortet nederst */
+  const [valgt, setValgt] = useState<Valgt | null>(null);
   const rute = gatur?.rute ?? null;
   const mal = rute?.stopp[0]?.sted ?? null;
   const underveis = useMemo(() => (rute ? fortellingerLangs(rute) : []), [rute]);
@@ -58,6 +61,7 @@ export default function App() {
   // Gå hit: ruten starter der du står på øya, ellers ved fergekaien nærmest deg
   const gaaHit = (sted: Sted) => {
     if (lydPa) vekkTalen(); // iPhone leser bare opp etter et trykk
+    setValgt(null);
     avsluttPaTur();
     setFinner(sted.navn);
     const lag = (pos: LatLng | null) => {
@@ -116,6 +120,10 @@ export default function App() {
     // Bare når en ny fortelling dukker opp, ikke når lyden slås av og på
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paTurFortelling]);
+  // En ny fortelling på tur tar plassen til kortet man hadde åpent
+  useEffect(() => {
+    if (paTurFortelling !== null) setValgt(null);
+  }, [paTurFortelling]);
   // Stilne når fortellingen lukkes eller turen avsluttes
   useEffect(() => {
     if (paTurFortelling === null) {
@@ -133,6 +141,11 @@ export default function App() {
     }
   };
 
+  // Det valgte punktet holdes synlig over kortet
+  const punkt = valgt && ('sted' in valgt ? valgt.sted : valgt.fortelling);
+  const fokus: LatLng | null = punkt ? [punkt.lat, punkt.lng] : null;
+  const turFortelling = paTur?.fortelling != null ? underveis[paTur.fortelling]?.fortelling ?? null : null;
+
   // På tur følger kartet deg
   let folger: Folger | null = null;
   if (paTur && gatur && mal) {
@@ -146,10 +159,6 @@ export default function App() {
     folger = {
       pos: paTur.pos ?? [gatur.fra.lat, gatur.fra.lng],
       fremme,
-      fortelling: paTur.fortelling !== null ? underveis[paTur.fortelling]?.fortelling ?? null : null,
-      lukkFortelling,
-      funn: underveis.length ? `Funn ${antallFunn} av ${underveis.length}` : undefined,
-      leserOpp,
       lyd: kanLeseOpp() ? { pa: lydPa, veksle: veksleLyd } : undefined,
       status,
       varsel,
@@ -166,11 +175,34 @@ export default function App() {
         start={gatur?.fra ?? null}
         folger={folger}
         bunn={stripe}
-        gaaHit={gaaHit}
+        velg={setValgt}
+        fokus={fokus}
         besokt={besokt}
         funn={funn}
       />
       <aside className="stripe" ref={stripeRef}>
+        {valgt && 'sted' in valgt ? (
+          <StedKort sted={valgt.sted} gaaHit={() => gaaHit(valgt.sted)} lukk={() => setValgt(null)} />
+        ) : valgt ? (
+          <FortellingKort fortelling={valgt.fortelling} lukk={() => setValgt(null)} />
+        ) : turFortelling ? (
+          <FortellingKort
+            fortelling={turFortelling}
+            lukk={lukkFortelling}
+            funn={underveis.length ? `Funn ${antallFunn} av ${underveis.length}` : undefined}
+            leserOpp={leserOpp}
+          />
+        ) : (
+          stripeInnhold()
+        )}
+      </aside>
+    </div>
+  );
+
+  // Stripa uten kort: tips, eller målet med lengde og tid
+  function stripeInnhold() {
+    return (
+      <>
         {hjemskjerm.vis && !gatur && (
           <div className="hjemskjerm-tips">
             <button className="lukk" onClick={hjemskjerm.skjul} aria-label="Ikke vis igjen" title="Ikke vis igjen">
@@ -218,7 +250,7 @@ export default function App() {
         ) : (
           <p className="stripe-tips">Trykk på et sted i kartet for å gå dit.</p>
         )}
-      </aside>
-    </div>
-  );
+      </>
+    );
+  }
 }

@@ -6,10 +6,7 @@ import 'leaflet.markercluster';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import { interesse, type InteresseId } from './interesser';
 import { steder, type Sted, type Startpunkt } from './steder';
-import { kanNas, type Rute } from './rute';
-import LesOppKnapp from './LesOppKnapp';
-import BildeMedKreditt from './BildeMedKreditt';
-import { bildeHtml } from './bilder';
+import type { Rute } from './rute';
 import { Ikon, ikonHtml } from './ikoner';
 import Kompass from './Kompass';
 import { leggTilKartnavn } from './kartnavnLag';
@@ -30,13 +27,7 @@ export type Folger = {
   pos: LatLng;
   /** Om man står ved målet */
   fremme: boolean;
-  fortelling: Fortelling | null;
-  lukkFortelling?: () => void;
-  /** Om fortellingen som vises leses opp akkurat nå */
-  leserOpp?: boolean;
-  /** «Funn 3 av 12» når fortellingen er funnet på tur */
-  funn?: string;
-  /** Bryter for å lese fortellingene høyt av seg selv (på tur) */
+  /** Bryter for å lese fortellingene høyt av seg selv */
   lyd?: { pa: boolean; veksle: () => void };
   status: string;
   /** Vis statusen som en advarsel */
@@ -44,6 +35,9 @@ export type Folger = {
   avslutt: () => void;
   avsluttTittel: string;
 };
+
+/** Det som vises i kortet nederst: et sted eller en fortelling */
+export type Valgt = { sted: Sted } | { fortelling: Fortelling };
 
 type Props = {
   rute: Rute | null;
@@ -53,8 +47,10 @@ type Props = {
   folger: Folger | null;
   /** Piksler nederst i kartet som dekkes av stripa */
   bunn: number;
-  /** «Gå hit» på kortet til et sted */
-  gaaHit: (sted: Sted) => void;
+  /** Trykk på et sted eller en fortelling, eller på kartet (null) */
+  velg: (valgt: Valgt | null) => void;
+  /** Punktet som skal stå synlig over kortet nederst */
+  fokus: LatLng | null;
   /** Stedene som er huket av i dag */
   besokt: Set<string>;
   /** Fortellingene som er funnet i dag, etter navn */
@@ -167,6 +163,8 @@ export default function Kart(props: Props) {
     // Fortellingene vises først når man har zoomet inn, så kartet ikke blir fullt
     const zoomKlasse = () => kart.getContainer().classList.toggle('langt-ute', kart.getZoom() < 14.5);
     kart.on('zoomend', zoomKlasse);
+    // Trykk på kartet utenfor markørene lukker kortet nederst
+    kart.on('click', () => sist.current.velg(null));
     zoomKlasse();
 
     planLagRef.current = L.layerGroup().addTo(kart);
@@ -223,11 +221,7 @@ export default function Kart(props: Props) {
         // Leses av klyngeikonet
         interesse: sted.interesse,
         bleik: harTur,
-      } as L.MarkerOptions).bindPopup(() => stedKort(sted), {
-        maxWidth: 260,
-        autoPanPaddingTopLeft: [20, 20],
-        autoPanPaddingBottomRight: [20, sist.current.bunn + 20],
-      });
+      } as L.MarkerOptions).on('click', () => sist.current.velg({ sted }));
       // Målet står alltid for seg selv
       if (erMal) {
         markor.bindTooltip(sted.navn, { direction: 'top', offset: [0, -16] }).addTo(lag);
@@ -236,31 +230,6 @@ export default function Kart(props: Props) {
     }
 
     klynge.addLayers(iKlynge);
-
-    // Kortet som åpnes når man trykker på et sted
-    function stedKort(sted: Sted) {
-      const i = interesse(sted.interesse);
-      const kort = document.createElement('div');
-      kort.className = 'sted-kort';
-      kort.innerHTML =
-        (sted.bilde ? bildeHtml(sted.bilde, sted.navn) : '') +
-        `<div class="sted-type" style="color:${i.farge}">${ikonHtml(sted.interesse, 16)} ${i.navn}${sted.anbefalt ? ` · ${ikonHtml('stjerne', 14)} Anbefalt` : ''}</div>` +
-        `<strong>${sted.navn}</strong><p>${sted.beskrivelse}</p>` +
-        (sted.nettside ? `<a href="${sted.nettside}" target="_blank" rel="noreferrer">Nettside</a>` : '');
-      if (!kanNas(sted)) {
-        kort.insertAdjacentHTML('beforeend', '<p class="kan-ikke">Kan ikke nås til fots.</p>');
-        return kort;
-      }
-      const knapp = document.createElement('button');
-      knapp.className = 'ga-hit';
-      knapp.innerHTML = `${ikonHtml('gaende', 18)} Gå hit`;
-      knapp.onclick = () => {
-        kartRef.current?.closePopup();
-        sist.current.gaaHit(sted);
-      };
-      kort.append(knapp);
-      return kort;
-    }
   }, [rute]);
 
   // Målet får en hake når man er fremme, uten å tegne stedene på nytt (så åpne kort blir stående)
@@ -278,7 +247,6 @@ export default function Kart(props: Props) {
 
   // Tegn ruten fra start til målet
   useEffect(() => {
-    const kart = kartRef.current!;
     const lag = planLagRef.current!;
     lag.clearLayers();
     ruteRef.current = null;
@@ -309,7 +277,7 @@ export default function Kart(props: Props) {
         icon: fortellingIkon(sist.current.funn.has(f.navn)),
         title: f.navn,
       })
-        .bindPopup(`<div class="sted-kort"><div class="sted-type">${ikonHtml('fortelling', 16)} Fortelling</div><strong>${f.navn}</strong><p>${f.tekst.replace(/\n+/g, '<br><br>')}</p></div>`, { maxWidth: 260 })
+        .on('click', () => sist.current.velg({ fortelling: f }))
         .addTo(lag);
       fortellingMarkorerRef.current.set(f.navn, m);
     }
@@ -323,6 +291,13 @@ export default function Kart(props: Props) {
     const tid = setTimeout(() => vis(ruteRef.current?.getBounds() ?? VEIERLAND), 320);
     return () => clearTimeout(tid);
   }, [props.bunn]);
+
+  // Det valgte stedet eller fortellingen flyttes fram over kortet nederst
+  const { fokus } = props;
+  useEffect(() => {
+    if (!fokus) return;
+    kartRef.current?.panInside(fokus, { paddingTopLeft: [30, 110], paddingBottomRight: [30, props.bunn + 30] });
+  }, [fokus?.[0], fokus?.[1], props.bunn]);
 
   // På tur følger kartet deg
   useEffect(() => {
@@ -384,24 +359,6 @@ export default function Kart(props: Props) {
         <strong>Veierland</strong>
         <span>Turer på øya</span>
       </div>
-      {folger?.fortelling && (
-        <div className="fortelling-kort" key={folger.fortelling.navn}>
-          {folger.lukkFortelling && (
-            <button className="lukk" onClick={folger.lukkFortelling} title="Lukk" aria-label="Lukk fortellingen">
-              <Ikon id="lukk" storrelse={20} />
-            </button>
-          )}
-          <strong>
-            <Ikon id="fortelling" storrelse={18} /> {folger.fortelling.navn}
-          </strong>
-          {folger.fortelling.bilde && <BildeMedKreditt bilde={folger.fortelling.bilde} alt={folger.fortelling.navn} />}
-          <p>{folger.fortelling.tekst}</p>
-          <div className="kort-fot">
-            <LesOppKnapp fortelling={folger.fortelling} leserNa={folger.leserOpp} />
-            {folger.funn && <span className="funn">{folger.funn}</span>}
-          </div>
-        </div>
-      )}
       {folger && (
         <div className={folger.varsel ? 'statuslinje varsel' : 'statuslinje'}>
           <span>{folger.status}</span>
