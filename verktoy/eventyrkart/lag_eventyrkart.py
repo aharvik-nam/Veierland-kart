@@ -417,6 +417,27 @@ for y in range(0, H, 7):
         else:
             x += 6
 
+# ---------- Åpent hav: spredte bølgestreker, glissere jo lenger fra øya ----------
+fra_oya = ndi.distance_transform_edt(~hovedoy)
+HAVPAPIR = np.array([236, 226, 200], float)
+# utzoomet må strekene være lengre og bredere for å synes
+HV = dict(rad=40, lengde=(40, 90), bredde=4.5, luke=(60, 170), styrke=0.8) if ENKEL else dict(rad=17, lengde=(14, 32), bredde=1.8, luke=(20, 70), styrke=0.8)
+for y in range(4, H, HV['rad']):
+    x = random.uniform(0, 40)
+    while x < W:
+        i_, j_ = int(y), int(x)
+        d0, dh = avst[i_, j_], fra_oya[i_, j_]
+        if d0 > 40 and not fritt[i_, j_] and random.random() < 0.55 * math.exp(-dh / 520):
+            lengde = random.uniform(*HV['lengde'])
+            if avst[i_, min(W - 1, int(x + lengde))] > 30:
+                styrke = HV['styrke'] * (0.45 + 0.55 * math.exp(-dh / 600))
+                farge = tuple(int(v) for v in np.array(SEPIA) * styrke + HAVPAPIR * (1 - styrke))
+                bue = random.uniform(-1.2, 1.2)
+                dr.strek([(x, y), (x + lengde / 2, y + bue * HV['bredde']), (x + lengde, y)], (*farge, 255), HV['bredde'], ujevn=0.8)
+            x += lengde + random.uniform(*HV['luke'])
+        else:
+            x += random.uniform(18, 46)
+
 # ---------- Naboland: bare omriss og tett, svak skravur ----------
 merk_nabo, _ = ndi.label(naboland)
 for sl in ndi.find_objects(merk_nabo):
@@ -824,6 +845,10 @@ if FLISER:
     kantavst = np.minimum(np.minimum(xx_, Ws - 1 - xx_), np.minimum(yy_, Hs - 1 - yy_)) / S
     # Kanten blir gjennomsiktig, så kartet glir over i papiret bak i appen uten en synlig firkant
     fade = np.clip(kantavst / 380, 0, 1) ** 1.6
+    # Rundt øya: alt blekner ut mot papiret, så Veierland ligger alene på arket
+    rundt = np.clip(1 - (fra_oya - 150) / 650, 0, 1) ** 1.6
+    rundt = np.asarray(Image.fromarray((ndi.gaussian_filter(rundt, 20) * 255).astype(np.uint8)).resize((Ws, Hs), Image.BILINEAR)) / 255
+    fade = np.minimum(fade, rundt)
     stor = np.dstack([stor, (fade * 255).astype(np.uint8)])
     stor = Image.fromarray(stor, 'RGBA')
     # Utzoomet blir skygger, trær og streker for mange og for mørke: alt unntatt kystlinja
