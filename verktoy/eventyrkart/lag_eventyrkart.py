@@ -17,6 +17,8 @@
 #   ENKEL=1 FLISER_ZOOM=12-14 ...               enkel utgave til de utzoomede nivåene
 #   FIN=1 FLISER_ZOOM=15-18 ...                 fin utgave til de innzoomede nivåene (4x oppløsning,
 #                                               tekstur i trærne, alle hus, steiner og gresstuster)
+#   LAG=1 ...                                   trær og hus (med brygger) som egne gjennomsiktige kartbiter
+#                                               i FLISER_UT-traer og FLISER_UT-hus, så de kan slås av i appen
 import base64, json, math, os, random, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -137,11 +139,29 @@ S = 4 if FIN else 3
 ENKEL = os.environ.get('ENKEL') == '1'
 T = 1.3 if ENKEL else 1.0  # trærnes størrelse og avstand
 
+class Fler:
+    """Tegner det samme på flere bilder samtidig: et lag tegnes på svart og hvitt bakgrunn,
+    så farge og gjennomsiktighet kan regnes ut etterpå."""
+    def __init__(self, *tegnere):
+        self.tegnere = tegnere
+
+    def __getattr__(self, navn):
+        def kall(*a, **k):
+            svar = [getattr(t, navn)(*a, **k) for t in self.tegnere]
+            return svar[0]
+        return kall
+
+
 class Penn:
     """Samme grensesnitt som ImageDraw, men koordinater i 1x og streker som ser håndtegnet ut:
     variabel tykkelse, spisse ender og en myk, ujevn bølgning."""
     def __init__(self, bilde_):
         self.d = ImageDraw.Draw(bilde_, 'RGBA')
+        self.mal = {'grunn': self.d}
+
+    def til(self, navn):
+        """Bytt hvilket lag det tegnes på (bare med LAG=1; ellers tegnes alt på grunnkartet)."""
+        self.d = self.mal.get(navn, self.mal['grunn'])
 
     @staticmethod
     def _farge(f):
@@ -378,6 +398,14 @@ lasur(lys[..., None], (255, 251, 236), 1)
 
 img = Image.fromarray(np.clip(bilde, 0, 255).astype(np.uint8)).resize((W * S, H * S), Image.BICUBIC).convert('RGB' if FIN else 'RGBA')
 dr = Penn(img)
+# LAG=1: trær og hus (med brygger) tegnes som egne gjennomsiktige lag, så de kan slås av i appen
+LAG = FLISER and os.environ.get('LAG') == '1'
+LAGBILDER = {}
+if LAG:
+    for navn_ in ('traer', 'hus'):
+        svart_ = Image.new('RGB', img.size, (0, 0, 0)); hvit_ = Image.new('RGB', img.size, (255, 255, 255))
+        LAGBILDER[navn_] = (svart_, hvit_)
+        dr.mal[navn_] = Fler(ImageDraw.Draw(svart_, 'RGBA'), ImageDraw.Draw(hvit_, 'RGBA'))
 
 def biter(xs_, ys_, ok):
     """Del en prøvd linje i sammenhengende biter der ok er sann."""
@@ -667,10 +695,12 @@ def skyggefarge(farge, x, y):
     sk = skygge[min(H - 1, max(0, int(y - 10))), min(W - 1, max(0, int(x)))]
     f_ = 1 - 0.42 * float(np.clip((0.82 - sk) * 1.8, 0, 1))
     return (int(farge[0] * f_), int(farge[1] * f_), int(farge[2] * (f_ - 0.04)), 255)
+dr.til('traer')
 for x, y, s, k in traer:
     LOV, BAR = skyggefarge((222, 220, 184), x, y), skyggefarge((206, 208, 168), x, y)
     (bartre if random.random() < (0.75 if k > 0.9 else 0.3) else lovtre)(x, y, s)
 
+dr.til('hus')
 # ---------- Hus: bare ved gårdene, uten røde tak ----------
 merket, _ = ndi.label(morphology.binary_opening(hus & hovedoy, morphology.disk(1)))
 GRENDER = [px(59.1645, 10.3440), px(59.1634, 10.3525), px(59.1556, 10.3535), px(59.1511, 10.3460), px(59.1453, 10.3641)]
@@ -709,6 +739,7 @@ for sl in ([] if ENKEL or FIN else ndi.find_objects(merket)):
         continue
     tegn_hus(xc, yc, 8)
 
+dr.til('grunn')
 if FIN:
     # ---------- Steiner i strandkanten og gresstuster på de åpne flatene ----------
     inn_ = ndi.distance_transform_edt(land)
@@ -740,6 +771,7 @@ for c in measure.find_contours(avstand_ut, 9):
     if len(c) < 30:
         continue
     dr.strek([(p[1], p[0]) for p in c[::2]], (*SEPIA, 150), 1.2, lukket=True, ujevn=1.0)
+dr.til('hus')
 if FIN:
     # ---------- Brygger: trebrygger med planker, der Kartverket har dem ----------
     lab_, n_ = ndi.label(brygge17)
@@ -770,6 +802,7 @@ if FIN:
             for px_, py_ in biter(bx_, by_, ok):
                 if len(px_) >= 2:
                     dr.strek([((x0_ + px_[0]) / 2, (y0_ + py_[0]) / 2), ((x0_ + px_[-1]) / 2, (y0_ + py_[-1]) / 2)], (*BLEKK, 150), 0.5, spiss=False, ujevn=0.2)
+dr.til('grunn')
 # ---------- Symboler for stedene ----------
 def kirke(x, y):
     s = 1.6
@@ -849,8 +882,21 @@ if FLISER:
     rundt = np.clip(1 - (fra_oya - 150) / 650, 0, 1) ** 1.6
     rundt = np.asarray(Image.fromarray((ndi.gaussian_filter(rundt, 20) * 255).astype(np.uint8)).resize((Ws, Hs), Image.BILINEAR)) / 255
     fade = np.minimum(fade, rundt)
-    stor = np.dstack([stor, (fade * 255).astype(np.uint8)])
-    stor = Image.fromarray(stor, 'RGBA')
+    fade8 = (fade * 255).astype(np.uint8)
+    del fade, kantavst, rundt
+    stor = Image.fromarray(np.dstack([stor, fade8]), 'RGBA')
+
+    def matte(svart_, hvit_):
+        """Farge og gjennomsiktighet fra samme lag tegnet på svart og på hvitt."""
+        sv, hv = np.asarray(svart_), np.asarray(hvit_)
+        ut_ = np.empty((Hs, Ws, 4), np.uint8)
+        for y0 in range(0, Hs, 1024):
+            b_ = sv[y0:y0 + 1024].astype(np.float32); h_ = hv[y0:y0 + 1024].astype(np.float32)
+            a_ = np.clip(1 - (h_ - b_).mean(axis=2) / 255, 0, 1)
+            ut_[y0:y0 + 1024, :, :3] = np.clip(b_ / np.maximum(a_, 1e-3)[..., None], 0, 255).astype(np.uint8)
+            ut_[y0:y0 + 1024, :, 3] = (a_ * fade8[y0:y0 + 1024] + 0.5).astype(np.uint8)
+        return Image.fromarray(ut_, 'RGBA')
+    LAGUT = [('', stor)] + [('-' + n, (n, LAGBILDER[n])) for n in LAGBILDER]
     # Utzoomet blir skygger, trær og streker for mange og for mørke: alt unntatt kystlinja
     # blekes mot papiret, mest på de laveste nivåene. Kystlinja står like skarp.
     DEMP = {12: 0.42, 13: 0.34, 14: 0.24, 15: 0.08} if os.environ.get('DEMP') == '1' else {}
@@ -863,31 +909,34 @@ if FLISER:
     landmaske_ = Image.fromarray((ndi.gaussian_filter(land.astype(float), 3) * 255).astype(np.uint8))
     antall_ = 0
     z0_, z1_ = (int(v) for v in os.environ.get('FLISER_ZOOM', '12-17').split('-'))
-    for z in range(z0_, z1_ + 1):
-        f_ = 2 ** (z - 16)
-        w_, h_ = round(W * f_), round(H * f_)
-        bilde_z = stor.resize((w_, h_), Image.LANCZOS)
-        if DEMP.get(z):
-            a_ = np.asarray(bilde_z).astype(np.float32)
-            m_ = np.asarray(dempmaske.resize((w_, h_), Image.BILINEAR)).astype(np.float32)[..., None] / 255 * DEMP[z]
-            a_[..., :3] = a_[..., :3] * (1 - m_) + PAPIRTONE * m_
-            # utzoomet er landet nesten sort-hvitt, som en gravering; fargen kommer tilbake innover
-            lum_ = a_[..., :3].mean(axis=2, keepdims=True)
-            l_ = np.asarray(landmaske_.resize((w_, h_), Image.BILINEAR)).astype(np.float32)[..., None] / 255
-            a_[..., :3] = lum_ + (a_[..., :3] - lum_) * (1 - GRAA[z] * l_)
-            bilde_z = Image.fromarray(np.clip(a_, 0, 255).astype(np.uint8), 'RGBA')
-        ox, oy = X0 * 256 * f_, Y0 * 256 * f_
-        tx0, ty0 = math.floor(ox / 256), math.floor(oy / 256)
-        tx1, ty1 = math.ceil((ox + w_) / 256), math.ceil((oy + h_) / 256)
-        lerret = Image.new('RGBA', ((tx1 - tx0) * 256, (ty1 - ty0) * 256), (*BAK, 0))
-        lerret.paste(bilde_z, (round(ox - tx0 * 256), round(oy - ty0 * 256)))
-        for tx in range(tx0, tx1):
-            os.makedirs(f'{UT}/{z}/{tx}', exist_ok=True)
-            for ty in range(ty0, ty1):
-                bit = lerret.crop(((tx - tx0) * 256, (ty - ty0) * 256, (tx - tx0 + 1) * 256, (ty - ty0 + 1) * 256))
-                bit.save(f'{UT}/{z}/{tx}/{ty}.webp', quality=80, method=6)
-                antall_ += 1
-        print('zoom', z, tx0, ty0, tx1 - 1, ty1 - 1)
+    for endelse, stor in LAGUT:
+        if isinstance(stor, tuple):
+            stor = matte(*stor[1])
+        for z in range(z0_, z1_ + 1):
+            f_ = 2 ** (z - 16)
+            w_, h_ = round(W * f_), round(H * f_)
+            bilde_z = stor.resize((w_, h_), Image.LANCZOS)
+            if DEMP.get(z):
+                a_ = np.asarray(bilde_z).astype(np.float32)
+                m_ = np.asarray(dempmaske.resize((w_, h_), Image.BILINEAR)).astype(np.float32)[..., None] / 255 * DEMP[z]
+                a_[..., :3] = a_[..., :3] * (1 - m_) + PAPIRTONE * m_
+                # utzoomet er landet nesten sort-hvitt, som en gravering; fargen kommer tilbake innover
+                lum_ = a_[..., :3].mean(axis=2, keepdims=True)
+                l_ = np.asarray(landmaske_.resize((w_, h_), Image.BILINEAR)).astype(np.float32)[..., None] / 255
+                a_[..., :3] = lum_ + (a_[..., :3] - lum_) * (1 - GRAA[z] * l_)
+                bilde_z = Image.fromarray(np.clip(a_, 0, 255).astype(np.uint8), 'RGBA')
+            ox, oy = X0 * 256 * f_, Y0 * 256 * f_
+            tx0, ty0 = math.floor(ox / 256), math.floor(oy / 256)
+            tx1, ty1 = math.ceil((ox + w_) / 256), math.ceil((oy + h_) / 256)
+            lerret = Image.new('RGBA', ((tx1 - tx0) * 256, (ty1 - ty0) * 256), (*BAK, 0))
+            lerret.paste(bilde_z, (round(ox - tx0 * 256), round(oy - ty0 * 256)))
+            for tx in range(tx0, tx1):
+                os.makedirs(f'{UT}{endelse}/{z}/{tx}', exist_ok=True)
+                for ty in range(ty0, ty1):
+                    bit = lerret.crop(((tx - tx0) * 256, (ty - ty0) * 256, (tx - tx0 + 1) * 256, (ty - ty0 + 1) * 256))
+                    bit.save(f'{UT}{endelse}/{z}/{tx}/{ty}.webp', quality=80, method=6)
+                    antall_ += 1
+            print('zoom', z, tx0, ty0, tx1 - 1, ty1 - 1)
     print('ferdig', antall_, 'kartbiter')
     sys.exit(0)
 

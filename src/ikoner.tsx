@@ -21,7 +21,8 @@ export type IkonId =
   | 'angre'
   | 'sikte'
   | 'gaende'
-  | 'tilbake';
+  | 'tilbake'
+  | 'lag';
 
 const tegning: Record<IkonId, string> = {
   // Søylebygning
@@ -63,6 +64,8 @@ const tegning: Record<IkonId, string> = {
   gaende: 'M13 5a1.6 1.6 0 1 0 0-.01M12.5 8 10 13l3 2.5 1 5M10 13l-2 7.5M11.5 9.5 8 11M12.5 8l3.5 3.5',
   // Pil til venstre
   tilbake: 'M19 12H5M11 6l-6 6 6 6',
+  // Kartlag: tre ark oppå hverandre
+  lag: 'M12 4 3 8.5l9 4.5 9-4.5zM3 12.5l9 4.5 9-4.5M3 16.5l9 4.5 9-4.5',
 };
 
 const omriss = tegnet as Partial<Record<IkonId, string>>;

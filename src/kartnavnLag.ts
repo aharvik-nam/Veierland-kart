@@ -21,8 +21,9 @@ function lagIkon(n: Kartnavn): L.DivIcon {
  * Stedsnavnene ligger som et eget lag over kartbitene, under markørene.
  * De dukker opp etter hvert som man zoomer inn.
  */
-export function leggTilKartnavn(kart: L.Map): void {
-  kart.createPane('kartnavn').style.zIndex = '450';
+export function leggTilKartnavn(kart: L.Map): HTMLElement {
+  const rute = kart.createPane('kartnavn');
+  rute.style.zIndex = '450';
   const lag = L.layerGroup().addTo(kart);
   const markorer = new Map(
     kartnavn.map((n) => [
@@ -39,4 +40,5 @@ export function leggTilKartnavn(kart: L.Map): void {
   };
   kart.on('zoomend', oppdater);
   oppdater();
+  return rute;
 }

@@ -14,6 +14,7 @@ import { bildeHtml } from './bilder';
 import { Ikon, ikonHtml } from './ikoner';
 import Kompass from './Kompass';
 import { leggTilKartnavn } from './kartnavnLag';
+import { KARTLAG, lagreKartlag, lesKartlag, type KartlagId } from './kartlag';
 import type { Fortelling, Underveis } from './fortellinger';
 import type { LatLng } from './veinett';
 
@@ -114,17 +115,27 @@ export default function Kart(props: Props) {
     L.control.zoom({ position: 'topright' }).addTo(kart);
     L.control.scale({ position: 'topright', imperial: false, maxWidth: 110 }).addTo(kart);
 
-    // Eventyrkartet: vårt eget tegnede kart over øya, laget med verktoy/eventyrkart.
-    // Bitene finnes for zoom 12–17 og forstørres ved zoom 18. Stedsnavnene ligger som eget lag.
-    L.tileLayer('/eventyrkart/{z}/{x}/{y}.webp', {
-      minZoom: 12,
-      maxNativeZoom: 18,
-      maxZoom: 18,
-      bounds: EVENTYRKART,
-      attribution: 'Tegnet etter &copy; <a href="https://www.kartverket.no/">Kartverket</a>',
-    }).addTo(kart);
+    // Eventyrkartet: vårt eget tegnede kart over øya, laget med verktoy/eventyrkart, for zoom 12–18.
+    // Grunnkartet ligger nederst; trærne og husene er egne gjennomsiktige lag oppå, og
+    // stedsnavnene et eget lag, så de kan slås av og på.
+    const fliser = (mappe: string, attribution?: string) =>
+      L.tileLayer(`/${mappe}/{z}/{x}/{y}.webp`, { minZoom: 12, maxNativeZoom: 18, maxZoom: 18, bounds: EVENTYRKART, attribution });
+    fliser('eventyrkart', 'Tegnet etter &copy; <a href="https://www.kartverket.no/">Kartverket</a>').addTo(kart);
     kart.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
-    leggTilKartnavn(kart);
+    const navnerute = leggTilKartnavn(kart);
+    const valg = lesKartlag();
+    const lagFliser = { traer: fliser('eventyrkart-traer'), hus: fliser('eventyrkart-hus') };
+    const vis = (id: KartlagId, pa: boolean) => {
+      if (id === 'navn') navnerute.style.display = pa ? '' : 'none';
+      else if (pa) lagFliser[id].addTo(kart);
+      else lagFliser[id].remove();
+    };
+    for (const { id } of KARTLAG) vis(id, valg[id]);
+    lagKartlagknapp(valg, (id, pa) => {
+      valg[id] = pa;
+      vis(id, pa);
+      lagreKartlag(valg);
+    }).addTo(kart);
 
     const turLag = L.layerGroup();
     for (const tur of turer) {
@@ -517,4 +528,39 @@ function tegnInn(linje: L.Polyline) {
   }, 350);
   const slutt = setTimeout(ferdig, 2000);
   linje.once('remove', ferdig);
+}
+
+/** Knappen i kartet som slår lagene av og på: et ark med avkrysning for hvert lag */
+function lagKartlagknapp(valg: Record<KartlagId, boolean>, endre: (id: KartlagId, pa: boolean) => void): L.Control {
+  const Kontroll = L.Control.extend({
+    onAdd() {
+      const boks = L.DomUtil.create('div', 'kartlag leaflet-control');
+      const knapp = L.DomUtil.create('button', 'kartlag-knapp', boks);
+      knapp.type = 'button';
+      knapp.title = 'Vis og skjul i kartet';
+      knapp.setAttribute('aria-label', 'Vis og skjul i kartet');
+      knapp.setAttribute('aria-expanded', 'false');
+      knapp.innerHTML = ikonHtml('lag', 22);
+      const ark = L.DomUtil.create('fieldset', 'kartlag-ark', boks);
+      ark.hidden = true;
+      const tittel = L.DomUtil.create('legend', '', ark);
+      tittel.textContent = 'Vis i kartet';
+      for (const { id, navn } of KARTLAG) {
+        const rad = L.DomUtil.create('label', 'kartlag-valg', ark);
+        const boksen = L.DomUtil.create('input', '', rad) as HTMLInputElement;
+        boksen.type = 'checkbox';
+        boksen.checked = valg[id];
+        boksen.onchange = () => endre(id, boksen.checked);
+        rad.append(navn);
+      }
+      knapp.onclick = () => {
+        ark.hidden = !ark.hidden;
+        knapp.setAttribute('aria-expanded', String(!ark.hidden));
+      };
+      L.DomEvent.disableClickPropagation(boks);
+      L.DomEvent.disableScrollPropagation(boks);
+      return boks;
+    },
+  });
+  return new Kontroll({ position: 'topright' });
 }
