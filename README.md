@@ -9,7 +9,7 @@ Et tegnet kart over Veierland. Trykk på et sted, og appen viser veien dit til f
 - **Avhuking:** målet hukes av i kartet når dere kommer fram, og haken huskes resten av dagen.
 - **Funn:** fortellingene dere går forbi på tur, telles som funn («Funn 3 av 14»). Funne fortellinger blir røde i kartet, og huskes resten av dagen.
 - **Les opp:** hver fortelling har en «Les opp»-knapp i kortet. Stemmen er telefonens egen; norsk stemme brukes når telefonen har en.
-- **Hjemskjerm:** appen kan legges på hjemskjermen og åpnes da i fullskjerm som en vanlig app. Appen viser et tips om hvordan (iPhone: Del → «Legg til på Hjem-skjerm»; Android: «Legg til»-knapp).
+- **Hjemskjerm:** appen kan legges på hjemskjermen og åpnes da i fullskjerm som en vanlig app.
 - Hold fingeren på kartet (eller høyreklikk) for å se koordinatene til et punkt.
 
 Ordene appen bruker står i [GLOSSARY.md](GLOSSARY.md).
@@ -40,7 +40,6 @@ npm run build    # lager ferdig versjon i dist/
 | `src/ikoner.tsx`, `src/Kompass.tsx` | Ikonene og kompassrosa, tegnet som SVG |
 | `src/style.css` | Utseendet (se [DESIGN.md](DESIGN.md)) |
 | `src/opplesning.ts` | Leser fortellinger høyt med telefonens talestemme |
-| `src/brukHjemskjerm.ts` | Tipset om å legge appen på hjemskjermen |
 | `public/` | Appikon og `manifest.webmanifest` for hjemskjermen |
 | `src/App.tsx`, `src/Kart.tsx` | Skjermbildene |
 | `src/data/steder.json` | **Alle steder.** Legg til nye her |

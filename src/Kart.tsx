@@ -163,6 +163,14 @@ export default function Kart(props: Props) {
     // Fortellingene vises først når man har zoomet inn, så kartet ikke blir fullt
     const zoomKlasse = () => kart.getContainer().classList.toggle('langt-ute', kart.getZoom() < 14.5);
     kart.on('zoomend', zoomKlasse);
+    // Øyas navn står på kartet når man ser hele øya, og blekner bort når man zoomer inn
+    const startZoom = kart.getZoom();
+    const tittel = () => {
+      const synlig = Math.min(1, Math.max(0, 1 - (kart.getZoom() - startZoom - 0.25) / 1.25));
+      kart.getContainer().parentElement?.style.setProperty('--tittel-synlig', String(synlig));
+    };
+    kart.on('zoom', tittel);
+    tittel();
     // Trykk på kartet utenfor markørene lukker kortet nederst
     kart.on('click', () => sist.current.velg(null));
     zoomKlasse();
@@ -297,7 +305,7 @@ export default function Kart(props: Props) {
   useEffect(() => {
     if (!fokus) return;
     kartRef.current?.panInside(fokus, { paddingTopLeft: [30, 110], paddingBottomRight: [30, props.bunn + 30] });
-  }, [fokus?.[0], fokus?.[1], props.bunn]);
+  }, [fokus?.[0], fokus?.[1]]);
 
   // På tur følger kartet deg
   useEffect(() => {

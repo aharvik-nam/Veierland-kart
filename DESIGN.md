@@ -161,7 +161,9 @@ Rette, trykte former. Rammer og kort har nesten skarpe hjørner (4px); knapper 8
 
 **Gå hit og Start.** Hovedhandlingen: sinober med lyst pergament, 50px høy, 8px hjørner, gående-ikon foran teksten. Mørkere sinober ved hover; trykkes inn (scale 0.97).
 
-**Kort (sted og fortelling).** Kortet vises i stripa nederst, aldri som en boble over kartet: stripa vokser opp til kortet når man trykker på et sted eller en fortelling, og kartet flytter punktet over det. Typelinje, tittel i EB Garamond, bilde med blekkramme og svakt sepiaskjær, og teksten. Kortet er høyst 64 % av skjermen; teksten ruller, og knappen («Gå hit», eller «Les opp» og «Funn x av y») står fast nederst. Fortellinger som dukker opp på tur, kommer i det samme kortet. Lukkes med krysset eller ved å trykke på kartet.
+**Kort (sted og fortelling).** Kortet vises i stripa nederst, aldri som en boble over kartet: stripa vokser opp til kortet når man trykker på et sted eller en fortelling, og kartet flytter punktet over det. Typelinje, tittel i EB Garamond, og teksten. Kortene viser ikke bilder foreløpig. Bildene som finnes, er blekktegninger i kartets stil (vannfarge, skravur i skyggene og blekkstrek langs de tydelige formene), laget fra fotoene med `verktoy/tegninger/tegn_bilder.py`. De blekner ut i papiret og har ingen ramme. Krediteringen er «Tegnet etter foto av …» med lisensen. Kortet kommer lite opp, med typelinje, navn og knappen («Gå hit», eller «Les opp» og «Funn x av y»), så kartet er synlig. Et håndtak øverst viser at det kan dras: drar man det opp (eller trykker på det), kommer teksten, høyst 55 % av skjermen, og teksten ruller. Drar man et lite kort ned, lukkes det. Fortellinger som dukker opp på tur, kommer i det samme kortet. Lukkes med krysset, ved å dra det ned eller ved å trykke på kartet.
+
+**Øyas navn** står øverst på kartet når man ser hele øya, og blekner bort når man zoomer inn, så det ikke dekker kartet.
 
 **Kartusj.** Øyas navn øverst til venstre, skrevet rett på kartet uten boks: en myk papirtone bak og en kalligrafisk sving (`public/ramme/sving.svg`) under navnet. Skjules på tur, når kartet trenger plassen.
 

@@ -12,18 +12,9 @@ export type Bilde = {
   kilde?: string;
 };
 
-export const bildeUrl = (b: Bilde) => `${import.meta.env.BASE_URL}bilder/${b.fil}`;
+/** Bildene vises som blekktegninger i kartets stil, laget fra fotoet med
+ * verktoy/tegninger/tegn_bilder.py og lagt i public/bilder/tegnet/ */
+export const bildeUrl = (b: Bilde) => `${import.meta.env.BASE_URL}bilder/tegnet/${b.fil.replace(/\.\w+$/, '.webp')}`;
 
-/** «Foto: Ola Nordmann · CC BY-SA 4.0» */
-export const kreditt = (b: Bilde) => `Foto: ${b.fotograf}${b.lisens ? ` · ${b.lisens}` : ''}`;
-
-const vask = (t: string) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-
-/** Bildet med kreditt, som HTML for kortene i kartet */
-export function bildeHtml(b: Bilde, alt: string) {
-  const tekst = vask(kreditt(b));
-  return (
-    `<figure class="bilde"><img src="${vask(bildeUrl(b))}" alt="${vask(alt)}" loading="lazy">` +
-    `<figcaption>${b.kilde ? `<a href="${vask(b.kilde)}" target="_blank" rel="noreferrer">${tekst}</a>` : tekst}</figcaption></figure>`
-  );
-}
+/** «Tegnet etter foto av Ola Nordmann · CC BY-SA 4.0». Tegningen er en bearbeidelse av fotoet. */
+export const kreditt = (b: Bilde) => `Tegnet etter foto av ${b.fotograf}${b.lisens ? ` · ${b.lisens}` : ''}`;

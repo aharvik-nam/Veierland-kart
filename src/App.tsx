@@ -8,7 +8,6 @@ import { brukPaTur } from './brukPaTur';
 import { UTENFOR_RUTEN } from './paTur';
 import { avstandTekst, km, varighet } from './format';
 import { brukBesokt, brukFunn } from './besokt';
-import { brukHjemskjerm } from './brukHjemskjerm';
 import { Ikon } from './ikoner';
 import type { LatLng } from './veinett';
 import {
@@ -34,7 +33,6 @@ export default function App() {
   const rute = gatur?.rute ?? null;
   const mal = rute?.stopp[0]?.sted ?? null;
   const underveis = useMemo(() => (rute ? fortellingerLangs(rute) : []), [rute]);
-  const hjemskjerm = brukHjemskjerm();
 
   // Stripa nederst: høyden dens holder kartets knapper og ruten fri
   const stripeRef = useRef<HTMLElement>(null);
@@ -199,31 +197,10 @@ export default function App() {
     </div>
   );
 
-  // Stripa uten kort: tips, eller målet med lengde og tid
+  // Stripa uten kort: tipset, eller målet med lengde og tid
   function stripeInnhold() {
     return (
       <>
-        {hjemskjerm.vis && !gatur && (
-          <div className="hjemskjerm-tips">
-            <button className="lukk" onClick={hjemskjerm.skjul} aria-label="Ikke vis igjen" title="Ikke vis igjen">
-              <Ikon id="lukk" storrelse={20} />
-            </button>
-            <strong>Legg Veierland på hjemskjermen</strong>
-            {hjemskjerm.installer ? (
-              <>
-                <p>Da åpnes den som en vanlig app, i fullskjerm.</p>
-                <button className="legg-til" onClick={hjemskjerm.installer}>
-                  Legg til
-                </button>
-              </>
-            ) : (
-              <p>
-                Trykk på Del-knappen <Ikon id="del" storrelse={16} /> i Safari og velg «Legg til på
-                Hjem-skjerm». Da åpnes den som en vanlig app, i fullskjerm.
-              </p>
-            )}
-          </div>
-        )}
         {finner ? (
           <p className="stripe-tips" role="status">
             Finner veien til {finner} …
