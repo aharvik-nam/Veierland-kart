@@ -1,31 +1,36 @@
-// Lagene på eventyrkartet som kan slås av og på: trærne og husene er egne gjennomsiktige
-// kartbiter oppå grunnkartet (verktoy/eventyrkart med LAG=1), stedsnavnene et eget lag.
-// Valget huskes i nettleseren.
+// Lagene på eventyrkartet som kan endres: skogen kan vises som tegnede trær, som grønn
+// skogbunn eller ikke i det hele tatt; husene og stedsnavnene kan slås av og på. Trærne,
+// skogbunnen og husene er egne gjennomsiktige kartbiter oppå grunnkartet (verktoy/eventyrkart
+// med LAG=1), stedsnavnene et eget lag. Valget huskes i nettleseren.
 
-export type KartlagId = 'traer' | 'hus' | 'navn';
-export type Kartlagvalg = Record<KartlagId, boolean>;
+export type Skogvisning = 'traer' | 'gronn' | 'av';
+export type Kartlagvalg = { skog: Skogvisning; hus: boolean; navn: boolean };
 
-export const KARTLAG: { id: KartlagId; navn: string }[] = [
-  { id: 'traer', navn: 'Trær' },
+export const SKOGVALG: { id: Skogvisning; navn: string }[] = [
+  { id: 'traer', navn: 'Tegnede trær' },
+  { id: 'gronn', navn: 'Grønn skogbunn' },
+  { id: 'av', navn: 'Av' },
+];
+
+export const AVKRYSNING: { id: 'hus' | 'navn'; navn: string }[] = [
   { id: 'hus', navn: 'Hus og brygger' },
   { id: 'navn', navn: 'Stedsnavn' },
 ];
 
 const NOKKEL = 'veierland.kartlag';
-const ALLE_PA: Kartlagvalg = { traer: true, hus: true, navn: true };
+const STANDARD: Kartlagvalg = { skog: 'traer', hus: true, navn: true };
 
-/** Valget fra lagringen; alt er på hvis ingenting er lagret eller lagringen er ødelagt */
+/** Valget fra lagringen; standard hvis ingenting er lagret eller lagringen er ødelagt */
 export function tolkKartlag(lagret: string | null): Kartlagvalg {
-  if (!lagret) return { ...ALLE_PA };
+  if (!lagret) return { ...STANDARD };
   try {
-    const v = JSON.parse(lagret) as Partial<Record<KartlagId, unknown>>;
-    return {
-      traer: v.traer !== false,
-      hus: v.hus !== false,
-      navn: v.navn !== false,
-    };
+    const v = JSON.parse(lagret) as Record<string, unknown>;
+    // Eldre lagring hadde bare av/på for trærne
+    const skog: Skogvisning =
+      v.skog === 'traer' || v.skog === 'gronn' || v.skog === 'av' ? v.skog : v.traer === false ? 'av' : 'traer';
+    return { skog, hus: v.hus !== false, navn: v.navn !== false };
   } catch {
-    return { ...ALLE_PA };
+    return { ...STANDARD };
   }
 }
 
@@ -33,7 +38,7 @@ export function lesKartlag(): Kartlagvalg {
   try {
     return tolkKartlag(localStorage.getItem(NOKKEL));
   } catch {
-    return { ...ALLE_PA };
+    return { ...STANDARD };
   }
 }
 

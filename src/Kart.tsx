@@ -14,7 +14,7 @@ import { bildeHtml } from './bilder';
 import { Ikon, ikonHtml } from './ikoner';
 import Kompass from './Kompass';
 import { leggTilKartnavn } from './kartnavnLag';
-import { KARTLAG, lagreKartlag, lesKartlag, type KartlagId } from './kartlag';
+import { AVKRYSNING, SKOGVALG, lagreKartlag, lesKartlag, type Kartlagvalg } from './kartlag';
 import type { Fortelling, Underveis } from './fortellinger';
 import type { LatLng } from './veinett';
 
@@ -118,23 +118,31 @@ export default function Kart(props: Props) {
     // Eventyrkartet: vårt eget tegnede kart over øya, laget med verktoy/eventyrkart, for zoom 12–18.
     // Grunnkartet ligger nederst; trærne og husene er egne gjennomsiktige lag oppå, og
     // stedsnavnene et eget lag, så de kan slås av og på.
-    const fliser = (mappe: string, attribution?: string) =>
-      L.tileLayer(`/${mappe}/{z}/{x}/{y}.webp`, { minZoom: 12, maxNativeZoom: 18, maxZoom: 18, bounds: EVENTYRKART, attribution });
-    fliser('eventyrkart', 'Tegnet etter &copy; <a href="https://www.kartverket.no/">Kartverket</a>').addTo(kart);
+    // zIndex holder rekkefølgen fast: grunnkart, skogbunn, trær, hus
+    const fliser = (mappe: string, zIndex: number, attribution?: string, maxNativeZoom = 18) =>
+      L.tileLayer(`/${mappe}/{z}/{x}/{y}.webp`, { minZoom: 12, maxNativeZoom, maxZoom: 18, bounds: EVENTYRKART, zIndex, attribution });
+    fliser('eventyrkart', 1, 'Tegnet etter &copy; <a href="https://www.kartverket.no/">Kartverket</a>').addTo(kart);
     kart.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
     const navnerute = leggTilKartnavn(kart);
     const valg = lesKartlag();
-    const lagFliser = { traer: fliser('eventyrkart-traer'), hus: fliser('eventyrkart-hus') };
-    const vis = (id: KartlagId, pa: boolean) => {
-      if (id === 'navn') navnerute.style.display = pa ? '' : 'none';
-      else if (pa) lagFliser[id].addTo(kart);
-      else lagFliser[id].remove();
+    const lagFliser = {
+      // Skogbunnen er en myk flate: zoom 17 forstørres på zoom 18
+      gronn: fliser('eventyrkart-skog', 2, undefined, 17),
+      traer: fliser('eventyrkart-traer', 3),
+      hus: fliser('eventyrkart-hus', 4),
     };
-    for (const { id } of KARTLAG) vis(id, valg[id]);
-    lagKartlagknapp(valg, (id, pa) => {
-      valg[id] = pa;
-      vis(id, pa);
-      lagreKartlag(valg);
+    const bruk = (v: Kartlagvalg) => {
+      const pa = { traer: v.skog === 'traer', gronn: v.skog === 'gronn', hus: v.hus };
+      for (const id of ['gronn', 'traer', 'hus'] as const) {
+        if (pa[id]) lagFliser[id].addTo(kart);
+        else lagFliser[id].remove();
+      }
+      navnerute.style.display = v.navn ? '' : 'none';
+    };
+    bruk(valg);
+    lagKartlagknapp(valg, (ny) => {
+      bruk(ny);
+      lagreKartlag(ny);
     }).addTo(kart);
 
     const turLag = L.layerGroup();
@@ -530,8 +538,9 @@ function tegnInn(linje: L.Polyline) {
   linje.once('remove', ferdig);
 }
 
-/** Knappen i kartet som slår lagene av og på: et ark med avkrysning for hvert lag */
-function lagKartlagknapp(valg: Record<KartlagId, boolean>, endre: (id: KartlagId, pa: boolean) => void): L.Control {
+/** Knappen i kartet som endrer lagene: et ark med valg for skogen og avkrysning for hus og navn */
+function lagKartlagknapp(start: Kartlagvalg, endre: (valg: Kartlagvalg) => void): L.Control {
+  const valg = { ...start };
   const Kontroll = L.Control.extend({
     onAdd() {
       const boks = L.DomUtil.create('div', 'kartlag leaflet-control');
@@ -541,18 +550,39 @@ function lagKartlagknapp(valg: Record<KartlagId, boolean>, endre: (id: KartlagId
       knapp.setAttribute('aria-label', 'Vis og skjul i kartet');
       knapp.setAttribute('aria-expanded', 'false');
       knapp.innerHTML = ikonHtml('lag', 22);
-      const ark = L.DomUtil.create('fieldset', 'kartlag-ark', boks);
+      const ark = L.DomUtil.create('div', 'kartlag-ark', boks);
       ark.hidden = true;
-      const tittel = L.DomUtil.create('legend', '', ark);
-      tittel.textContent = 'Vis i kartet';
-      for (const { id, navn } of KARTLAG) {
-        const rad = L.DomUtil.create('label', 'kartlag-valg', ark);
+
+      const skog = L.DomUtil.create('fieldset', 'kartlag-gruppe', ark);
+      L.DomUtil.create('legend', '', skog).textContent = 'Skog';
+      for (const { id, navn } of SKOGVALG) {
+        const rad = L.DomUtil.create('label', 'kartlag-valg', skog);
+        const radio = L.DomUtil.create('input', '', rad) as HTMLInputElement;
+        radio.type = 'radio';
+        radio.name = 'kartlag-skog';
+        radio.checked = valg.skog === id;
+        radio.onchange = () => {
+          if (!radio.checked) return;
+          valg.skog = id;
+          endre({ ...valg });
+        };
+        rad.append(navn);
+      }
+
+      const vis = L.DomUtil.create('fieldset', 'kartlag-gruppe', ark);
+      L.DomUtil.create('legend', '', vis).textContent = 'Vis i kartet';
+      for (const { id, navn } of AVKRYSNING) {
+        const rad = L.DomUtil.create('label', 'kartlag-valg', vis);
         const boksen = L.DomUtil.create('input', '', rad) as HTMLInputElement;
         boksen.type = 'checkbox';
         boksen.checked = valg[id];
-        boksen.onchange = () => endre(id, boksen.checked);
+        boksen.onchange = () => {
+          valg[id] = boksen.checked;
+          endre({ ...valg });
+        };
         rad.append(navn);
       }
+
       knapp.onclick = () => {
         ark.hidden = !ark.hidden;
         knapp.setAttribute('aria-expanded', String(!ark.hidden));

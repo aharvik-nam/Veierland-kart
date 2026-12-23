@@ -19,6 +19,7 @@
 #                                               tekstur i trærne, alle hus, steiner og gresstuster)
 #   LAG=1 ...                                   trær og hus (med brygger) som egne gjennomsiktige kartbiter
 #                                               i FLISER_UT-traer og FLISER_UT-hus, så de kan slås av i appen
+#                                               og grønn skogbunn i FLISER_UT-skog (LAGNAVN=skog,hus,... velger lag)
 import base64, json, math, os, random, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -896,7 +897,30 @@ if FLISER:
             ut_[y0:y0 + 1024, :, :3] = np.clip(b_ / np.maximum(a_, 1e-3)[..., None], 0, 255).astype(np.uint8)
             ut_[y0:y0 + 1024, :, 3] = (a_ * fade8[y0:y0 + 1024] + 0.5).astype(np.uint8)
         return Image.fromarray(ut_, 'RGBA')
+    def skogbunn():
+        """Grønn skogbunn i stedet for tegnede trær: en mild vannfarge over skogen, sterkest der den
+        er tett, med papirkorn og litt mørkere kant der fargen samler seg når den tørker."""
+        skogflate = skog_m & ~veimaske
+        a_ = 0.30 * ndi.gaussian_filter(skogflate.astype(np.float32), 3) + 0.24 * ndi.gaussian_filter(skogtett.astype(np.float32), 4)
+        korn = ndi.gaussian_filter(np.random.randn(H, W).astype(np.float32), 1.2)
+        a_ *= (1 + 0.5 * korn / korn.std() * 0.36) * (1 + 0.12 * np.clip(klynge, -2, 2))
+        m_ = ndi.gaussian_filter(skogflate.astype(np.float32), 2.2)
+        kant = np.clip(1 - np.abs(m_ - 0.5) * 5, 0, 1) * 0.22 * (m_ > 0.05)
+        a_ = a_ * (1 - ndi.gaussian_filter(veimaske.astype(np.float32), 1)) + kant
+        a_ = np.clip(a_, 0, 0.62) * hovedoy
+        andel = np.clip(kant / np.maximum(a_, 1e-3), 0, 1)[..., None]
+        farge = np.array([122, 138, 84], np.float32) * (1 - andel) + np.array([86, 98, 58], np.float32) * andel
+        lag_ = np.dstack([farge, a_[..., None] * 255]).clip(0, 255).astype(np.uint8)
+        lag_ = np.asarray(Image.fromarray(lag_, 'RGBA').resize((Ws, Hs), Image.BILINEAR)).copy()
+        lag_[..., 3] = (lag_[..., 3].astype(np.uint16) * fade8 // 255).astype(np.uint8)
+        return Image.fromarray(lag_, 'RGBA')
     LAGUT = [('', stor)] + [('-' + n, (n, LAGBILDER[n])) for n in LAGBILDER]
+    if LAG:
+        LAGUT.append(('-skog', ('skog', None)))
+    # LAGNAVN=skog,hus: lag bare disse kartbitene ('grunn' er grunnkartet)
+    if os.environ.get('LAGNAVN'):
+        velg_ = os.environ['LAGNAVN'].split(',')
+        LAGUT = [l for l in LAGUT if (l[0][1:] or 'grunn') in velg_]
     # Utzoomet blir skygger, trær og streker for mange og for mørke: alt unntatt kystlinja
     # blekes mot papiret, mest på de laveste nivåene. Kystlinja står like skarp.
     DEMP = {12: 0.42, 13: 0.34, 14: 0.24, 15: 0.08} if os.environ.get('DEMP') == '1' else {}
@@ -911,7 +935,7 @@ if FLISER:
     z0_, z1_ = (int(v) for v in os.environ.get('FLISER_ZOOM', '12-17').split('-'))
     for endelse, stor in LAGUT:
         if isinstance(stor, tuple):
-            stor = matte(*stor[1])
+            stor = skogbunn() if stor[0] == 'skog' else matte(*stor[1])
         for z in range(z0_, z1_ + 1):
             f_ = 2 ** (z - 16)
             w_, h_ = round(W * f_), round(H * f_)

@@ -129,6 +129,7 @@ button { font: inherit; color: inherit; }
 .leaflet-bar { border: 1.5px solid var(--blekk) !important; box-shadow: var(--skygge) !important; }
 
 /* Kartlag: knapp med tre ark, og et lite papirark med avkrysning for trær, hus og stedsnavn */
+.leaflet-top.leaflet-right:has(.kartlag-knapp[aria-expanded="true"]) { z-index: 1001; }
 .kartlag { margin-right: 14px !important; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .kartlag-knapp {
   width: 44px;
@@ -145,17 +146,19 @@ button { font: inherit; color: inherit; }
 }
 .kartlag-knapp[aria-expanded='true'] { background: var(--blekk); color: var(--pergament-lys); box-shadow: var(--skygge); }
 .kartlag-ark {
-  margin: 0;
-  padding: 10px 14px 12px;
-  min-width: 190px;
+  padding: 10px 14px 10px;
+  min-width: 200px;
   border: 1.5px solid var(--blekk);
   background: var(--pergament-lys) url('/papir.webp');
   box-shadow: inset 0 0 0 3px var(--pergament-lys), inset 0 0 0 4px var(--blekk), var(--skygge);
   font-family: var(--tekst-font);
   color: var(--blekk);
 }
-.kartlag-ark legend { float: left; width: 100%; margin-bottom: 4px; font-weight: 600; font-size: 1rem; }
-.kartlag-valg { clear: both; display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 1rem; cursor: pointer; }
+.kartlag-ark[hidden] { display: none; }
+.kartlag-gruppe { margin: 0; padding: 0; border: none; }
+.kartlag-gruppe + .kartlag-gruppe { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--strek); }
+.kartlag-gruppe legend { float: left; width: 100%; margin-bottom: 2px; font-weight: 600; font-size: 1rem; }
+.kartlag-valg { clear: both; display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: 1rem; cursor: pointer; }
 .kartlag-valg input { width: 20px; height: 20px; margin: 0; accent-color: var(--blekk); }
 
 /* Kompassrosa er knappen som viser hvor du er */
