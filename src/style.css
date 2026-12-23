@@ -80,20 +80,44 @@ button { font: inherit; color: inherit; }
 }
 
 /* Kartusjen med øyas navn */
+/* Navnet står skrevet rett på kartet som på et gammelt kart, uten boks: en myk papirtone
+   bak gjør det lesbart, og en kalligrafisk sving (public/ramme/sving.svg) bærer det */
 .kartusj {
   position: absolute;
-  top: calc(16px + env(safe-area-inset-top, 0px));
-  left: 16px;
+  top: calc(10px + env(safe-area-inset-top, 0px));
+  left: 8px;
   z-index: 1000;
-  padding: 6px 14px 8px;
-  background: var(--pergament-lys);
-  border: 1.5px solid var(--blekk);
-  box-shadow: inset 0 0 0 3px var(--pergament-lys), inset 0 0 0 4px var(--blekk), var(--skygge);
+  padding: 10px 22px 14px;
+  background: radial-gradient(closest-side, rgba(250, 243, 225, 0.92) 55%, rgba(250, 243, 225, 0) 100%);
   text-align: center;
   pointer-events: none;
 }
-.kartusj strong { display: block; font-family: var(--tittel-font); font-weight: 600; font-size: 1.55rem; line-height: 1; letter-spacing: 0.02em; }
-.kartusj span { display: block; margin-top: 2px; font-family: var(--tittel-font); font-size: 0.82rem; color: var(--sepia); }
+.kartusj strong {
+  display: block;
+  font-family: var(--tittel-font);
+  font-weight: 600;
+  font-size: 2.05rem;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 6px var(--pergament-lys), 0 0 2px var(--pergament-lys);
+}
+.kartusj strong::after {
+  content: '';
+  display: block;
+  width: 150px;
+  height: 17px;
+  margin: 3px auto 1px;
+  background: url('/ramme/sving.svg') center / contain no-repeat;
+}
+.kartusj span {
+  display: block;
+  font-family: var(--tittel-font);
+  font-style: italic;
+  font-size: 0.95rem;
+  letter-spacing: 0.03em;
+  color: var(--sepia);
+  text-shadow: 0 0 5px var(--pergament-lys), 0 0 2px var(--pergament-lys);
+}
 .kartusj.skjult { display: none; }
 
 /* Målestokk fra Leaflet, tegnet som målestokken på eventyrkartet: et bånd med vekselvis blekk og papir */
@@ -146,11 +170,12 @@ button { font: inherit; color: inherit; }
 }
 .kartlag-knapp[aria-expanded='true'] { background: var(--blekk); color: var(--pergament-lys); box-shadow: var(--skygge); }
 .kartlag-ark {
-  padding: 10px 14px 10px;
+  padding: 2px 6px 2px;
   min-width: 200px;
-  border: 1.5px solid var(--blekk);
-  background: var(--pergament-lys) url('/papir.webp');
-  box-shadow: inset 0 0 0 3px var(--pergament-lys), inset 0 0 0 4px var(--blekk), var(--skygge);
+  /* håndtegnet papirark i stedet for en rett boks (public/ramme/ark.svg) */
+  border: 17px solid transparent;
+  border-image: url('/ramme/ark.svg') 34 fill / 17px stretch;
+  filter: drop-shadow(0 2px 4px rgba(42, 31, 22, 0.25));
   font-family: var(--tekst-font);
   color: var(--blekk);
 }
@@ -158,7 +183,7 @@ button { font: inherit; color: inherit; }
 .kartlag-gruppe { margin: 0; padding: 0; border: none; }
 .kartlag-gruppe + .kartlag-gruppe { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--strek); }
 .kartlag-gruppe legend { float: left; width: 100%; margin-bottom: 2px; font-weight: 600; font-size: 1rem; }
-.kartlag-valg { clear: both; display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: 1rem; cursor: pointer; }
+.kartlag-valg { clear: both; display: flex; align-items: center; gap: 10px; min-height: 34px; font-size: 1rem; cursor: pointer; }
 .kartlag-valg input { width: 20px; height: 20px; margin: 0; accent-color: var(--blekk); }
 
 /* Kompassrosa er knappen som viser hvor du er */
@@ -440,11 +465,10 @@ h2::after { content: ''; flex: 1; height: 0; border-top: 1px solid var(--strek);
   z-index: 1002;
   max-height: calc(100% - 100px);
   overflow-y: auto;
-  padding: 12px 14px 14px;
-  background: var(--pergament-lys);
-  border: 1.5px solid var(--blekk);
-  border-radius: 6px;
-  box-shadow: inset 0 0 0 3px var(--pergament-lys), inset 0 0 0 4px var(--strek), 0 6px 18px rgba(42, 31, 22, 0.3);
+  padding: 2px 4px 4px;
+  border: 17px solid transparent;
+  border-image: url('/ramme/ark.svg') 34 fill / 17px stretch;
+  filter: drop-shadow(0 4px 10px rgba(42, 31, 22, 0.3));
   font-size: 1rem;
   animation: utrulling 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }

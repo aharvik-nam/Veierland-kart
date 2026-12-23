@@ -99,7 +99,7 @@ Lesbarhet ute i sol går foran stemning: all tekst holder WCAG AA mot pergamente
 **Key Characteristics:**
 - Pergament bærer hele flaten; kartet er tegnet i blekk med dempede jordfarger.
 - Sinober betyr reiseruten og hovedhandlingen – ingenting annet.
-- Dobbel rammelinje (strek, papir, strek) rammer inn kart, kartusj og kort.
+- Dobbel rammelinje (strek, papir, strek) rammer inn kartet. Ark som ligger oppå kartet (lagarket, fortellingskortet) har håndtegnet blekkkant fra `public/ramme/ark.svg` (laget med `verktoy/rammer/tegn_rammer.py`), aldri en rett CSS-boks.
 - Ukjent land er blyant; besøkt land er blekk.
 - Ikonene er tegnet med samme penn som kartet: ujevn strek med spisse ender; aldri tegn- eller emojiikoner.
 
@@ -134,7 +134,7 @@ Jordpigmenter på pergament: blekk og sepia til strek og tekst, sinober til rute
 Ingen kapitéler. Kursiv bare i stedsnavn på kartet, som på eventyrkartet.
 
 ### Hierarchy
-- **Kartusj** (600, 1.55rem, 1, 0.02em): øyas navn i kartusjen.
+- **Kartusj** (600, 2.05rem, 1, 0.06em): øyas navn skrevet rett på kartet; undertittelen i kursiv.
 - **Display** (600, 1.7rem, 1.1): panelets hovedtittel.
 - **Title** (600, 1.2–1.45rem, 1.15): navn på sted, fortelling og ferdig tur; tallene i turlinja og faktaraden.
 - **Headline** (600, 1.1rem): spørsmålene i panelet («Hvor starter dere?»), fulgt av en tynn linje.
@@ -171,7 +171,7 @@ Rette, trykte former. Rammer og kort har nesten skarpe hjørner (4px); knapper o
 
 **Kort (sted og fortelling).** Lyst pergament, 1,5px blekkramme med indre strek, 4–6px hjørner. Tittel i EB Garamond; bilder får blekkramme og et svakt sepiaskjær. Fortellingskortet rulles ut ovenfra (clip-path, 260ms) og viser «Funn x av y» i sinober ved «Les opp».
 
-**Kartusj.** Øyas navn øverst til venstre i dobbel ramme. Skjules på tur, når kartet trenger plassen.
+**Kartusj.** Øyas navn øverst til venstre, skrevet rett på kartet uten boks: en myk papirtone bak og en kalligrafisk sving (`public/ramme/sving.svg`) under navnet. Skjules på tur, når kartet trenger plassen.
 
 **Målestokk.** Som på eventyrkartet: et bånd med vekselvis blekk og papir, med lengden i EB Garamond over.
 
