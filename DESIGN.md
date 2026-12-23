@@ -23,10 +23,10 @@ typography:
     lineHeight: 1.1
   kartusj:
     fontFamily: "'EB Garamond', 'Iowan Old Style', Georgia, serif"
-    fontSize: "1.55rem"
+    fontSize: "2.05rem"
     fontWeight: 600
     lineHeight: 1
-    letterSpacing: "0.02em"
+    letterSpacing: "0.06em"
   headline:
     fontFamily: "'EB Garamond', 'Iowan Old Style', Georgia, serif"
     fontSize: "1.1rem"
