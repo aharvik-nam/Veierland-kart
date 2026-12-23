@@ -118,7 +118,7 @@ export default function Kart(props: Props) {
     // Bitene finnes for zoom 12–17 og forstørres ved zoom 18. Stedsnavnene ligger som eget lag.
     L.tileLayer('/eventyrkart/{z}/{x}/{y}.webp', {
       minZoom: 12,
-      maxNativeZoom: 17,
+      maxNativeZoom: 18,
       maxZoom: 18,
       bounds: EVENTYRKART,
       attribution: 'Tegnet etter &copy; <a href="https://www.kartverket.no/">Kartverket</a>',
