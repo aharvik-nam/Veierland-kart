@@ -99,7 +99,7 @@ Lesbarhet ute i sol går foran stemning: all tekst holder WCAG AA mot pergamente
 **Key Characteristics:**
 - Pergament bærer hele flaten; kartet er tegnet i blekk med dempede jordfarger.
 - Sinober betyr reiseruten og hovedhandlingen – ingenting annet.
-- Dobbel rammelinje (strek, papir, strek) rammer inn kartet. Ark som ligger oppå kartet (lagarket, fortellingskortet) har håndtegnet blekkkant fra `public/ramme/ark.svg` (laget med `verktoy/rammer/tegn_rammer.py`), aldri en rett CSS-boks. Det samme gjelder knapper, kort, faner og meldinger i panelet: de tegnes med `border-image` fra `public/ramme/knapp-*.svg` (svak, lys, mork, rod, gul, stiplet), `fane.svg` og `linje.svg`, med samme penn.
+- Dobbel rammelinje (strek, papir, strek) rammer inn kartet. Ark som ligger oppå kartet (lagarket, fortellingskortet) har håndtegnet blekkkant fra `public/ramme/ark.svg` (laget med `verktoy/rammer/tegn_rammer.py`), aldri en rett CSS-boks. Det samme gjelder knapper, kort og meldinger i panelet: de tegnes med `border-image` fra `public/ramme/knapp-*.svg` (svak, lys, mork, rod, gul, stiplet), med samme penn.
 - Ukjent land er blyant; besøkt land er blekk.
 - Ikonene er tegnet med samme penn som kartet: ujevn strek med spisse ender; aldri tegn- eller emojiikoner.
 
@@ -136,7 +136,7 @@ Ingen kapitéler. Kursiv bare i stedsnavn på kartet, som på eventyrkartet.
 ### Hierarchy
 - **Kartusj** (600, 2.05rem, 1, 0.06em): øyas navn skrevet rett på kartet; undertittelen i kursiv.
 - **Display** (600, 1.7rem, 1.1): panelets hovedtittel.
-- **Title** (600, 1.2–1.45rem, 1.15): navn på sted, fortelling og ferdig tur; tallene i turlinja og faktaraden.
+- **Title** (600, 1.2–1.45rem, 1.15): navn på sted og fortelling; tallene i turlinja og faktaraden.
 - **Headline** (600, 1.1rem): spørsmålene i panelet («Hvor starter dere?»), fulgt av en tynn linje.
 - **Body** (400, 18px, 1.4): alt annet.
 - **Label** (400–700, 0.86–0.95rem): klokkeslett, km, typer og hjelpetekst i sepia.
@@ -166,8 +166,6 @@ Rette, trykte former. Rammer og kort har nesten skarpe hjørner (4px); knapper o
 **Sekundærknapper.** Lyst pergament med 1,5px blekkramme, 46px høye. Den siste i en rad («Del turen») er fylt med blekk.
 
 **Valg.** Merkelapper med 1,5px strek i 24 % blekk og 8px hjørner, minst 44px høye. Valgt valg er fylt med blekk og lys tekst. Typer har en liten sirkel i sitt pigment foran navnet.
-
-**Faner.** To faner som i en håndbok: den valgte har blekkramme og lyst papir, og går i ett med linja under.
 
 **Kort (sted og fortelling).** Lyst pergament, 1,5px blekkramme med indre strek, 4–6px hjørner. Tittel i EB Garamond; bilder får blekkramme og et svakt sepiaskjær. Fortellingskortet rulles ut ovenfra (clip-path, 260ms) og viser «Funn x av y» i sinober ved «Les opp».
 

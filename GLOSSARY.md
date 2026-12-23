@@ -1,6 +1,6 @@
 # Turer på Veierland
 
-En app der besøkende på Veierland planlegger en gåtur etter hva de er interessert i, eller velger en av de ferdige turene.
+En app der besøkende på Veierland planlegger en gåtur etter hva de er interessert i.
 
 ## Språk
 
@@ -57,9 +57,3 @@ _Unngå_: Poeng, samlet, oppnådd
 **Opplesning**:
 At en **Fortelling** leses høyt med telefonens talestemme, av seg selv **På tur** eller med «Les opp».
 _Unngå_: Lydguide, tale, TTS
-
-### Ferdige turer
-
-**Ferdig tur**:
-En av de faste, navngitte turene med beskrivelse og høydeprofil, hentet fra Veierland-kart.
-_Unngå_: Turforslag, løype

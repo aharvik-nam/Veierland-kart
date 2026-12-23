@@ -4,7 +4,6 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
-import { turer, type Tur } from './ferdigeTurer';
 import { interesse, type InteresseId } from './interesser';
 import { steder, type Sted, type Startpunkt } from './steder';
 import { kanNas, type PlanlagtTur } from './planlegg';
@@ -25,8 +24,6 @@ const SINOBER = '#a8321c';
 const PERGAMENT = '#faf3e1';
 /** Prikkene i ruten når den er tegnet inn: fotspor */
 const FOTSPOR = '0.1 11';
-
-export type Fane = 'planlegg' | 'ferdige';
 
 /** Noe kartet følger langs turen: figuren i avspillingen, eller deg selv på tur */
 export type Folger = {
@@ -50,9 +47,6 @@ export type Folger = {
 };
 
 type Props = {
-  fane: Fane;
-  valgtTur: Tur | null;
-  velgTur: (id: string) => void;
   planlagt: PlanlagtTur | null;
   underveis: Underveis[];
   start: Startpunkt;
@@ -75,11 +69,9 @@ const VEIERLAND: L.LatLngBoundsExpression = [[59.133, 10.335], [59.17, 10.368]];
 const EVENTYRKART: L.LatLngBoundsExpression = [[59.1309, 10.3272], [59.1731, 10.3765]];
 
 export default function Kart(props: Props) {
-  const { fane, valgtTur, velgTur, planlagt, underveis, start, folger, tilpass } = props;
+  const { planlagt, underveis, start, folger, tilpass } = props;
   const elRef = useRef<HTMLDivElement>(null);
   const kartRef = useRef<L.Map | null>(null);
-  const turLagRef = useRef<L.LayerGroup | null>(null);
-  const linjerRef = useRef<Map<string, L.Polyline>>(new Map());
   const planLagRef = useRef<L.LayerGroup | null>(null);
   const stederLagRef = useRef<L.LayerGroup | null>(null);
   const klyngeRef = useRef<L.MarkerClusterGroup | null>(null);
@@ -150,16 +142,6 @@ export default function Kart(props: Props) {
     knapp.addTo(kart);
     bruk(valg);
 
-    const turLag = L.layerGroup();
-    for (const tur of turer) {
-      const linje = L.polyline(tur.linje, { color: BLEKK, weight: 3, opacity: 0.5, dashArray: '6 6' })
-        .bindTooltip(tur.navn, { sticky: true })
-        .on('click', () => velgTur(tur.id))
-        .addTo(turLag);
-      linjerRef.current.set(tur.id, linje);
-    }
-    turLagRef.current = turLag;
-
     stederLagRef.current = L.layerGroup().addTo(kart);
     // Steder som ligger tett slås sammen til én markør med antall, og deles når man zoomer inn
     klyngeRef.current = L.markerClusterGroup({
@@ -203,17 +185,8 @@ export default function Kart(props: Props) {
     kartRef.current = kart;
     return () => {
       kart.remove();
-      linjerRef.current.clear();
     };
-  }, [velgTur]);
-
-  // Ferdige turer vises bare i sin fane
-  useEffect(() => {
-    const kart = kartRef.current!;
-    const turLag = turLagRef.current!;
-    if (fane === 'ferdige') turLag.addTo(kart);
-    else turLag.remove();
-  }, [fane]);
+  }, []);
 
   // Stedene på øya med ikon etter type. Turens stopp får nummer; de andre blir små og bleke
   // når det finnes en tur, men kan fortsatt trykkes på og legges til.
@@ -224,9 +197,7 @@ export default function Kart(props: Props) {
     klynge.clearLayers();
     stoppMarkorerRef.current = [];
     const iKlynge: L.Marker[] = [];
-    if (fane === 'ferdige' && valgtTur) return;
-    const redigerbar = fane === 'planlegg';
-    const nummer = new Map(redigerbar ? planlagt?.stopp.map((s, n) => [s.sted.id, n]) : []);
+    const nummer = new Map(planlagt?.stopp.map((s, n) => [s.sted.id, n]));
     const harTur = nummer.size > 0;
 
     for (const sted of steder) {
@@ -250,7 +221,7 @@ export default function Kart(props: Props) {
         interesse: sted.interesse,
         bleik: harTur,
       } as L.MarkerOptions)
-        .bindPopup(() => stedKort(sted, n, redigerbar), {
+        .bindPopup(() => stedKort(sted, n), {
           maxWidth: 260,
           autoPanPaddingTopLeft: [20, 20],
           autoPanPaddingBottomRight: [20, sist.current.bunn + 20],
@@ -268,7 +239,7 @@ export default function Kart(props: Props) {
     klynge.addLayers(iKlynge);
 
     // Kortet som åpnes når man trykker på et sted
-    function stedKort(sted: Sted, n: number | undefined, redigerbar: boolean) {
+    function stedKort(sted: Sted, n: number | undefined) {
       const i = interesse(sted.interesse);
       const kort = document.createElement('div');
       kort.className = 'sted-kort';
@@ -277,7 +248,6 @@ export default function Kart(props: Props) {
         `<div class="sted-type" style="color:${i.farge}">${ikonHtml(sted.interesse, 16)} ${i.navn}${sted.anbefalt ? ` · ${ikonHtml('stjerne', 14)} Anbefalt` : ''}</div>` +
         `<strong>${n !== undefined ? `${n + 1}. ` : ''}${sted.navn}</strong><p>${sted.beskrivelse}</p>` +
         (sted.nettside ? `<a href="${sted.nettside}" target="_blank" rel="noreferrer">Nettside</a>` : '');
-      if (!redigerbar) return kort;
       if (!kanNas(sted)) {
         kort.insertAdjacentHTML('beforeend', '<p class="kan-ikke">Kan ikke nås til fots.</p>');
         return kort;
@@ -292,42 +262,23 @@ export default function Kart(props: Props) {
       kort.append(knapp);
       return kort;
     }
-  }, [planlagt, fane, valgtTur]);
+  }, [planlagt]);
 
   // Avhukede stopp får en hake, uten å tegne stedene på nytt (så åpne kort blir stående)
   const { besokt } = props;
   useEffect(() => {
-    if (fane !== 'planlegg' || !planlagt) return;
+    if (!planlagt) return;
     stoppMarkorerRef.current.forEach((m, n) => {
       const sted = planlagt.stopp[n]?.sted;
       if (sted) m.setIcon(stoppIkon(sted, n, besokt.has(sted.id)));
     });
-  }, [besokt, planlagt, fane]);
+  }, [besokt, planlagt]);
 
   // Funne fortellinger blekkes inn, uten å tegne ruten på nytt
   const { funn } = props;
   useEffect(() => {
     for (const [navn, m] of fortellingMarkorerRef.current) m.setIcon(fortellingIkon(funn.has(navn)));
   }, [funn, underveis]);
-
-  // Fremhev valgt ferdig tur
-  useEffect(() => {
-    const kart = kartRef.current;
-    if (!kart || fane !== 'ferdige') return;
-    for (const [id, linje] of linjerRef.current) {
-      const valgt = id === valgtTur?.id;
-      linje.setStyle({
-        color: valgt ? SINOBER : BLEKK,
-        weight: valgt ? 5 : 3,
-        opacity: valgtTur ? (valgt ? 1 : 0.25) : 0.5,
-        dashArray: valgt ? FOTSPOR : '6 6',
-      });
-      if (valgt) {
-        linje.bringToFront();
-        vis(linje.getBounds());
-      }
-    }
-  }, [valgtTur, fane]);
 
   // Tegn planlagt tur med nummererte stopp
   useEffect(() => {
@@ -336,7 +287,6 @@ export default function Kart(props: Props) {
     lag.clearLayers();
     ruteRef.current = null;
     fortellingMarkorerRef.current.clear();
-    if (fane !== 'planlegg') return;
 
     L.marker([start.lat, start.lng], {
       icon: L.divIcon({ className: 'start-ikon', html: `<span>${ikonHtml('flagg', 16)}</span>`, iconSize: [32, 32] }),
@@ -369,7 +319,7 @@ export default function Kart(props: Props) {
     }
     // Endrer man turen fra kartet, flytter ikke kartet seg med mindre turen går ut av bildet
     if (tilpass || !kart.getBounds().contains(linje.getBounds())) vis(linje.getBounds());
-  }, [planlagt, underveis, start, fane]);
+  }, [planlagt, underveis, start]);
 
   // Når arket har fått ny høyde, vises turen (eller øya) i det synlige området igjen
   useEffect(() => {

@@ -6,7 +6,7 @@ ujevne blekkstreker med spisse ender i stedet for rette CSS-bokser.
   sving.svg kalligrafisk sving under tittelen på kartet
   knapp-*.svg  håndtegnede knapper og kort med runde hjørner (64×64, border-image slice 16, vises
             som 8px): svak (lys med svak strek), lys, mork (valgt), rod (start), gul (melding),
-            stiplet; fane.svg er en fane åpen nederst og linje.svg en skjelvende skillelinje
+            stiplet
 
 python3 verktoy/rammer/tegn_rammer.py  ->  public/ramme/*.svg
 """
@@ -139,24 +139,6 @@ def knapp(fyll, strekfarge, alfa, bredde, stiplet=False):
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">' + ''.join(deler) + '</svg>'
 
 
-def fane():
-    """Fane åpen nederst: sidene går rett ned til kanten, avrundet over toppen."""
-    k, r = 4.5, 12
-    def bue(cx, cy, v0):
-        return [(cx + r * math.cos(v0 + t * math.pi / 2 / 8), cy + r * math.sin(v0 + t * math.pi / 2 / 8)) for t in range(9)]
-    rekke = (skjelvende((k, 64), (k, k + r), 3, 0.3)[:-1] + bue(k + r, k + r, math.pi)
-             + skjelvende((k + r, k), (64 - k - r, k), 3, 0.3)[1:-1] + bue(64 - k - r, k + r, -math.pi / 2)
-             + skjelvende((64 - k, k + r), (64 - k, 64), 3, 0.3)[1:])
-    flate = 'M' + ' L'.join(f'{x:.2f} {y:.2f}' for x, y in rekke) + 'Z'
-    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">'
-            f'<path d="{flate}" fill="{PAPIR}"/><path d="{strek(rekke, 3.2, 0.02)}" fill="{BLEKK}"/></svg>')
-
-
-def linje():
-    pts = skjelvende((2, 3), (398, 3), 4, 0.6)
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 6" width="400" height="6" preserveAspectRatio="none"><path d="{strek(pts, 2.4, 0.01)}" fill="{BLEKK}"/></svg>'
-
-
 os.makedirs(UT, exist_ok=True)
 SINOBER, SINOBER_MORK, VARSEL, SEPIA_ = '#a8321c', '#8a2614', '#f3d9a0', '#66492c'
 FILER = [('ark.svg', ark()), ('sving.svg', sving()),
@@ -166,7 +148,7 @@ FILER = [('ark.svg', ark()), ('sving.svg', sving()),
          ('knapp-rod.svg', knapp(SINOBER, SINOBER_MORK, 1, 3.2)),
          ('knapp-gul.svg', knapp(VARSEL, BLEKK, 0.95, 3.2)),
          ('knapp-stiplet.svg', knapp(PAPIR, SEPIA_, 0.9, 3.0, stiplet=True)),
-         ('fane.svg', fane()), ('linje.svg', linje())]
+         ]
 for navn, svg in FILER:
     with open(os.path.join(UT, navn), 'w') as f:
         f.write(svg)

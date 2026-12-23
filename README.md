@@ -1,6 +1,6 @@
 # Turer på Veierland
 
-Planlegg en gåtur på Veierland etter hva dere er interessert i, eller velg en av de ferdige turene.
+Planlegg en gåtur på Veierland etter hva dere er interessert i.
 
 - **Planlegg tur:** velg startpunkt (Vestgården, Tangen eller min posisjon), interesser og tid (1–4 t).
   Appen lager en rundtur langs veier og stier, med stopp, klokkeslett og opphold. Turen kan deles som lenke.
@@ -13,7 +13,6 @@ Planlegg en gåtur på Veierland etter hva dere er interessert i, eller velg en 
 - **Funn:** fortellingene dere går forbi på tur, telles som funn («Funn 3 av 14»). Funne fortellinger blir røde i kartet og listen, og huskes resten av dagen.
 - **Les opp:** hver fortelling har en «Les opp»-knapp, i listen og i kortet i kartet. Stemmen er telefonens egen; norsk stemme brukes når telefonen har en.
 - **Hjemskjerm:** appen kan legges på hjemskjermen og åpnes da i fullskjerm som en vanlig app. Appen viser et tips om hvordan (iPhone: Del → «Legg til på Hjem-skjerm»; Android: «Legg til»-knapp).
-- **Ferdige turer:** de 6 turene fra den forrige versjonen av appen, med høydeprofil.
 - Hold fingeren på kartet (eller høyreklikk) for å se koordinatene til et punkt.
 
 Ordene appen bruker står i [GLOSSARY.md](GLOSSARY.md).
@@ -48,11 +47,10 @@ npm run build    # lager ferdig versjon i dist/
 | `src/opplesning.ts` | Leser fortellinger høyt med telefonens talestemme |
 | `src/brukHjemskjerm.ts` | Tipset om å legge appen på hjemskjermen |
 | `public/` | Appikon og `manifest.webmanifest` for hjemskjermen |
-| `src/App.tsx`, `src/PlanleggTur.tsx`, `src/FerdigeTurer.tsx`, `src/Kart.tsx` | Skjermbildene |
+| `src/App.tsx`, `src/PlanleggTur.tsx`, `src/Kart.tsx` | Skjermbildene |
 | `src/data/steder.json` | **Alle steder.** Legg til nye her |
 | `src/data/fortellinger.json` | **Alle fortellinger** (stedsnavn og lokalhistorie). Legg til nye her |
 | `src/data/veinett.json` | Veier og stier fra OpenStreetMap |
-| `src/data/turer.json` | De ferdige turene |
 | `scripts/lag-veinett.mjs` | Henter veinettet på nytt fra OpenStreetMap |
 
 ## Legge til et sted

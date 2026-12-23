@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import Kart, { type Fane, type Folger } from './Kart';
+import Kart, { type Folger } from './Kart';
 import PlanleggTur from './PlanleggTur';
-import FerdigeTurer from './FerdigeTurer';
-import { turer } from './ferdigeTurer';
 import { fergekaier } from './steder';
 import { planleggTur, type Valg } from './planlegg';
 import { fraLenke, tilLenke } from './lenke';
@@ -29,12 +27,8 @@ import {
 const standardValg: Valg = { start: fergekaier[0], interesser: [], minutter: 120, variant: 0 };
 
 export default function App() {
-  const [fane, setFane] = useState<Fane>('planlegg');
   const [valg, setValg] = useState<Valg>(() => fraLenke(location.search) ?? standardValg);
-  const [valgtId, setValgtId] = useState<string | null>(null);
 
-  const valgtTur = turer.find((t) => t.id === valgtId) ?? null;
-  const velgTur = useCallback((id: string | null) => setValgtId(id), []);
   const planlagt = useMemo(
     () => ((valg.egne ? valg.egne.length : valg.interesser.length) ? planleggTur(valg) : null),
     [valg],
@@ -77,11 +71,11 @@ export default function App() {
     };
     rammeRef.current = requestAnimationFrame(steg);
   };
-  useEffect(() => stoppAvspilling, [planlagt, fane, stoppAvspilling]);
+  useEffect(() => stoppAvspilling, [planlagt, stoppAvspilling]);
 
   // På tur: følg posisjonen og vis fortellingene underveis
   const { paTur, start: startPaTur, avslutt: avsluttPaTur, lukkFortelling } = brukPaTur(planlagt, underveis);
-  useEffect(() => avsluttPaTur, [fane, avsluttPaTur]);
+  useEffect(() => avsluttPaTur, [avsluttPaTur]);
   const startTuren = () => {
     ark.settHoyde('lav');
     stoppAvspilling();
@@ -193,9 +187,6 @@ export default function App() {
   return (
     <div className="app" style={{ '--ark': `${ark.px}px` } as CSSProperties}>
       <Kart
-        fane={fane}
-        valgtTur={valgtTur}
-        velgTur={velgTur}
         planlagt={planlagt}
         underveis={underveis}
         start={valg.start}
@@ -222,36 +213,23 @@ export default function App() {
           }}
         />
         <div className="innhold">
-          <header className={fane === 'ferdige' || planlagt ? 'topp kort' : 'topp'}>
+          <header className="topp">
             <h1>Hva vil du oppdage?</h1>
-            <p>Velg det du er nysgjerrig på, så tegner vi en rundtur fra brygga – til badeplasser, kafeer og kulturminner.</p>
           </header>
-          <nav className="faner">
-            <button aria-pressed={fane === 'planlegg'} onClick={() => setFane('planlegg')}>
-              Planlegg tur
-            </button>
-            <button aria-pressed={fane === 'ferdige'} onClick={() => setFane('ferdige')}>
-              Ferdige turer
-            </button>
-          </nav>
-          {fane === 'planlegg' ? (
-            <PlanleggTur
-              valg={valg}
-              settValg={settValg}
-              planlagt={planlagt}
-              underveis={underveis}
-              fjernSted={(id) => endreSted(id, false)}
-              velgIKart={() => ark.settHoyde('lav')}
-              avhuking={
-                paTur || antallBesokt
-                  ? { besokt, veksle: veksleBesokt, nullstill: nullstillBesokt, antall: antallBesokt }
-                  : null
-              }
-              funn={funn}
-            />
-          ) : (
-            <FerdigeTurer valgtTur={valgtTur} velgTur={velgTur} />
-          )}
+          <PlanleggTur
+            valg={valg}
+            settValg={settValg}
+            planlagt={planlagt}
+            underveis={underveis}
+            fjernSted={(id) => endreSted(id, false)}
+            velgIKart={() => ark.settHoyde('lav')}
+            avhuking={
+              paTur || antallBesokt
+                ? { besokt, veksle: veksleBesokt, nullstill: nullstillBesokt, antall: antallBesokt }
+                : null
+            }
+            funn={funn}
+          />
           {hjemskjerm.vis && (
             <aside className="hjemskjerm-tips">
               <button className="lukk" onClick={hjemskjerm.skjul} aria-label="Ikke vis igjen" title="Ikke vis igjen">
@@ -274,13 +252,11 @@ export default function App() {
             </aside>
           )}
         </div>
-        {fane === 'planlegg' && planlagt ? (
+        {planlagt ? (
           <TurLinje planlagt={planlagt} spillAv={spillAv} startTuren={startTuren} paTur={!!paTur} />
         ) : (
           <p className="lav-tips">
-            {fane === 'planlegg'
-              ? 'Trykk på et sted i kartet, eller dra opp for å planlegge.'
-              : 'Dra opp for å se turene.'}
+            Trykk på et sted i kartet, eller dra opp for å planlegge.
           </p>
         )}
       </aside>
