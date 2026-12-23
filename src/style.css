@@ -195,6 +195,9 @@ button { font: inherit; color: inherit; }
 .forhold-tid[hidden], .forhold-info[hidden] { display: none; }
 /* Sol og vind tegnes på lerreter over kartbitene, under markørene */
 .forhold-lerret { position: absolute; pointer-events: none; }
+.forhold-merknad { margin: 6px 0 0; font-size: 0.85rem; font-style: italic; color: var(--sepia); }
+/* Valg som ikke virker mens bare omrisset vises: synlige, men dempet */
+.kartlag .virker-ikke { opacity: 0.45; }
 
 /* Kompassrosa er knappen som viser hvor du er */
 .posisjon-knapp {

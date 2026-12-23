@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { tolkKartlag } from './kartlag';
+import { tolkKartlag, visBareOmriss } from './kartlag';
 
 describe('tolkKartlag', () => {
   it('viser tegnede trær, hus og navn når ingenting er lagret', () => {
@@ -16,5 +16,14 @@ describe('tolkKartlag', () => {
   });
   it('tåler ødelagt lagring', () => {
     expect(tolkKartlag('{ikke json')).toEqual({ skog: 'traer', hus: true, navn: true, sol: false, vind: false });
+  });
+});
+
+describe('visBareOmriss', () => {
+  it('viser bare omrisset når sol eller vind er på', () => {
+    const vanlig = tolkKartlag(null);
+    expect(visBareOmriss(vanlig)).toBe(false);
+    expect(visBareOmriss({ ...vanlig, sol: true })).toBe(true);
+    expect(visBareOmriss({ ...vanlig, vind: true })).toBe(true);
   });
 });

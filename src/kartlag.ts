@@ -55,3 +55,11 @@ export function lagreKartlag(valg: Kartlagvalg): void {
     // Privat nettleservindu e.l.: valget gjelder bare denne gangen
   }
 }
+
+/**
+ * Om kartet bare skal vise omrisset (papir, kyst, hav, veier og stier) uten åser, skog og hus.
+ * Nå skjer det når sol eller vind er på; senere kan det også bli et eget valg.
+ */
+export function visBareOmriss(valg: Kartlagvalg): boolean {
+  return valg.sol || valg.vind;
+}

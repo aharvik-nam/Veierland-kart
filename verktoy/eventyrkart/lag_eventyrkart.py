@@ -20,6 +20,8 @@
 #   LAG=1 ...                                   trær og hus (med brygger) som egne gjennomsiktige kartbiter
 #                                               i FLISER_UT-traer og FLISER_UT-hus, så de kan slås av i appen
 #                                               og grønn skogbunn i FLISER_UT-skog (LAGNAVN=skog,hus,... velger lag)
+#   OMRISS=1 ...                                bare omrisset: papir, hav, kyst, bekker, brygger, veier og stier,
+#                                               uten åser, skog, åker, myr og hus (under sol og vind i appen)
 import base64, json, math, os, random, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -138,6 +140,7 @@ S = 4 if FIN else 3
 # Enkel utgave til de utzoomede nivåene: færre og litt større trær, færre bakkestreker,
 # svakere skygge, ingen stier, hus, åkerfurer eller steinprikker. Samme penn og stil.
 ENKEL = os.environ.get('ENKEL') == '1'
+OMRISS = os.environ.get('OMRISS') == '1'
 T = 1.3 if ENKEL else 1.0  # trærnes størrelse og avstand
 
 class Fler:
@@ -389,16 +392,22 @@ def lasur(maske, farge, alfa):
 lasur(sjo, (228, 224, 204), 0.45)
 lasur(hovedoy, PAPIR, 0.5)
 lasur(naboland, (236, 224, 192), 0.35)
-lasur((klasse == 2) & hovedoy, (234, 214, 160), 0.22)
-lasur((klasse == 1) & hovedoy, (176, 182, 128), 0.08)
-lasur((klasse == 3) & hovedoy, (196, 202, 196), 0.22)
-mork = np.clip((0.78 - skygge) * 1.7, 0, 0.5) * hovedoy * (0.6 if ENKEL else 1)
-lasur(ndi.gaussian_filter(mork, 2)[..., None], (120, 88, 56), 1)
-lys = np.clip((skygge - 0.85) * 2.0, 0, 0.25) * hovedoy
-lasur(lys[..., None], (255, 251, 236), 1)
+if not OMRISS:  # omrisset har bare papir, uten flatefarger og terrengskygge
+    lasur((klasse == 2) & hovedoy, (234, 214, 160), 0.22)
+    lasur((klasse == 1) & hovedoy, (176, 182, 128), 0.08)
+    lasur((klasse == 3) & hovedoy, (196, 202, 196), 0.22)
+    mork = np.clip((0.78 - skygge) * 1.7, 0, 0.5) * hovedoy * (0.6 if ENKEL else 1)
+    lasur(ndi.gaussian_filter(mork, 2)[..., None], (120, 88, 56), 1)
+    lys = np.clip((skygge - 0.85) * 2.0, 0, 0.25) * hovedoy
+    lasur(lys[..., None], (255, 251, 236), 1)
 
 img = Image.fromarray(np.clip(bilde, 0, 255).astype(np.uint8)).resize((W * S, H * S), Image.BICUBIC).convert('RGB' if FIN else 'RGBA')
 dr = Penn(img)
+# OMRISS=1: det som ikke hører til omrisset tegnes på et usynlig ark, så tilfeldighetene og
+# dermed kyst, veier og stier blir nøyaktig de samme som på det vanlige kartet
+if OMRISS:
+    dr.mal['bort'] = ImageDraw.Draw(Image.new('RGB', (1, 1)), 'RGBA')
+BORT = 'bort' if OMRISS else 'grunn'
 # LAG=1: trær og hus (med brygger) tegnes som egne gjennomsiktige lag, så de kan slås av i appen
 LAG = FLISER and os.environ.get('LAG') == '1'
 LAGBILDER = {}
@@ -473,6 +482,7 @@ for sl in ndi.find_objects(merk_nabo):
     if sl is not None:
         skraver(naboland & ~fritt, sl, math.radians(-20), 7, (*SEPIA, 105), 1.1)
 
+dr.til(BORT)
 # ---------- Skog: tette klynger der det skal stå trær ----------
 klynge = ndi.gaussian_filter(np.random.randn(H, W), 38)
 klynge = klynge / klynge.std()
@@ -562,6 +572,7 @@ for y in range(0, H, 22):
         if 0 <= int(jy) < H and 0 <= int(jx) < W and klasse[int(jy), int(jx)] == 3 and hovedoy[int(jy), int(jx)] and not fritt[int(jy), int(jx)]:
             tust(jx, jy)
 
+dr.til('grunn')
 # ---------- Bekker (fin utgave): tynn blå strek med lys kant ----------
 if FIN:
     for linje in kjeder_fra_skjelett(bekkskjelett):
@@ -696,12 +707,12 @@ def skyggefarge(farge, x, y):
     sk = skygge[min(H - 1, max(0, int(y - 10))), min(W - 1, max(0, int(x)))]
     f_ = 1 - 0.42 * float(np.clip((0.82 - sk) * 1.8, 0, 1))
     return (int(farge[0] * f_), int(farge[1] * f_), int(farge[2] * (f_ - 0.04)), 255)
-dr.til('traer')
+dr.til('bort' if OMRISS else 'traer')
 for x, y, s, k in traer:
     LOV, BAR = skyggefarge((222, 220, 184), x, y), skyggefarge((206, 208, 168), x, y)
     (bartre if random.random() < (0.75 if k > 0.9 else 0.3) else lovtre)(x, y, s)
 
-dr.til('hus')
+dr.til('bort' if OMRISS else 'hus')
 # ---------- Hus: bare ved gårdene, uten røde tak ----------
 merket, _ = ndi.label(morphology.binary_opening(hus & hovedoy, morphology.disk(1)))
 GRENDER = [px(59.1645, 10.3440), px(59.1634, 10.3525), px(59.1556, 10.3535), px(59.1511, 10.3460), px(59.1453, 10.3641)]
@@ -740,7 +751,7 @@ for sl in ([] if ENKEL or FIN else ndi.find_objects(merket)):
         continue
     tegn_hus(xc, yc, 8)
 
-dr.til('grunn')
+dr.til(BORT)
 if FIN:
     # ---------- Steiner i strandkanten og gresstuster på de åpne flatene ----------
     inn_ = ndi.distance_transform_edt(land)
@@ -761,6 +772,7 @@ if FIN:
                 l_ = random.uniform(2.2, 3.4)
                 dr.line([(x, y), (x + math.cos(rad) * l_, y + math.sin(rad) * l_)], fill=(*SEPIA, 170), width=0.55)
 
+dr.til('grunn')
 # ---------- Kystlinja: kraftig strek og en tynn følgelinje ute i sjøen ----------
 glatt = ndi.gaussian_filter(land.astype(float), 2.5)
 for c in measure.find_contours(glatt, 0.5):
@@ -772,7 +784,7 @@ for c in measure.find_contours(avstand_ut, 9):
     if len(c) < 30:
         continue
     dr.strek([(p[1], p[0]) for p in c[::2]], (*SEPIA, 150), 1.2, lukket=True, ujevn=1.0)
-dr.til('hus')
+dr.til('grunn' if OMRISS else 'hus')
 if FIN:
     # ---------- Brygger: trebrygger med planker, der Kartverket har dem ----------
     lab_, n_ = ndi.label(brygge17)

@@ -13,7 +13,7 @@ import { bildeHtml } from './bilder';
 import { Ikon, ikonHtml } from './ikoner';
 import Kompass from './Kompass';
 import { leggTilKartnavn } from './kartnavnLag';
-import { AVKRYSNING, FORHOLD, SKOGVALG, lagreKartlag, lesKartlag, type Kartlagvalg } from './kartlag';
+import { AVKRYSNING, FORHOLD, SKOGVALG, lagreKartlag, lesKartlag, visBareOmriss, type Kartlagvalg } from './kartlag';
 import { lagForhold, type Forhold, type Forholdsinfo } from './forhold/forhold';
 import type { Fortelling, Underveis } from './fortellinger';
 import type { LatLng } from './veinett';
@@ -114,7 +114,10 @@ export default function Kart(props: Props) {
     // zIndex holder rekkefølgen fast: grunnkart, skogbunn, trær, hus
     const fliser = (mappe: string, zIndex: number, attribution?: string, maxNativeZoom = 18) =>
       L.tileLayer(`/${mappe}/{z}/{x}/{y}.webp`, { minZoom: 12, maxNativeZoom, maxZoom: 18, bounds: EVENTYRKART, zIndex, attribution });
-    fliser('eventyrkart', 1, 'Tegnet etter &copy; <a href="https://www.kartverket.no/">Kartverket</a>').addTo(kart);
+    const kreditt = 'Tegnet etter &copy; <a href="https://www.kartverket.no/">Kartverket</a>';
+    // Grunnkartet med åser, eller bare omrisset (papir, kyst, hav, veier og stier)
+    const grunnkart = fliser('eventyrkart', 1, kreditt);
+    const omriss = fliser('eventyrkart-omriss', 1, kreditt);
     kart.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
     const navnerute = leggTilKartnavn(kart);
     const valg = lesKartlag();
@@ -125,7 +128,11 @@ export default function Kart(props: Props) {
       hus: fliser('eventyrkart-hus', 4),
     };
     const bruk = (v: Kartlagvalg) => {
-      const pa = { traer: v.skog === 'traer', gronn: v.skog === 'gronn', hus: v.hus };
+      // Med sol eller vind på viser kartet bare omrisset, så skygge og vindstreker er lette å lese
+      const bareOmriss = visBareOmriss(v);
+      (bareOmriss ? omriss : grunnkart).addTo(kart);
+      (bareOmriss ? grunnkart : omriss).remove();
+      const pa = { traer: !bareOmriss && v.skog === 'traer', gronn: !bareOmriss && v.skog === 'gronn', hus: !bareOmriss && v.hus };
       for (const id of ['gronn', 'traer', 'hus'] as const) {
         if (pa[id]) lagFliser[id].addTo(kart);
         else lagFliser[id].remove();
@@ -506,9 +513,15 @@ function lagKartlagknapp(
   info.setAttribute('aria-live', 'polite');
   const tidsrad = document.createElement('label');
   tidsrad.className = 'forhold-tid';
+  const merknad = document.createElement('p');
+  merknad.className = 'forhold-merknad';
+  merknad.textContent = 'Kartet viser bare omrisset så lenge sol eller vind er på.';
+  const omrissavhengige: HTMLElement[] = [];
   const oppdaterSynlig = () => {
     tidsrad.hidden = !(valg.sol || valg.vind);
     info.hidden = tidsrad.hidden;
+    merknad.hidden = !visBareOmriss(valg);
+    for (const el of omrissavhengige) el.classList.toggle('virker-ikke', visBareOmriss(valg));
   };
   const Kontroll = L.Control.extend({
     onAdd() {
@@ -561,10 +574,11 @@ function lagKartlagknapp(
       glider.oninput = () => settTekst();
       glider.onchange = () => endreTid(settTekst());
       tidsrad.append(tekst, glider);
-      forhold.append(tidsrad, info);
+      forhold.append(tidsrad, info, merknad);
       oppdaterSynlig();
 
       const skog = L.DomUtil.create('fieldset', 'kartlag-gruppe', ark);
+      omrissavhengige.push(skog);
       L.DomUtil.create('legend', '', skog).textContent = 'Skog';
       for (const { id, navn } of SKOGVALG) {
         const rad = L.DomUtil.create('label', 'kartlag-valg', skog);
@@ -580,7 +594,11 @@ function lagKartlagknapp(
         rad.append(navn);
       }
 
-      avkrysning('Vis i kartet', AVKRYSNING);
+      // Hus dempes når bare omrisset vises; stedsnavnene gjelder fortsatt
+      const vis = avkrysning('Vis i kartet', AVKRYSNING);
+      const husrad = vis.querySelector('label');
+      if (husrad) omrissavhengige.push(husrad);
+      oppdaterSynlig();
 
       knapp.onclick = () => {
         ark.hidden = !ark.hidden;
