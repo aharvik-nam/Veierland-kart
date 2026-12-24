@@ -99,7 +99,7 @@ Lesbarhet ute i sol går foran stemning: all tekst holder WCAG AA mot pergamente
 **Key Characteristics:**
 - Pergament bærer hele flaten; kartet er tegnet i blekk med dempede jordfarger.
 - Sinober betyr reiseruten og hovedhandlingen – ingenting annet.
-- Dobbel rammelinje (strek, papir, strek) rammer inn kartet. Ark som ligger oppå kartet (lagarket) har håndtegnet blekkkant fra `public/ramme/ark.svg` (laget med `verktoy/rammer/tegn_rammer.py`), aldri en rett CSS-boks. Det samme gjelder knapper, kort og stripa nederst: de tegnes med `border-image` fra `public/ramme/knapp-*.svg` (svak, lys, mork, rod, gul, stiplet), med samme penn.
+- Dobbel rammelinje (strek, papir, strek) rammer inn kartet. Ark som ligger oppå kartet har håndtegnet blekkkant fra `public/ramme/ark.svg` (laget med `verktoy/rammer/tegn_rammer.py`), aldri en rett CSS-boks. Det samme gjelder knapper, kort og stripa nederst: de tegnes med `border-image` fra `public/ramme/knapp-*.svg` (svak, lys, mork, rod, gul, stiplet), med samme penn.
 - Ukjent land er blyant; besøkt land er blekk.
 - Ikonene er tegnet med samme penn som kartet: ujevn strek med spisse ender; aldri tegn- eller emojiikoner.
 
@@ -162,6 +162,8 @@ Rette, trykte former. Rammer og kort har nesten skarpe hjørner (4px); knapper 8
 **Gå hit og Start.** Hovedhandlingen: sinober med lyst pergament, 50px høy, 8px hjørner, gående-ikon foran teksten. Mørkere sinober ved hover; trykkes inn (scale 0.97).
 
 **Kort (sted og fortelling).** Kortet vises i stripa nederst, aldri som en boble over kartet: stripa vokser opp til kortet når man trykker på et sted eller en fortelling, og kartet flytter punktet over det. Typelinje, tittel i EB Garamond, og teksten. Kortene viser ikke bilder foreløpig. Bildene som finnes, er blekktegninger i kartets stil (vannfarge, skravur i skyggene og blekkstrek langs de tydelige formene), laget fra fotoene med `verktoy/tegninger/tegn_bilder.py`. De blekner ut i papiret og har ingen ramme. Krediteringen er «Tegnet etter foto av …» med lisensen. Kortet kommer lite opp, med typelinje, navn og knappen («Gå hit», eller «Les opp» og «Funn x av y»), så kartet er synlig. Et håndtak øverst viser at det kan dras: drar man det opp (eller trykker på det), kommer teksten, høyst 55 % av skjermen, og teksten ruller. Drar man et lite kort ned, lukkes det. Fortellinger som dukker opp på tur, kommer i det samme kortet. Lukkes med krysset, ved å dra det ned eller ved å trykke på kartet.
+
+**Kartlag** er en rund knapp med tre ark under målestokken. Den åpner en smal stolpe med små runde ikoner: sol, vind, skog (veksler mellom tegnede trær, grønn skogbunn og av), hus og stedsnavn. Påslått er fylt med blekk. Et lite skilt ved siden av sier hva som skjedde, og blekner bort etter et øyeblikk. Skog og hus er dempet mens sol eller vind er på, siden kartet da bare viser omrisset. Forklaringen på sol og vind, været og klokkeslettet ligger i kortet nederst, som de andre kortene: lite med oppsummering og klokkeslett, dratt opp med hva skravuren, strekene og le-fargen betyr. Krysset slår av sol og vind.
 
 **Øyas navn** står øverst på kartet når man ser hele øya, og blekner bort når man zoomer inn, så det ikke dekker kartet.
 

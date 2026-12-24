@@ -6,23 +6,6 @@
 export type Skogvisning = 'traer' | 'gronn' | 'av';
 export type Kartlagvalg = { skog: Skogvisning; hus: boolean; navn: boolean; sol: boolean; vind: boolean };
 
-export const SKOGVALG: { id: Skogvisning; navn: string }[] = [
-  { id: 'traer', navn: 'Tegnede trær' },
-  { id: 'gronn', navn: 'Grønn skogbunn' },
-  { id: 'av', navn: 'Av' },
-];
-
-export const AVKRYSNING: { id: 'hus' | 'navn'; navn: string }[] = [
-  { id: 'hus', navn: 'Hus og brygger' },
-  { id: 'navn', navn: 'Stedsnavn' },
-];
-
-/** Sol og vind regnes ut fra terrenget og været (src/forhold) */
-export const FORHOLD: { id: 'sol' | 'vind'; navn: string }[] = [
-  { id: 'sol', navn: 'Sol og skygge' },
-  { id: 'vind', navn: 'Vind og le' },
-];
-
 const NOKKEL = 'veierland.kartlag';
 const STANDARD: Kartlagvalg = { skog: 'traer', hus: true, navn: true, sol: false, vind: false };
 

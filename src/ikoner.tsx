@@ -22,7 +22,12 @@ export type IkonId =
   | 'sikte'
   | 'gaende'
   | 'tilbake'
-  | 'lag';
+  | 'lag'
+  | 'sol'
+  | 'vind'
+  | 'hus'
+  | 'navn'
+  | 'skogbunn';
 
 const tegning: Record<IkonId, string> = {
   // Søylebygning
@@ -66,6 +71,16 @@ const tegning: Record<IkonId, string> = {
   tilbake: 'M19 12H5M11 6l-6 6 6 6',
   // Kartlag: tre ark oppå hverandre
   lag: 'M12 4 3 8.5l9 4.5 9-4.5zM3 12.5l9 4.5 9-4.5M3 16.5l9 4.5 9-4.5',
+  // Sol: skive med stråler
+  sol: 'M12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8',
+  // Vind: tre kast som krøller seg
+  vind: 'M3 9h10.5a2.5 2.5 0 1 0-2.5-2.5M3 13h15a2.5 2.5 0 1 1-2.5 2.5M3 17h7.5',
+  // Hus med dør
+  hus: 'M4 11.5 12 5l8 6.5M6.5 10v10h11V10M10.5 20v-5h3v5',
+  // Stedsnavn: veiskilt
+  navn: 'M12 21V3.5M12 5h6.5l2.5 2.5-2.5 2.5H12M12 12H5.5L3 14.5 5.5 17H12',
+  // Grønn skogbunn: gresstuster på bakken
+  skogbunn: 'M3 19.5h18M6.5 19.5c0-3 .6-5.2 2-7M8.5 19.5c0-2.2.9-4 2.5-5M14 19.5c0-3 .6-5.2 2-7M16 19.5c0-2.2.9-4 2.5-5',
 };
 
 const omriss = tegnet as Partial<Record<IkonId, string>>;

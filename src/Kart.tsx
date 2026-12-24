@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import L from 'leaflet';
 
 import 'leaflet/dist/leaflet.css';
@@ -10,7 +11,8 @@ import type { Rute } from './rute';
 import { Ikon, ikonHtml } from './ikoner';
 import Kompass from './Kompass';
 import { leggTilKartnavn } from './kartnavnLag';
-import { AVKRYSNING, FORHOLD, SKOGVALG, lagreKartlag, lesKartlag, visBareOmriss, type Kartlagvalg } from './kartlag';
+import { visBareOmriss, type Kartlagvalg } from './kartlag';
+import Kartlagvelger from './Kartlagvelger';
 import { lagForhold, type Forhold, type Forholdsinfo } from './forhold/forhold';
 import type { Fortelling, Underveis } from './fortellinger';
 import type { LatLng } from './veinett';
@@ -55,6 +57,13 @@ type Props = {
   besokt: Set<string>;
   /** Fortellingene som er funnet i dag, etter navn */
   funn: Set<string>;
+  /** Lagene som vises i kartet */
+  lag: Kartlagvalg;
+  endreLag: (lag: Kartlagvalg) => void;
+  /** Tidspunktet sol og vind vises for; null er nå */
+  tid: Date | null;
+  /** Det sol og vind sier om stedet og tiden, til kortet nederst */
+  forholdsinfo: (info: Forholdsinfo) => void;
 };
 
 const VEIERLAND: L.LatLngBoundsExpression = [[59.133, 10.335], [59.17, 10.368]];
@@ -74,6 +83,10 @@ export default function Kart(props: Props) {
   const folgerRef = useRef<L.Marker | null>(null);
   const fortellingMarkorerRef = useRef<Map<string, L.Marker>>(new Map());
   const forrigeFremmeRef = useRef(false);
+  const brukLagRef = useRef<((v: Kartlagvalg) => void) | null>(null);
+  const forholdRef = useRef<Forhold | null>(null);
+  /** Plassen under målestokken der kartlagvelgeren tegnes inn */
+  const [lagplass, setLagplass] = useState<HTMLElement | null>(null);
 
   // Siste verdier, så markører og kort laget tidligere bruker dem
   const sist = useRef(props);
@@ -113,7 +126,6 @@ export default function Kart(props: Props) {
     const omriss = fliser('eventyrkart-omriss', 1, kreditt);
     kart.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
     const navnerute = leggTilKartnavn(kart);
-    const valg = lesKartlag();
     const lagFliser = {
       // Skogbunnen er en myk flate: zoom 17 forstørres på zoom 18
       gronn: fliser('eventyrkart-skog', 2, undefined, 17),
@@ -134,13 +146,21 @@ export default function Kart(props: Props) {
       forhold.settSol(v.sol);
       forhold.settVind(v.vind);
     };
-    const knapp = lagKartlagknapp(valg, (ny) => {
-      bruk(ny);
-      lagreKartlag(ny);
-    }, (tid) => forhold.settTid(tid));
-    const forhold: Forhold = lagForhold(kart, (info) => knapp.visInfo(info));
-    knapp.addTo(kart);
-    bruk(valg);
+    const forhold: Forhold = lagForhold(kart, (info) => sist.current.forholdsinfo(info));
+    forholdRef.current = forhold;
+    brukLagRef.current = bruk;
+    bruk(sist.current.lag);
+    // Kartlagvelgeren står under målestokken; React tegner den inn (Kartlagvelger)
+    const Plass = L.Control.extend({
+      onAdd() {
+        const el = L.DomUtil.create('div', 'kartlag-plass-kontroll leaflet-control');
+        L.DomEvent.disableClickPropagation(el);
+        L.DomEvent.disableScrollPropagation(el);
+        return el;
+      },
+    });
+    const plass = new Plass({ position: 'topright' }).addTo(kart);
+    setLagplass(plass.getContainer() ?? null);
 
     stederLagRef.current = L.layerGroup().addTo(kart);
     // Steder som ligger tett slås sammen til én markør med antall, og deles når man zoomer inn
@@ -300,6 +320,14 @@ export default function Kart(props: Props) {
     return () => clearTimeout(tid);
   }, [props.bunn]);
 
+  // Lagene og tidspunktet for sol og vind
+  const { lag, tid } = props;
+  useEffect(() => brukLagRef.current?.(lag), [lag]);
+  useEffect(() => {
+    if (tid) forholdRef.current?.settTid(tid);
+    else forholdRef.current?.settTid(new Date());
+  }, [tid]);
+
   // Det valgte stedet eller fortellingen flyttes fram over kortet nederst
   const { fokus } = props;
   useEffect(() => {
@@ -385,6 +413,7 @@ export default function Kart(props: Props) {
           </button>
         </div>
       )}
+      {lagplass && createPortal(<Kartlagvelger valg={props.lag} endre={props.endreLag} />, lagplass)}
       <button className="posisjon-knapp" onClick={visMinPosisjon} title="Vis min posisjon" aria-label="Vis min posisjon">
         <Kompass />
       </button>
@@ -454,128 +483,3 @@ function tegnInn(linje: L.Polyline) {
   linje.once('remove', ferdig);
 }
 
-/** Knappen i kartet som endrer lagene: et ark med valg for skogen, avkrysning for hus og navn,
- *  og sol og vind med et klokkeslett man kan dra i */
-function lagKartlagknapp(
-  start: Kartlagvalg,
-  endre: (valg: Kartlagvalg) => void,
-  endreTid: (tid: Date) => void,
-): L.Control & { visInfo(info: Forholdsinfo): void } {
-  const valg = { ...start };
-  const info = document.createElement('p');
-  info.className = 'forhold-info';
-  info.setAttribute('aria-live', 'polite');
-  const tidsrad = document.createElement('label');
-  tidsrad.className = 'forhold-tid';
-  const merknad = document.createElement('p');
-  merknad.className = 'forhold-merknad';
-  merknad.textContent = 'Kartet viser bare omrisset så lenge sol eller vind er på.';
-  const omrissavhengige: HTMLElement[] = [];
-  const oppdaterSynlig = () => {
-    tidsrad.hidden = !(valg.sol || valg.vind);
-    info.hidden = tidsrad.hidden;
-    merknad.hidden = !visBareOmriss(valg);
-    for (const el of omrissavhengige) el.classList.toggle('virker-ikke', visBareOmriss(valg));
-  };
-  const Kontroll = L.Control.extend({
-    onAdd() {
-      const boks = L.DomUtil.create('div', 'kartlag leaflet-control');
-      const knapp = L.DomUtil.create('button', 'kartlag-knapp', boks);
-      knapp.type = 'button';
-      knapp.title = 'Vis og skjul i kartet';
-      knapp.setAttribute('aria-label', 'Vis og skjul i kartet');
-      knapp.setAttribute('aria-expanded', 'false');
-      knapp.innerHTML = ikonHtml('lag', 22);
-      const ark = L.DomUtil.create('div', 'kartlag-ark', boks);
-      ark.hidden = true;
-
-      const avkrysning = (tittel: string, liste: { id: 'hus' | 'navn' | 'sol' | 'vind'; navn: string }[]) => {
-        const gruppe = L.DomUtil.create('fieldset', 'kartlag-gruppe', ark);
-        L.DomUtil.create('legend', '', gruppe).textContent = tittel;
-        for (const { id, navn } of liste) {
-          const rad = L.DomUtil.create('label', 'kartlag-valg', gruppe);
-          const boksen = L.DomUtil.create('input', '', rad) as HTMLInputElement;
-          boksen.type = 'checkbox';
-          boksen.checked = valg[id];
-          boksen.onchange = () => {
-            valg[id] = boksen.checked;
-            oppdaterSynlig();
-            endre({ ...valg });
-          };
-          rad.append(navn);
-        }
-        return gruppe;
-      };
-      const forhold = avkrysning('Sol og vind', FORHOLD);
-
-      // Klokkeslett i dag: nå og fram til 18 timer fram i tid, i halvtimer
-      const tekst = document.createElement('span');
-      const glider = document.createElement('input');
-      glider.type = 'range';
-      glider.min = '0';
-      glider.max = '36';
-      glider.step = '1';
-      glider.value = '0';
-      glider.setAttribute('aria-label', 'Klokkeslett for sol og vind');
-      const settTekst = () => {
-        const n = Number(glider.value);
-        const t = new Date(Date.now() + n * 30 * 60000);
-        if (n > 0) t.setMinutes(t.getMinutes() < 30 ? 0 : 30, 0, 0);
-        tekst.textContent = n === 0 ? 'Nå' : `kl. ${t.toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' })}`;
-        return t;
-      };
-      settTekst();
-      glider.oninput = () => settTekst();
-      glider.onchange = () => endreTid(settTekst());
-      tidsrad.append(tekst, glider);
-      forhold.append(tidsrad, info, merknad);
-      oppdaterSynlig();
-
-      const skog = L.DomUtil.create('fieldset', 'kartlag-gruppe', ark);
-      omrissavhengige.push(skog);
-      L.DomUtil.create('legend', '', skog).textContent = 'Skog';
-      for (const { id, navn } of SKOGVALG) {
-        const rad = L.DomUtil.create('label', 'kartlag-valg', skog);
-        const radio = L.DomUtil.create('input', '', rad) as HTMLInputElement;
-        radio.type = 'radio';
-        radio.name = 'kartlag-skog';
-        radio.checked = valg.skog === id;
-        radio.onchange = () => {
-          if (!radio.checked) return;
-          valg.skog = id;
-          endre({ ...valg });
-        };
-        rad.append(navn);
-      }
-
-      // Hus dempes når bare omrisset vises; stedsnavnene gjelder fortsatt
-      const vis = avkrysning('Vis i kartet', AVKRYSNING);
-      const husrad = vis.querySelector('label');
-      if (husrad) omrissavhengige.push(husrad);
-      oppdaterSynlig();
-
-      knapp.onclick = () => {
-        ark.hidden = !ark.hidden;
-        knapp.setAttribute('aria-expanded', String(!ark.hidden));
-      };
-      L.DomEvent.disableClickPropagation(boks);
-      L.DomEvent.disableScrollPropagation(boks);
-      return boks;
-    },
-  });
-  const visInfo = ({ linjer, feil }: Forholdsinfo) => {
-    info.replaceChildren();
-    for (const l of linjer) {
-      const s = document.createElement('span');
-      s.textContent = l;
-      info.append(s);
-    }
-    if (feil) {
-      const s = document.createElement('span');
-      s.className = 'feil';
-      s.textContent = feil;
-      info.append(s);
-    }
-  };
-  return Object.assign(new Kontroll({ position: 'topright' }), { visInfo });
-}

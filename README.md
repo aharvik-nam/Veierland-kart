@@ -4,7 +4,7 @@ Et tegnet kart over Veierland. Trykk på et sted, og appen viser veien dit til f
 
 - **Gå hit:** trykk på et sted i kartet for å se bilde og beskrivelse, og trykk «Gå hit». Er du på øya, går ruten fra der du står og turmodus starter av seg selv; ellers går den fra fergekaien nærmest deg, og du trykker «Start» når du er der. Stripa nederst viser lengde og gangtid.
 - **Fortellinger underveis:** stedsnavn og lokalhistorie langs ruten vises som små bøker i kartet.
-- **Kartlag:** knappen øverst til høyre slår skog, hus og stedsnavn av og på, og viser sol og skygge eller vind og le.
+- **Kartlag:** knappen øverst til høyre åpner små ikoner som slår sol og skygge, vind og le, skog, hus og stedsnavn av og på. Forklaringen på sol og vind står i kortet nederst.
 - **På tur:** appen følger posisjonen din (GPS), viser hvor langt det er igjen, sier fra om du er kommet bort fra ruten, og viser fortellingene når du går forbi (med en kort vibrering) og leser dem høyt. Opplesningen kan slås av med høyttaler-knappen. Skjermen holdes våken mens du går.
 - **Avhuking:** målet hukes av i kartet når dere kommer fram, og haken huskes resten av dagen.
 - **Funn:** fortellingene dere går forbi på tur, telles som funn («Funn 3 av 14»). Funne fortellinger blir røde i kartet, og huskes resten av dagen.

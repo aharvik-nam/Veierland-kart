@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import Kart, { type Folger, type Valgt } from './Kart';
-import { FortellingKort, StedKort } from './InfoKort';
+import { ForholdKort, FortellingKort, StedKort, tidFraSteg } from './InfoKort';
+import { lagreKartlag, lesKartlag, type Kartlagvalg } from './kartlag';
+import type { Forholdsinfo } from './forhold/forhold';
 import type { Sted, Startpunkt } from './steder';
 import { ruteTil, startpunkt, type Rute } from './rute';
 import { fortellingerLangs } from './fortellinger';
@@ -30,6 +32,15 @@ export default function App() {
   const [skalStarte, setSkalStarte] = useState(false);
   /** Stedet eller fortellingen man har trykket på, vist i kortet nederst */
   const [valgt, setValgt] = useState<Valgt | null>(null);
+  /** Lagene i kartet, og sol og vind med klokkeslettet (i halvtimer fra nå) og det de sier */
+  const [lag, setLag] = useState<Kartlagvalg>(lesKartlag);
+  const endreLag = (ny: Kartlagvalg) => {
+    setLag(ny);
+    lagreKartlag(ny);
+  };
+  const [tidSteg, setTidSteg] = useState(0);
+  const tid = useMemo(() => tidFraSteg(tidSteg), [tidSteg]);
+  const [forholdsinfo, setForholdsinfo] = useState<Forholdsinfo | null>(null);
   const rute = gatur?.rute ?? null;
   const mal = rute?.stopp[0]?.sted ?? null;
   const underveis = useMemo(() => (rute ? fortellingerLangs(rute) : []), [rute]);
@@ -177,6 +188,10 @@ export default function App() {
         fokus={fokus}
         besokt={besokt}
         funn={funn}
+        lag={lag}
+        endreLag={endreLag}
+        tid={tid}
+        forholdsinfo={setForholdsinfo}
       />
       <aside className="stripe" ref={stripeRef}>
         {valgt && 'sted' in valgt ? (
@@ -190,6 +205,18 @@ export default function App() {
             funn={underveis.length ? `Funn ${antallFunn} av ${underveis.length}` : undefined}
             leserOpp={leserOpp}
           />
+        ) : lag.sol || lag.vind ? (
+          <>
+            <ForholdKort
+              sol={lag.sol}
+              vind={lag.vind}
+              info={forholdsinfo}
+              steg={tidSteg}
+              settSteg={setTidSteg}
+              lukk={() => endreLag({ ...lag, sol: false, vind: false })}
+            />
+            {(gatur || finner) && stripeInnhold()}
+          </>
         ) : (
           stripeInnhold()
         )}
