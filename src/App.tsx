@@ -7,6 +7,7 @@ import type { Sted, Startpunkt } from './steder';
 import { ruteTil, startpunkt, type Rute } from './rute';
 import { fortellingerLangs } from './fortellinger';
 import { brukPaTur } from './brukPaTur';
+import { lagreRute, lesRute } from './lagretRute';
 import { UTENFOR_RUTEN } from './paTur';
 import { avstandTekst, km, varighet } from './format';
 import { brukBesokt, brukFunn } from './besokt';
@@ -23,13 +24,20 @@ import {
 } from './opplesning';
 
 /** Ruten man går: hvor den starter, og selve ruten til målet */
-type Gatur = { fra: Startpunkt; rute: Rute };
+type Gatur = {
+  fra: Startpunkt;
+  rute: Rute;
+  /** Posisjonen kunne ikke hentes, så ruten starter ved fergekaien */
+  utenPosisjon?: boolean;
+};
 
 export default function App() {
-  const [gatur, setGatur] = useState<Gatur | null>(null);
+  // Ruten fra tidligere i dag, om siden ble lukket underveis
+  const [lagret] = useState(lesRute);
+  const [gatur, setGatur] = useState<Gatur | null>(() => lagret && { fra: lagret.fra, rute: ruteTil(lagret.fra, lagret.mal) });
   /** Navnet på stedet man vil gå til, mens posisjonen hentes */
   const [finner, setFinner] = useState<string | null>(null);
-  const [skalStarte, setSkalStarte] = useState(false);
+  const [skalStarte, setSkalStarte] = useState(lagret?.paTur ?? false);
   /** Stedet eller fortellingen man har trykket på, vist i kortet nederst */
   const [valgt, setValgt] = useState<Valgt | null>(null);
   /** Lagene i kartet, og sol og vind med klokkeslettet (i halvtimer fra nå) og det de sier */
@@ -61,7 +69,9 @@ export default function App() {
   useEffect(() => {
     if (rute && skalStarte) {
       setSkalStarte(false);
-      startPaTur();
+      // Fortsetter man en tur, dukker ikke fortellingene man har funnet opp en gang til
+      const fortsetter = lagret !== null && gatur?.fra === lagret.fra;
+      startPaTur(fortsetter ? underveis.flatMap((u, i) => (funn.has(u.fortelling.navn) ? [i] : [])) : []);
     }
     // Bare når en ny rute er laget
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -73,12 +83,12 @@ export default function App() {
     setValgt(null);
     avsluttPaTur();
     setFinner(sted.navn);
-    const lag = (pos: LatLng | null) => {
+    const lag = (pos: LatLng | null, utenPosisjon = pos === null) => {
       const fra = startpunkt(pos, sted);
       setFinner(null);
       // Turmodus starter av seg selv når man er på øya; ellers når man trykker Start
       setSkalStarte(fra.id === 'her');
-      setGatur({ fra, rute: ruteTil(fra, sted) });
+      setGatur({ fra, rute: ruteTil(fra, sted), utenPosisjon });
     };
     if (!navigator.geolocation) return lag(null);
     navigator.geolocation.getCurrentPosition(
@@ -99,6 +109,11 @@ export default function App() {
   // Fremme: målet hukes av
   const { besokt, merk: merkBesokt } = brukBesokt();
   const fremme = paTur?.status?.vedStopp != null;
+  // Husk ruten til man er fremme, så den er der om telefonen lukker siden
+  const erPaTur = paTur !== null;
+  useEffect(() => {
+    lagreRute(gatur && mal && !fremme ? { mal, fra: gatur.fra, paTur: erPaTur } : null);
+  }, [gatur, mal, erPaTur, fremme]);
   useEffect(() => {
     if (fremme && mal && !besokt.has(mal.id)) {
       merkBesokt(mal.id);
@@ -166,7 +181,7 @@ export default function App() {
     else if (s && (s.vedStopp !== null || s.igjen < 50)) status = `Fremme ved ${mal.navn}!`;
     else if (s) status = `${avstandTekst(s.igjen)} igjen · ca. ${varighet(Math.max(1, s.minutterIgjen))}`;
     folger = {
-      pos: paTur.pos ?? [gatur.fra.lat, gatur.fra.lng],
+      pos: paTur.pos,
       fremme,
       lyd: kanLeseOpp() ? { pa: lydPa, veksle: veksleLyd } : undefined,
       status,
@@ -250,6 +265,9 @@ export default function App() {
             <button className="fjern-rute" onClick={fjernRuten} title="Fjern ruten" aria-label="Fjern ruten">
               <Ikon id="lukk" storrelse={20} />
             </button>
+            {gatur.utenPosisjon && !paTur && (
+              <p className="turlinje-merknad">Fant ikke posisjonen din, så ruten starter ved fergekaien.</p>
+            )}
           </div>
         ) : (
           <p className="stripe-tips">Trykk på et sted i kartet for å gå dit.</p>

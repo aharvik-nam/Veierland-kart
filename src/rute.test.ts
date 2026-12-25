@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { erPaVeierland, kanNas, naermesteKai, ruteTil, startpunkt } from './rute';
-import { fergekaier, medId, steder, type Sted } from './steder';
+import { apneKaier } from './fergekaier';
+import { medId, steder, type Sted } from './steder';
 import { lagGraf } from './veinett';
 
-const [vestgarden, tangen] = fergekaier;
+const kaier = apneKaier(new Date('2026-07-03'));
+const [vestgarden, tangen] = kaier;
 
 describe('ruteTil med lite veinett', () => {
   // Rett vei østover: 0 —1000 m— 1 —1000 m— 2
@@ -54,13 +56,14 @@ describe('startpunkt', () => {
 
   it('starter ved nærmeste fergekai når man ikke er på øya', () => {
     expect(erPaVeierland(59.91, 10.75)).toBe(false); // Oslo
-    expect(startpunkt([59.91, 10.75], sted).id).toBe('vestgarden');
-    expect(startpunkt([59.13, 10.30], sted).id).toBe('tangen'); // sørvest for øya
+    expect(startpunkt([59.91, 10.75], sted, kaier).id).toBe('vestgarden');
+    expect(startpunkt([59.13, 10.30], sted, apneKaier(new Date('2026-12-26'))).id).toBe('albykilen');
+    expect(startpunkt([59.13, 10.30], sted, kaier).id).toBe('tangen'); // sørvest for øya
   });
 
   it('starter ved fergekaien nærmest stedet når posisjonen ikke er kjent', () => {
-    expect(startpunkt(null, { ...sted, lat: tangen.lat, lng: tangen.lng })).toEqual(tangen);
-    expect(naermesteKai([vestgarden.lat, vestgarden.lng])).toEqual(vestgarden);
+    expect(startpunkt(null, { ...sted, lat: tangen.lat, lng: tangen.lng }, kaier)).toEqual(tangen);
+    expect(naermesteKai([vestgarden.lat, vestgarden.lng], kaier)).toEqual(vestgarden);
   });
 });
 

@@ -44,8 +44,3 @@ export type Startpunkt = {
   lat: number;
   lng: number;
 };
-
-export const fergekaier: Startpunkt[] = [
-  { id: 'vestgarden', navn: 'Vestgården fergeleie', lat: 59.1650133, lng: 10.3434834 },
-  { id: 'tangen', navn: 'Tangen fergekai', lat: 59.1535242, lng: 10.3380491 },
-];

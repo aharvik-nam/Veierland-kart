@@ -31,7 +31,7 @@ _Unngå_: Planlagt tur, forslag, rundtur
 _Unngå_: Destinasjon, stopp
 
 **Startpunkt**:
-Der en **Rute** starter: der man står hvis man er på øya, ellers fergekaien nærmest der man er.
+Der en **Rute** starter: der man står hvis man er på øya, ellers fergekaien nærmest der man er, blant kaiene ferga går til den dagen.
 _Unngå_: Utgangspunkt, hjem
 
 **Fortelling**:
@@ -39,7 +39,7 @@ Et stedsnavn eller litt lokalhistorie knyttet til et punkt på øya. Den vises n
 _Unngå_: Trivia, stedsnavn, funfact
 
 **På tur**:
-Mens man går en **Rute** med telefonen: appen følger posisjonen, viser hvor langt det er igjen til **Målet**, og viser hver **Fortelling** én gang når man kommer forbi – og leser den høyt, hvis opplesning er slått på.
+Mens man går en **Rute** med telefonen: appen følger posisjonen, viser hvor langt det er igjen til **Målet**, og viser hver **Fortelling** én gang når man kommer forbi – og leser den høyt, hvis opplesning er slått på. Flytter man kartet selv, slutter det å følge til man trykker «Følg meg».
 _Unngå_: Navigasjon, GPS-modus, live
 
 **Besøkt**:

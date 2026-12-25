@@ -255,6 +255,15 @@ export function ForholdKort({ sol, vind, info, steg, settSteg, lukk }: ForholdPr
               det er lunt.
             </p>
           )}
+          {vind && (
+            <p className="forhold-merknad">
+              Været kommer fra{' '}
+              <a href="https://www.met.no/" target="_blank" rel="noreferrer">
+                Meteorologisk institutt
+              </a>
+              .
+            </p>
+          )}
           <p className="forhold-merknad">Kartet viser bare omrisset mens sol eller vind er på, så det er lett å lese.</p>
         </>
       }

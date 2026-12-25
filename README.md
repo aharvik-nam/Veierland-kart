@@ -32,7 +32,9 @@ npm run build    # lager ferdig versjon i dist/
 | `src/rute.ts` | Ruten til et sted: startpunkt, korteste vei, lengde og gangtid |
 | `src/veinett.ts` | Veinettet og korteste vei mellom to punkter |
 | `src/interesser.ts` | De 5 typene steder, med farge og ikon |
-| `src/steder.ts` | Stedene og fergekaiene |
+| `src/steder.ts` | Stedene |
+| `src/fergekaier.ts` | Fergekaiene, og hvilke av dem ferga går til på en gitt dag |
+| `src/lagretRute.ts` | Husker ruten resten av dagen, om telefonen lukker siden |
 | `src/fortellinger.ts` | Finner fortellingene turen går forbi |
 | `src/bilder.ts` | Bilder av steder og fortellinger, med fotograf og lisens |
 | `public/bilder/` | Bildefilene |

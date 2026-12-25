@@ -5,6 +5,7 @@ import { statusPaTur, type TurStatus } from './paTur';
 import type { Rute } from './rute';
 import type { Underveis } from './fortellinger';
 import { avstand, type LatLng } from './veinett';
+import { posisjonsfeil } from './posisjon';
 
 export type PaTur = {
   pos: LatLng | null;
@@ -29,7 +30,8 @@ export function brukPaTur(rute: Rute | null, underveis: Underveis[]) {
     setPaTur(null);
   }, []);
 
-  const start = () => {
+  /** Start turen. `alleredeVist` er fortellinger som ikke skal dukke opp på nytt når turen fortsetter */
+  const start = (alleredeVist: number[] = []) => {
     if (!rute) return;
     if (!navigator.geolocation) {
       setPaTur({ pos: null, status: null, fortelling: null, feil: 'Nettleseren din kan ikke vise posisjon.' });
@@ -37,7 +39,7 @@ export function brukPaTur(rute: Rute | null, underveis: Underveis[]) {
     }
     avslutt();
     meterRef.current = 0;
-    vistRef.current = new Set();
+    vistRef.current = new Set(alleredeVist);
     setPaTur({ pos: null, status: null, fortelling: null, feil: '' });
 
     // Hold skjermen våken mens man går, der nettleseren støtter det
@@ -64,7 +66,7 @@ export function brukPaTur(rute: Rute | null, underveis: Underveis[]) {
           feil: '',
         }));
       },
-      () => setPaTur((forrige) => forrige && { ...forrige, feil: 'Fikk ikke tilgang til posisjonen din.' }),
+      (feil) => setPaTur((forrige) => forrige && { ...forrige, feil: posisjonsfeil(feil) }),
       { enableHighAccuracy: true, maximumAge: 5000 },
     );
   };

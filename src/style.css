@@ -149,8 +149,21 @@ button { font: inherit; color: inherit; }
   background: repeating-linear-gradient(90deg, var(--blekk) 0 25%, var(--pergament-lys) 25% 50%);
   box-shadow: 0 0 0 2px rgba(242, 230, 201, 0.8);
 }
-.leaflet-control-attribution { background: rgba(250, 243, 225, 0.8) !important; color: var(--sepia); font-size: 0.75rem; }
-.leaflet-control-attribution a { color: var(--sepia); }
+/* Kildene til kartet, skrevet på papiret rett over stripa som trykkested på et gammelt kart */
+.leaflet-bottom.leaflet-left { bottom: calc(var(--ark) + 7px); transition: bottom 0.28s ease; }
+.leaflet-control-attribution {
+  margin: 0 0 0 14px !important;
+  padding: 0 2px;
+  /* Myk papirtone uten kant, så teksten kan leses også over skog og skravering */
+  background: rgba(250, 243, 225, 0.5) !important;
+  box-shadow: 0 0 6px 4px rgba(250, 243, 225, 0.5) !important;
+  border-radius: 8px;
+  color: var(--sepia);
+  font-family: var(--tittel-font);
+  font-size: 0.72rem;
+  line-height: 1.2;
+}
+.leaflet-control-attribution a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .leaflet-control-zoom a { background: var(--pergament-lys); color: var(--blekk); border-color: var(--strek) !important; }
 .leaflet-bar { border: 1.5px solid var(--blekk) !important; box-shadow: var(--skygge) !important; }
 
@@ -261,10 +274,12 @@ button { font: inherit; color: inherit; }
 /* ---------- Målet i stripa: navn, avstand og tid, og knappen som starter turen ---------- */
 .turlinje {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   padding: 12px 12px 14px 18px;
 }
+.turlinje-merknad { flex-basis: 100%; margin: 0; font-size: 0.95rem; font-style: italic; line-height: 1.25; color: var(--sepia); }
 .turlinje-tekst { flex: 1; min-width: 0; line-height: 1.2; }
 .turlinje-tekst strong { display: block; font-family: var(--tittel-font); font-weight: 600; font-size: 1.45rem; }
 .turlinje-tekst span { font-size: 0.92rem; color: var(--sepia); }
@@ -354,7 +369,7 @@ button { font: inherit; color: inherit; }
   position: absolute;
   left: 12px;
   right: 86px;
-  bottom: calc(var(--ark) + 20px);
+  bottom: calc(var(--ark) + 28px);
   transition: bottom 0.28s ease;
   z-index: 1000;
   display: flex;
@@ -373,6 +388,19 @@ button { font: inherit; color: inherit; }
 .statuslinje button:hover { border-color: var(--blekk); }
 .statuslinje button[aria-pressed='false'] { color: var(--sepia); }
 .statuslinje.varsel { background: var(--varsel); }
+.statuslinje.varsel span { -webkit-line-clamp: 3; }
+/* Over kompasset når kartet ikke lenger følger deg på tur */
+.folg-meg {
+  position: absolute;
+  right: 14px;
+  bottom: calc(var(--ark) + 84px);
+  transition: bottom 0.28s ease;
+  z-index: 1000;
+  min-height: 44px;
+  padding: 0 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
 
 /* ---------- Markører i kartet ---------- */
 /* Steder: blekksirkel med fargelasur; uutforsket land er tegnet med blyant (stiplet og blekt) */
@@ -456,7 +484,7 @@ button { font: inherit; color: inherit; }
    Knapper, kort og meldinger får blekkstrek tegnet med samme penn som kartet
    (public/ramme/*.svg, laget med verktoy/rammer/tegn_rammer.py) i stedet for rette CSS-bokser.
    border-image med «fill» tegner også flaten, så bakgrunnen tas bort. */
-.turlinje .start, .ga-hit, .kopier, .les-opp,
+.turlinje .start, .ga-hit, .kopier, .les-opp, .folg-meg,
 .statuslinje, .statuslinje button, .leaflet-tooltip {
   border-color: transparent;
   border-style: solid;
@@ -499,9 +527,15 @@ button { font: inherit; color: inherit; }
 /* ---------- Større skjerm: stripa blir et smalt ark midt nederst ---------- */
 @media (min-width: 800px) {
   .stripe { left: 50%; right: auto; width: 520px; transform: translateX(-50%); }
-  .posisjon-knapp { right: 24px; }
+  .posisjon-knapp, .folg-meg { right: 24px; }
+  .leaflet-bottom.leaflet-left { bottom: 14px; }
   .statuslinje { left: calc(50% - 260px); right: auto; width: 440px; }
   .kartusj { top: 22px; left: 24px; }
+}
+
+/* På de smaleste telefonene må kildene gå klar av kompasset */
+@media (max-width: 350px) {
+  .leaflet-control-attribution { font-size: 0.64rem; }
 }
 
 /* På mobil zoomer man med fingrene; knappene tar bare plass */

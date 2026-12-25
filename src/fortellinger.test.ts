@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { fortellingerLangs, type Fortelling } from './fortellinger';
 import { ruteTil, type Rute } from './rute';
-import { fergekaier, steder } from './steder';
+import { apneKaier } from './fergekaier';
+import { steder } from './steder';
 
 // Rett linje østover, 2000 m (ca. 0,035 grader ved 59° N)
 const tur: Rute = { stopp: [], linje: [[59, 10], [59, 10.035]], meter: 2000, minutter: 30 };
@@ -15,7 +16,7 @@ describe('fortellingerLangs', () => {
   });
 
   it('finner fortellinger langs en ekte rute', () => {
-    const rute = ruteTil(fergekaier[0], steder.find((s) => s.navn === 'Hvervodden')!);
+    const rute = ruteTil(apneKaier(new Date('2026-07-03'))[0], steder.find((s) => s.navn === 'Hvervodden')!);
     const svar = fortellingerLangs(rute);
     expect(svar.length).toBeGreaterThan(0);
     expect(svar.every((u, i) => i === 0 || u.meter >= svar[i - 1].meter)).toBe(true);
