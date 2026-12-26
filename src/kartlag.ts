@@ -1,13 +1,14 @@
-// Lagene på eventyrkartet som kan endres: skogen kan vises som tegnede trær, som grønn
+// Lagene på eventyrkartet som kan endres: åsene kan byttes ut med høydekurver; skogen kan vises som tegnede trær, som grønn
 // skogbunn eller ikke i det hele tatt; husene og stedsnavnene kan slås av og på. Trærne,
 // skogbunnen og husene er egne gjennomsiktige kartbiter oppå grunnkartet (verktoy/eventyrkart
 // med LAG=1), stedsnavnene et eget lag. Valget huskes i nettleseren.
 
 export type Skogvisning = 'traer' | 'gronn' | 'av';
-export type Kartlagvalg = { skog: Skogvisning; hus: boolean; navn: boolean; sol: boolean; vind: boolean };
+/** kurver: høydekurver i stedet for de tegnede åsene */
+export type Kartlagvalg = { kurver: boolean; skog: Skogvisning; hus: boolean; navn: boolean; sol: boolean; vind: boolean };
 
 const NOKKEL = 'veierland.kartlag';
-const STANDARD: Kartlagvalg = { skog: 'traer', hus: true, navn: true, sol: false, vind: false };
+const STANDARD: Kartlagvalg = { kurver: false, skog: 'traer', hus: true, navn: true, sol: false, vind: false };
 
 /** Valget fra lagringen; standard hvis ingenting er lagret eller lagringen er ødelagt */
 export function tolkKartlag(lagret: string | null): Kartlagvalg {
@@ -17,7 +18,7 @@ export function tolkKartlag(lagret: string | null): Kartlagvalg {
     // Eldre lagring hadde bare av/på for trærne
     const skog: Skogvisning =
       v.skog === 'traer' || v.skog === 'gronn' || v.skog === 'av' ? v.skog : v.traer === false ? 'av' : 'traer';
-    return { skog, hus: v.hus !== false, navn: v.navn !== false, sol: v.sol === true, vind: v.vind === true };
+    return { kurver: v.kurver === true, skog, hus: v.hus !== false, navn: v.navn !== false, sol: v.sol === true, vind: v.vind === true };
   } catch {
     return { ...STANDARD };
   }

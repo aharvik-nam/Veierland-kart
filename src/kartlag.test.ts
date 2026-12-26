@@ -3,19 +3,22 @@ import { tolkKartlag, visBareOmriss } from './kartlag';
 
 describe('tolkKartlag', () => {
   it('viser tegnede trær, hus og navn når ingenting er lagret', () => {
-    expect(tolkKartlag(null)).toEqual({ skog: 'traer', hus: true, navn: true, sol: false, vind: false });
+    expect(tolkKartlag(null)).toEqual({ kurver: false, skog: 'traer', hus: true, navn: true, sol: false, vind: false });
   });
   it('husker grønn skogbunn og lag som er slått av', () => {
-    expect(tolkKartlag('{"skog":"gronn","navn":false}')).toEqual({ skog: 'gronn', hus: true, navn: false, sol: false, vind: false });
+    expect(tolkKartlag('{"skog":"gronn","navn":false}')).toEqual({ kurver: false, skog: 'gronn', hus: true, navn: false, sol: false, vind: false });
   });
   it('forstår den gamle av/på-lagringen for trær', () => {
-    expect(tolkKartlag('{"traer":false,"hus":true,"navn":true}')).toEqual({ skog: 'av', hus: true, navn: true, sol: false, vind: false });
+    expect(tolkKartlag('{"traer":false,"hus":true,"navn":true}')).toEqual({ kurver: false, skog: 'av', hus: true, navn: true, sol: false, vind: false });
   });
   it('husker sol og vind', () => {
     expect(tolkKartlag('{"skog":"traer","sol":true,"vind":true}')).toMatchObject({ sol: true, vind: true });
   });
+  it('husker høydekurver', () => {
+    expect(tolkKartlag('{"kurver":true}').kurver).toBe(true);
+  });
   it('tåler ødelagt lagring', () => {
-    expect(tolkKartlag('{ikke json')).toEqual({ skog: 'traer', hus: true, navn: true, sol: false, vind: false });
+    expect(tolkKartlag('{ikke json')).toEqual({ kurver: false, skog: 'traer', hus: true, navn: true, sol: false, vind: false });
   });
 });
 

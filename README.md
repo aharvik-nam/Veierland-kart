@@ -7,7 +7,7 @@ Et tegnet kart over Veierland. Trykk på et sted, og appen viser veien dit til f
 - **Ferge:** de neste avgangene til øya og hjem, siste ferge i dag, og hvilke turer som må bestilles. Fergekaiene ferga går til, står i kartet. Tidene hentes fra fergeappen (`veierland-ferge`), så de oppdateres bare der.
 - **Gå hit:** trykk på et sted i kartet for å se bilde og beskrivelse, og trykk «Gå hit». Er du på øya, går ruten fra der du står og turmodus starter av seg selv; ellers går den fra fergekaien nærmest deg, og du trykker «Start» når du er der. Stripa nederst viser lengde og gangtid.
 - **Fortellinger underveis:** stedsnavn og lokalhistorie langs ruten vises som små bøker i kartet.
-- **Kart og vær:** på bladet «Kart» slår du skog, hus og stedsnavn av og på. På «Vær» ser du været nå, og kan tegne sol og skygge eller vind og le på kartet for klokkeslettet du velger.
+- **Kart og vær:** på bladet «Kart» slår du skog, hus og stedsnavn av og på, og «Høyder» bytter de tegnede åsene med høydekurver. På «Vær» ser du været nå, og kan tegne sol og skygge eller vind og le på kartet for klokkeslettet du velger.
 - **På tur:** appen følger posisjonen din (GPS), viser hvor langt det er igjen, sier fra om du er kommet bort fra ruten, og viser fortellingene når du går forbi (med en kort vibrering) og leser dem høyt. Opplesningen kan slås av med høyttaler-knappen. Skjermen holdes våken mens du går.
 - **Avhuking:** målet hukes av i kartet når dere kommer fram, og haken huskes resten av dagen.
 - **Funn:** fortellingene dere går forbi på tur, telles som funn («Funn 3 av 14»). Funne fortellinger blir røde i kartet, og huskes resten av dagen.
@@ -62,6 +62,9 @@ npm run build    # lager ferdig versjon i dist/
 | `public/arter/`, `verktoy/arter/lag_bilder.py` | Bildene av artene, og skriptet som lager dem av gamle plansjer |
 | `src/data/arter.json` | Alle artene som er funnet på øya. Lages av skriptet under |
 | `scripts/hent-arter.mjs` | Henter artsfunnene på nytt fra GBIF, og navn og rødliste fra Artsdatabanken |
+| `src/hoydekurver.ts`, `public/hoydekurver.json` | Høydekurvene. Lages av høydemodellen med `verktoy/hoydekurver/lag_hoydekurver.py` |
+| `src/lerretlag.ts` | Kartlag appen tegner selv (havet og høydekurvene) |
+| `src/hav.ts`, `public/hav/` | Havet og nabokystene utenfor kartbitene, som blekner ut i papiret. Lages med `verktoy/hav/lag_hav.py` |
 | `scripts/lag-veinett.mjs` | Henter veinettet på nytt fra OpenStreetMap |
 | `scripts/hent-fergetider.mjs` | Henter kopien av rutetidene på nytt fra fergeappen |
 

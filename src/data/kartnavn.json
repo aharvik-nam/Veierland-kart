@@ -9,7 +9,8 @@
   { "navn": "Krika", "type": "grend", "lat": 59.1568, "lng": 10.356, "fraZoom": 14.5 },
   { "navn": "Hverven", "type": "grend", "lat": 59.143, "lng": 10.3445, "fraZoom": 14.5 },
 
-  { "navn": "Brentås", "type": "topp", "undertekst": "øyas høyeste punkt", "lat": 59.1553, "lng": 10.3612, "fraZoom": 15.5 },
+  { "navn": "Brentås", "type": "topp", "undertekst": "utkikkspunkt", "lat": 59.1553, "lng": 10.3612, "fraZoom": 15.5 },
+  { "navn": "Kjølholmåsen", "type": "topp", "undertekst": "øyas høyeste punkt", "lat": 59.1594, "lng": 10.3604, "fraZoom": 15.5 },
   { "navn": "Myra", "type": "vann", "lat": 59.1592, "lng": 10.3505, "vinkel": -82, "fraZoom": 15.5 },
   { "navn": "Veierland kirke", "type": "kirke", "lat": 59.1621, "lng": 10.3461, "fraZoom": 15.5 },
   { "navn": "Jutodden", "type": "sted", "lat": 59.1703, "lng": 10.3512, "fraZoom": 15.5 },

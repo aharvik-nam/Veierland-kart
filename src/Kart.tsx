@@ -9,7 +9,9 @@ import { steder, type Sted, type Startpunkt } from './steder';
 import type { Rute } from './rute';
 import { Ikon, ikonHtml } from './ikoner';
 import Kompass from './Kompass';
+import { leggTilHav } from './hav';
 import { leggTilKartnavn } from './kartnavnLag';
+import { lagHoydekurver } from './hoydekurver';
 import { visBareOmriss, type Kartlagvalg } from './kartlag';
 import type { Naturprikker } from './natur';
 import { lagForhold, type Forhold, type Forholdsinfo } from './forhold/forhold';
@@ -204,29 +206,34 @@ export default function Kart(props: Props) {
     // Eventyrkartet: vårt eget tegnede kart over øya, laget med verktoy/eventyrkart, for zoom 12–18.
     // Grunnkartet ligger nederst; trærne og husene er egne gjennomsiktige lag oppå, og
     // stedsnavnene et eget lag, så de kan slås av og på.
-    // zIndex holder rekkefølgen fast: grunnkart, skogbunn, trær, hus
+    // zIndex holder rekkefølgen fast: grunnkart, høydekurver, skogbunn, trær, hus
     const fliser = (mappe: string, zIndex: number, attribution?: string, maxNativeZoom = 18) =>
       L.tileLayer(`/${mappe}/{z}/{x}/{y}.webp`, { minZoom: 12, maxNativeZoom, maxZoom: 18, bounds: EVENTYRKART, zIndex, attribution });
     const lenke = (url: string, navn: string) => `&copy; <a href="${url}" target="_blank" rel="noreferrer">${navn}</a>`;
     const kreditt = `Tegnet etter ${lenke('https://www.kartverket.no/', 'Kartverket')} · veier ${lenke('https://www.openstreetmap.org/copyright', 'OpenStreetMap')}`;
     // Grunnkartet med åser, eller bare omrisset (papir, kyst, hav, veier og stier)
+    // Havet fortsetter utenfor kartbitene og blekner ut i papiret
+    leggTilHav(kart);
     const grunnkart = fliser('eventyrkart', 1, kreditt);
     const omriss = fliser('eventyrkart-omriss', 1, kreditt);
     kart.attributionControl.setPrefix(false).setPosition('bottomleft');
     const navnerute = leggTilKartnavn(kart);
     const lagFliser = {
+      kurver: lagHoydekurver(2),
       // Skogbunnen er en myk flate: zoom 17 forstørres på zoom 18
-      gronn: fliser('eventyrkart-skog', 2, undefined, 17),
-      traer: fliser('eventyrkart-traer', 3),
-      hus: fliser('eventyrkart-hus', 4),
+      gronn: fliser('eventyrkart-skog', 3, undefined, 17),
+      traer: fliser('eventyrkart-traer', 4),
+      hus: fliser('eventyrkart-hus', 5),
     };
     const bruk = (v: Kartlagvalg) => {
       // Med sol eller vind på viser kartet bare omrisset, så skygge og vindstreker er lette å lese
       const bareOmriss = visBareOmriss(v);
-      (bareOmriss ? omriss : grunnkart).addTo(kart);
-      (bareOmriss ? grunnkart : omriss).remove();
-      const pa = { traer: !bareOmriss && v.skog === 'traer', gronn: !bareOmriss && v.skog === 'gronn', hus: !bareOmriss && v.hus };
-      for (const id of ['gronn', 'traer', 'hus'] as const) {
+      // Høydekurvene tar plassen til de tegnede åsene, så de ligger også på omrisset
+      const utenAser = bareOmriss || v.kurver;
+      (utenAser ? omriss : grunnkart).addTo(kart);
+      (utenAser ? grunnkart : omriss).remove();
+      const pa = { kurver: !bareOmriss && v.kurver, traer: !bareOmriss && v.skog === 'traer', gronn: !bareOmriss && v.skog === 'gronn', hus: !bareOmriss && v.hus };
+      for (const id of ['kurver', 'gronn', 'traer', 'hus'] as const) {
         if (pa[id]) lagFliser[id].addTo(kart);
         else lagFliser[id].remove();
       }
