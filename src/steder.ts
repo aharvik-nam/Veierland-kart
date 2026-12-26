@@ -13,6 +13,8 @@ export type Sted = {
   bilde?: Bilde;
   /** Velges foran nærmere steder med samme interesse når tiden rekker */
   anbefalt?: boolean;
+  /** Man går ikke hit, selv om det ligger en sti i nærheten. Stedet står på kartet, uten «Gå hit» */
+  utenSti?: boolean;
   lat: number;
   lng: number;
 };

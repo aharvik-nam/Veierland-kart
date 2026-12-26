@@ -43,6 +43,12 @@ describe('ruteTil med ekte data', () => {
     expect(kanNas(steder.find((s) => s.navn === 'Hvervodden')!)).toBe(true);
     expect(steder.filter((s) => !kanNas(s)).length).toBeLessThan(5);
   });
+
+  it('sender ingen til steder uten sti, selv om det går en sti i nærheten', () => {
+    const roysa = steder.find((s) => s.navn === 'Sjøholmåsen, Gravrøys')!;
+    expect(kanNas(roysa)).toBe(false);
+    expect(kanNas({ ...roysa, utenSti: false })).toBe(true);
+  });
 });
 
 describe('startpunkt', () => {

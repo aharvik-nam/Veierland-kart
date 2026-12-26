@@ -38,9 +38,9 @@ export function ruteTil(fra: Startpunkt, sted: Sted, graf: Graf = veinett()): Ru
   return { stopp: [{ sted, ankomst: minutter, meter }], linje, meter, minutter };
 }
 
-/** Om et sted ligger nær nok en vei eller sti til å kunne gå dit */
+/** Om man kan gå til et sted: det ligger nær nok en vei eller sti, og er ikke merket utenSti */
 export function kanNas(sted: Sted, graf: Graf = veinett()): boolean {
-  return graf.naermesteNode(sted.lat, sted.lng).meter <= MAKS_AVSTAND_TIL_STI;
+  return !sted.utenSti && graf.naermesteNode(sted.lat, sted.lng).meter <= MAKS_AVSTAND_TIL_STI;
 }
 
 /** Om en posisjon er nær nok veinettet til at man er på øya */

@@ -116,15 +116,9 @@
     "navn": "Brentås",
     "interesse": "natur",
     "beskrivelse": "Utkikkspunkt med vidt utsyn i alle retninger. Verdt en gåtur opp.",
+    "anbefalt": true,
     "lat": 59.155731,
     "lng": 10.361225
-  },
-  {
-    "navn": "Kjølholmåsen",
-    "interesse": "natur",
-    "beskrivelse": "Øyas høyeste punkt, ca. 54 moh. Verdt en gåtur opp.",
-    "lat": 59.15981,
-    "lng": 10.36039
   },
   {
     "navn": "Kviget",
@@ -144,6 +138,7 @@
     "navn": "Sjøholmåsen, Gravrøys",
     "interesse": "historie",
     "beskrivelse": "Rundrøys oppe på berget før det faller bratt av mot S, V og Ø. Forholdsvis klart markert. Bygget av overveiende middels store bruddstein, deriblant en del heller. Midten av røysa er helt utkastet (d 1m). I SØ er røysa noe utrast. Bevokst med lyng og mose. D 5m, h 0,3–0,5m. Funn: mynt, engelsk longcross. Askeladden ID 31430.",
+    "utenSti": true,
     "lat": 59.159736,
     "lng": 10.360284
   },

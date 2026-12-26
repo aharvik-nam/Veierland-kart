@@ -137,7 +137,7 @@ export function StedKort({ sted, gaaHit, lukk }: { sted: Sted; gaaHit: () => voi
             <Ikon id="gaende" storrelse={18} /> Gå hit
           </button>
         ) : (
-          <p className="kan-ikke">Kan ikke nås til fots.</p>
+          <p className="kan-ikke">{sted.utenSti ? 'Det går ingen sti hit.' : 'Kan ikke nås til fots.'}</p>
         )
       }
     />

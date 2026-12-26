@@ -77,6 +77,7 @@ Legg til en linje i `src/data/steder.json`:
 ```
 
 Legg til `"anbefalt": true` for steder som er verdt en omvei. De får en stjerne på kortet.
+Legg til `"utenSti": true` for steder man ikke går til. De står på kartet, men uten «Gå hit».
 
 `interesse` er en av `historie`, `bading`, `mat`, `natur` og `havn`. Steder lenger enn 150 m fra en sti får «Kan ikke nås til fots» i stedet for «Gå hit».
 
