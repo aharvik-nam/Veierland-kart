@@ -2,7 +2,7 @@
 // kommer lite opp, med bare navnet og knappen, så kartet er synlig. Teksten får man ved å dra
 // kortet opp (eller trykke på det); dras det ned, blir det lite igjen, og så lukkes det.
 // Kortene viser ikke bilder foreløpig.
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import LesOppKnapp from './LesOppKnapp';
 import { Ikon } from './ikoner';
 import { interesse } from './interesser';
@@ -10,7 +10,6 @@ import { kanNas } from './rute';
 import { KAINAVN, hjem, omTekst, type Fastland, type Naa } from './ferge/ferge';
 import type { Sted } from './steder';
 import type { Fortelling } from './fortellinger';
-import type { Forholdsinfo } from './forhold/forhold';
 
 /** Hvor høyt kortet kan dras opp: litt over halve skjermen */
 const maksHoyde = () => Math.min(window.innerHeight * 0.55, 480);
@@ -222,110 +221,6 @@ export function FortellingKort({ fortelling, lukk, funn, leserOpp }: FortellingP
           <LesOppKnapp fortelling={fortelling} leserNa={leserOpp} />
           {funn && <span className="funn">{funn}</span>}
         </>
-      }
-    />
-  );
-}
-
-/** Klokkeslettet for sol og vind: nå, eller i halvtimer fram til 18 timer fram */
-export const TID_STEG = 36;
-export function tidFraSteg(steg: number): Date | null {
-  if (steg === 0) return null;
-  const t = new Date(Date.now() + steg * 30 * 60000);
-  t.setMinutes(t.getMinutes() < 30 ? 0 : 30, 0, 0);
-  return t;
-}
-const tidstekst = (steg: number) => {
-  const t = tidFraSteg(steg);
-  return t ? `kl. ${t.toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' })}` : 'Nå';
-};
-
-type ForholdProps = {
-  sol: boolean;
-  vind: boolean;
-  info: Forholdsinfo | null;
-  steg: number;
-  settSteg: (steg: number) => void;
-  /** Slår av sol og vind */
-  lukk: () => void;
-};
-
-/** Sol og vind: hva kartet viser, og klokkeslettet det gjelder for */
-export function ForholdKort({ sol, vind, info, steg, settSteg, lukk }: ForholdProps) {
-  // Glideren viser klokkeslettet mens man drar, men kartet regnes om først når man slipper
-  const [vist, setVist] = useState(steg);
-  const glider = useRef<HTMLInputElement>(null);
-  useEffect(() => setVist(steg), [steg]);
-  useEffect(() => {
-    const el = glider.current;
-    if (!el) return;
-    const slipp = () => settSteg(Number(el.value));
-    el.addEventListener('change', slipp);
-    return () => el.removeEventListener('change', slipp);
-  }, [settSteg]);
-
-  const tittel = sol && vind ? 'Sol og vind' : sol ? 'Sol og skygge' : 'Vind og le';
-  return (
-    <Ark
-      key="forhold"
-      lukk={lukk}
-      hva="sol og vind"
-      hode={
-        <>
-          <div className="sted-type">
-            {sol && <Ikon id="sol" storrelse={16} />}
-            {vind && <Ikon id="vind" storrelse={16} />} {tittel}
-          </div>
-          <h2 className="forhold-oppsummering">{info?.feil ?? info?.linjer[0] ?? 'Henter været …'}</h2>
-        </>
-      }
-      mer={
-        <>
-          {info && info.linjer.length > 1 && (
-            <p className="forhold-linjer">
-              {info.linjer.slice(1).map((l) => (
-                <span key={l}>{l}</span>
-              ))}
-            </p>
-          )}
-          {sol && (
-            <p>
-              <strong>Skygge</strong> er skravert: der åsene og skogen skygger for sola på klokkeslettet du har
-              valgt.
-            </p>
-          )}
-          {vind && (
-            <p>
-              <strong>Strekene</strong> viser hvor vinden blåser. Den varme fargen bak åsene er <strong>le</strong>, der
-              det er lunt.
-            </p>
-          )}
-          {vind && (
-            <p className="forhold-merknad">
-              Været kommer fra{' '}
-              <a href="https://www.met.no/" target="_blank" rel="noreferrer">
-                Meteorologisk institutt
-              </a>
-              .
-            </p>
-          )}
-          <p className="forhold-merknad">Kartet viser bare omrisset mens sol eller vind er på, så det er lett å lese.</p>
-        </>
-      }
-      fot={
-        <label className="forhold-tid">
-          <span>{tidstekst(vist)}</span>
-          <input
-            ref={glider}
-            type="range"
-            min={0}
-            max={TID_STEG}
-            step={1}
-            value={vist}
-            aria-label="Klokkeslett for sol og vind"
-            onChange={(e) => setVist(Number(e.target.value))}
-          />
-        </label>
       }
     />
   );

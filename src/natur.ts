@@ -1,0 +1,145 @@
+// Naturen på Veierland: artene som er funnet på øya (src/data/arter.json, hentet med
+// scripts/hent-arter.mjs), og et håndplukket utvalg med tekst og tiden de er lettest å se
+// (src/data/utvalg.json).
+import { useEffect, useState } from 'react';
+import type { IkonId } from './ikoner';
+import type { LatLng } from './veinett';
+import utvalgData from './data/utvalg.json';
+
+export type ArtsgruppeId = 'fugler' | 'planter' | 'sopp' | 'dyr';
+export type Artsgruppe = { id: ArtsgruppeId; navn: string; ikon: IkonId; farge: string };
+
+export const artsgrupper: Artsgruppe[] = [
+  { id: 'fugler', navn: 'Fugler', ikon: 'fugl', farge: '#6d3b66' },
+  { id: 'planter', navn: 'Planter', ikon: 'blomst', farge: '#4d6a23' },
+  { id: 'sopp', navn: 'Sopp', ikon: 'sopp', farge: '#9a3b1e' },
+  { id: 'dyr', navn: 'Dyr', ikon: 'pote', farge: '#7c5220' },
+];
+export const artsgruppe = (id: ArtsgruppeId): Artsgruppe => artsgrupper.find((g) => g.id === id)!;
+
+/** En art som er funnet på øya */
+export type Art = {
+  /** Norsk navn fra Artsdatabanken; noen små arter har ikke noe */
+  navn: string | null;
+  latin: string;
+  gruppe: ArtsgruppeId;
+  /** Antall funn på øya, og året for det siste */
+  antall: number;
+  siste: number;
+  /** Kategori på Norsk rødliste, når arten er nær truet eller truet */
+  rodliste?: string;
+  /** Fremmed art med risiko for naturen her */
+  fremmed?: boolean;
+  /** Stedet vises ikke, for å skjerme arten */
+  skjermet?: boolean;
+  /** Omtrent hvor den er funnet, avrundet til rundt hundre meter */
+  steder?: LatLng[];
+};
+
+export type Artsbilde = { fil: string; kreditt: string; kilde: string };
+
+/** En art i utvalget, med tekst og månedene (1–12) den er lettest å se */
+export type UtvalgtArt = {
+  latin: string;
+  navn: string;
+  gruppe: ArtsgruppeId;
+  kjennetegn: string;
+  tekst: string;
+  tid: number[];
+  bilde?: Artsbilde;
+};
+export const utvalg = utvalgData as UtvalgtArt[];
+export const utvalgtArt = (latin: string): UtvalgtArt | undefined => utvalg.find((a) => a.latin === latin);
+
+/** Skjermene om natur i stripa: en gruppe, én art, eller alle funnene (på øya eller i én prikk) */
+export type Naturskjerm =
+  | { vis: 'gruppe'; gruppe: ArtsgruppeId }
+  | { vis: 'art'; latin: string }
+  | { vis: 'alle'; gruppe: ArtsgruppeId; her?: LatLng };
+
+export const erNaturskjerm = (s: { vis: string }): s is Naturskjerm => s.vis === 'gruppe' || s.vis === 'art' || s.vis === 'alle';
+
+export type Artsdata = { hentet: string; funn: number; kilder: { tittel: string; doi: string; funn: number }[]; arter: Art[] };
+
+let hentet: Artsdata | null = null;
+/** Alle artene, hentet første gang man ser på naturen */
+export function brukArter(trengs: boolean): Artsdata | null {
+  const [data, setData] = useState(hentet);
+  useEffect(() => {
+    if (!trengs || data) return;
+    let borte = false;
+    import('./data/arter.json').then(
+      (m) => {
+        hentet = m.default as unknown as Artsdata;
+        if (!borte) setData(hentet);
+      },
+      () => {}, // uten nett: utvalget virker likevel
+    );
+    return () => {
+      borte = true;
+    };
+  }, [trengs, data]);
+  return data;
+}
+
+export const MANEDER = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
+
+/** «mars–april», «oktober–april», «februar–mars og september» eller «hele året»; kort er «feb–mar og sep» */
+export function tidTekst(tid: number[], kort = false): string {
+  const navn = (m: number) => (kort ? MANEDER[m - 1].slice(0, 3) : MANEDER[m - 1]);
+  if (tid.length >= 12) return 'hele året';
+  const har = new Set(tid);
+  const forrige = (m: number) => ((m + 10) % 12) + 1;
+  const neste = (m: number) => (m % 12) + 1;
+  return tid
+    .filter((m) => !har.has(forrige(m)))
+    .map((fra) => {
+      let til = fra;
+      while (har.has(neste(til))) til = neste(til);
+      return fra === til ? navn(fra) : `${navn(fra)}–${navn(til)}`;
+    })
+    .join(' og ');
+}
+
+/** Antall måneder til arten er å se igjen; 0 er nå */
+export function ventetid(tid: number[], mnd: number): number {
+  for (let i = 0; i < 12; i++) if (tid.includes(((mnd - 1 + i) % 12) + 1)) return i;
+  return 12;
+}
+
+/** Utvalget i en gruppe: de man kan se nå, med de som bare er her en kort tid først, og de som kommer, etter når */
+export function naaOgSenere(gruppe: ArtsgruppeId, mnd: number, arter = utvalg): { naa: UtvalgtArt[]; senere: UtvalgtArt[] } {
+  const i = arter.filter((a) => a.gruppe === gruppe);
+  return {
+    naa: i.filter((a) => a.tid.includes(mnd)).sort((a, b) => a.tid.length - b.tid.length),
+    senere: i.filter((a) => !a.tid.includes(mnd)).sort((a, b) => ventetid(a.tid, mnd) - ventetid(b.tid, mnd)),
+  };
+}
+
+const RODLISTE: Record<string, string> = { CR: 'kritisk truet', EN: 'sterkt truet', VU: 'sårbar', NT: 'nær truet' };
+/** «Sårbar i Norge», «Fremmed art» eller ingenting */
+export function statusTekst(a: Art): string | null {
+  if (a.fremmed) return 'Fremmed art';
+  const t = a.rodliste && RODLISTE[a.rodliste];
+  return t ? `${t[0].toUpperCase()}${t.slice(1)} i Norge` : null;
+}
+
+export const sammeSted = (a: LatLng, b: LatLng) => a[0] === b[0] && a[1] === b[1];
+
+export type Naturprikker = { farge: string; prikker: { pos: LatLng; antall: number }[]; valgt: boolean };
+/** Prikkene i kartet til en naturskjerm: der artene er funnet, med antall arter i hver */
+export function prikkerTil(s: Naturskjerm, arter: Art[]): Naturprikker {
+  const gruppe = s.vis === 'art' ? (utvalgtArt(s.latin)?.gruppe ?? 'fugler') : s.gruppe;
+  const her = s.vis === 'alle' ? s.her : undefined;
+  const antall = new Map<string, { pos: LatLng; antall: number }>();
+  for (const a of arter) {
+    if (s.vis === 'art' ? a.latin !== s.latin : a.gruppe !== gruppe) continue;
+    for (const pos of a.steder ?? []) {
+      if (her && !sammeSted(her, pos)) continue;
+      const p = antall.get(pos.join());
+      if (p) p.antall++;
+      else antall.set(pos.join(), { pos, antall: 1 });
+    }
+  }
+  return { farge: artsgruppe(gruppe).farge, prikker: [...antall.values()], valgt: s.vis === 'art' || !!her };
+}

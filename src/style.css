@@ -167,64 +167,12 @@ button { font: inherit; color: inherit; }
 .leaflet-control-zoom a { background: var(--pergament-lys); color: var(--blekk); border-color: var(--strek) !important; }
 .leaflet-bar { border: 1.5px solid var(--blekk) !important; box-shadow: var(--skygge) !important; }
 
-/* Kartlag: knapp med tre ark som åpner en smal stolpe med små runde ikoner (sol, vind, skog,
-   hus, stedsnavn). Påslått er fylt med blekk; et lite skilt ved siden av sier hva som skjedde. */
-.leaflet-top.leaflet-right:has(.kartlag-knapp[aria-expanded="true"]) { z-index: 1001; }
-.kartlag-plass-kontroll { margin-right: 14px !important; }
-.kartlag { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-.kartlag-knapp, .kartlag-ikon {
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 1.5px solid var(--blekk);
-  border-radius: 50%;
-  background: var(--pergament-lys);
-  color: var(--blekk);
-  box-shadow: inset 0 0 0 2px var(--pergament-lys), inset 0 0 0 3.25px var(--strek), var(--skygge);
-  cursor: pointer;
-  transition: background var(--raskt), color var(--raskt), opacity var(--raskt);
-}
-.kartlag-knapp { width: 44px; height: 44px; }
-.kartlag-knapp[aria-expanded='true'] { background: var(--blekk); color: var(--pergament-lys); box-shadow: var(--skygge); }
-.kartlag-stolpe { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; animation: stolpe-ut 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
-@keyframes stolpe-ut { from { transform: translateY(-8px); opacity: 0; } to { transform: none; opacity: 1; } }
-.kartlag-plass { position: relative; margin-right: 2px; }
-.kartlag-ikon { width: 40px; height: 40px; color: var(--sepia); }
-.kartlag-ikon[aria-pressed='true'] { background: var(--blekk); color: var(--pergament-lys); box-shadow: var(--skygge); }
-.kartlag-ikon:active { transform: scale(0.94); }
-.kartlag-skilt {
-  position: absolute;
-  right: 50px;
-  top: 50%;
-  transform: translateY(-50%);
-  max-width: 62vw;
-  padding: 5px 11px;
-  border: 1.5px solid var(--blekk);
-  border-radius: 6px;
-  background: var(--pergament-lys);
-  box-shadow: var(--skygge);
-  font-family: var(--tittel-font);
-  font-size: 1rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--blekk);
-  pointer-events: none;
-  animation: skilt 1600ms ease forwards;
-}
-@keyframes skilt { 0% { opacity: 0; } 10%, 75% { opacity: 1; } 100% { opacity: 0; } }
-/* Valg som ikke virker mens bare omrisset vises: synlige, men dempet */
-.kartlag .virker-ikke { opacity: 0.45; }
-
 /* Sol og vind tegnes på lerreter over kartbitene, under markørene */
 .forhold-lerret { position: absolute; pointer-events: none; }
-/* Kortet for sol og vind nederst: oppsummering, forklaring og klokkeslett */
-.info-kort h2.forhold-oppsummering { font-size: 1.25rem; }
-.forhold-linjer span { display: block; font-style: italic; color: var(--sepia); }
-.forhold-merknad { font-size: 0.88rem; font-style: italic; color: var(--sepia); }
+/* Klokkeslettet for sol og vind, på bladet «Vær» */
 .forhold-tid { flex: 1; display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 1rem; }
 .forhold-tid span { min-width: 4.4em; font-family: var(--tittel-font); font-size: 1.1rem; font-variant-numeric: tabular-nums; }
-.forhold-tid input { flex: 1; height: 28px; accent-color: var(--blekk); }
+.forhold-tid input { flex: 1; height: 32px; accent-color: var(--blekk); touch-action: none; }
 
 /* Kompassrosa er knappen som viser hvor du er */
 .posisjon-knapp {
@@ -326,6 +274,72 @@ button { font: inherit; color: inherit; }
 .meny-rad small { font-size: 0.92rem; font-weight: 600; line-height: 1.1; white-space: nowrap; color: var(--blekk); }
 .meny-rad .ferge { flex: 1.4; border-left: 1px solid var(--strek); color: var(--indigo); }
 
+/* ---------- Bladene: Turer, Natur, Kart og Vær, som man sveiper mellom ---------- */
+.blad-navn { display: flex; padding: 2px 6px 0; border-bottom: 1px solid var(--strek); }
+.blad-navn button { flex: 1; min-height: 44px; padding: 0; border: none; background: none; font-size: 1.08rem; color: var(--sepia); cursor: pointer; }
+.blad-navn button[aria-selected='true'] { color: var(--blekk); font-weight: 700; box-shadow: inset 0 -3px 0 var(--sinober); }
+.blad-spor {
+  display: flex;
+  align-items: flex-start;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  transition: height 160ms ease;
+}
+.blad-spor::-webkit-scrollbar { display: none; }
+.blad-spor > section { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+.blader .meny-rad { padding-top: 5px; }
+.meny-rad .skilt-ut { border-left: 1px solid var(--strek); }
+.turlinje + .blader { border-top: 1px solid var(--strek); }
+.turlinje + .blader .blad-navn:last-child { border-bottom: none; }
+.blad-merknad { margin: 0; padding: 0 18px 8px; text-align: center; font-size: 0.92rem; font-style: italic; color: var(--sepia); }
+.blad-merknad a { color: inherit; text-underline-offset: 3px; }
+
+/* Bryter: ikonet i en ring, fylt med blekk når den er på */
+.meny-rad .bryter { gap: 3px; }
+.bryter span { display: grid; place-items: center; width: 38px; height: 38px; border: 1.5px solid var(--strek); border-radius: 50%; color: var(--sepia); transition: background var(--raskt), color var(--raskt); }
+.bryter[aria-pressed='true'] span { border-color: var(--blekk); background: var(--blekk); color: var(--pergament-lys); }
+.bryter:active span { transform: scale(0.94); }
+.meny-rad .vaeret { flex: 3; align-self: center; margin: 0; padding: 0 6px 0 12px; font-size: 1.02rem; line-height: 1.3; }
+.vaeret strong { font-size: 1.45rem; line-height: 1; font-variant-numeric: lining-nums; }
+.vaer-kart { padding: 0 18px 8px; }
+.vaer-kart p { margin: 2px 0 0; font-size: 1rem; line-height: 1.3; }
+
+/* ---------- Naturen: lista, kortet til en art og prikkene i kartet ---------- */
+.stedsliste ul { list-style: none; margin: 0; padding: 0; }
+.stedsliste .art-rad { grid-template-columns: 48px 1fr auto; gap: 11px; min-height: 64px; }
+.arter strong { display: block; }
+.arter em { display: block; font-size: 0.98rem; font-style: italic; line-height: 1.2; color: var(--sepia); }
+.arter .art-rad small { max-width: 5rem; }
+.arter h3 { margin: 14px 0 2px; font-size: 1.15rem; font-weight: 400; font-style: italic; color: var(--sepia); }
+.arter .meny-lenke { display: block; width: 100%; min-height: 48px; text-align: center; }
+.arter-merknad, .arter-tom { margin: 0; padding: 8px 0; font-size: 1rem; line-height: 1.3; font-style: italic; color: var(--sepia); }
+.arter.alle li > * { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; min-height: 52px; padding: 5px 0; border-bottom: 1px solid var(--strek); }
+.arter.alle li > div strong { font-weight: 400; }
+.kilder { padding: 6px 0 10px; font-size: 0.98rem; line-height: 1.35; }
+.kilder summary { min-height: 44px; line-height: 44px; color: var(--sepia); cursor: pointer; }
+.kilder a, .kreditt a { color: inherit; text-underline-offset: 3px; }
+.arter.alle .kilder li { display: block; padding: 3px 0; }
+.arter.alle .kilder li > * { display: inline; min-height: 0; padding: 0; border: none; }
+.art-bilde { display: grid; place-items: center; flex: none; width: 48px; height: 48px; overflow: hidden; border-radius: 50%; background: var(--pergament-lys); box-shadow: inset 0 0 0 1px var(--strek); }
+.art-bilde.stort { width: 104px; height: 104px; }
+.art-bilde img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; }
+.artskort { max-height: 62vh; overflow-y: auto; overscroll-behavior: contain; }
+.art-tekst { display: flex; align-items: center; gap: 15px; }
+.art-tekst p { margin: 0; line-height: 1.35; }
+/* Året: månedene arten er lettest å se er strøket med blekk, og måneden nå er i sinober */
+.aret { display: flex; gap: 3px; }
+.aret span { flex: 1; padding-top: 4px; border-top: 3px solid var(--strek); text-align: center; font-size: 0.92rem; line-height: 1; color: var(--sepia); }
+.aret .tid { border-top-color: var(--blekk); font-weight: 700; color: var(--blekk); }
+.aret .naa { color: var(--sinober); font-weight: 700; }
+.aret .naa.tid { border-top-color: var(--sinober); }
+.kreditt { margin: 0; font-size: 0.88rem; font-style: italic; line-height: 1.3; color: var(--sepia); }
+.viser-natur .sted-ikon, .viser-natur .klynge-ikon { display: none !important; }
+.naturprikk { display: grid; place-items: center; }
+.naturprikk span { width: calc(var(--r) * 2); height: calc(var(--r) * 2); border: 1.5px solid var(--pergament-lys); border-radius: 50%; background: var(--farge); opacity: 0.82; }
+.naturprikk.valgt span { opacity: 0.9; box-shadow: 0 0 0 5px color-mix(in srgb, var(--farge) 28%, transparent); }
+
 /* Kartet er lavt over en åpen skjerm; tittelen ville dekket øya */
 .uten-tittel .kartusj { display: none; }
 
@@ -340,6 +354,9 @@ button { font: inherit; color: inherit; }
   .avganger li:nth-child(n + 3) { display: none; }
   .meny-topp h2 { font-size: 1.25rem; }
   .meny-rad small { font-size: 0.85rem; }
+  .art-bilde.stort { width: 84px; height: 84px; }
+  .meny-rad .vaeret { padding-left: 8px; font-size: 0.95rem; }
+  .bryter span { width: 34px; height: 34px; }
   .avganger li > * { grid-template-columns: 3.7rem 1fr auto; gap: 6px; }
   .avganger .forst strong { font-size: 1.45rem; }
   .anlop { margin-right: 8px; }
@@ -617,7 +634,8 @@ button { font: inherit; color: inherit; }
 .leaflet-popup-content { margin: 0 4px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .reiserute.tegnes, .info-kort, .kartlag-stolpe { animation: none; }
+  .reiserute.tegnes, .info-kort { animation: none; }
+  .blad-spor { transition: none; }
   .reiserute.tegnes { stroke-dashoffset: 0; }
 }
 

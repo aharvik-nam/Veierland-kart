@@ -1,5 +1,6 @@
 // Forsiden i stripa nederst, under kartet. Første gang spør den om man skal til øya eller er der.
-// Etterpå er den en smal rad med det man kan gjøre, og ferga.
+// Etterpå er den bladet «Turer»: en smal rad med det man kan gjøre, og ferga.
+import type { BladId } from './Blader';
 import { Ikon, type IkonId } from './ikoner';
 import { interesse, type InteresseId } from './interesser';
 import { erPaVeierland, kanNas, ruteTil } from './rute';
@@ -22,15 +23,21 @@ import {
 import { tilMin } from './ferge/ruter';
 import { km, varighet } from './format';
 import type { LatLng } from './veinett';
+import type { Naturskjerm } from './natur';
 
 /** Det man kan velge på «Hva har du lyst til?» */
 export type MenyInteresse = Extract<InteresseId, 'bading' | 'mat' | 'natur' | 'historie'>;
-export type Skjerm = { vis: 'velkommen' | 'ferge' | 'hjem' | 'hva' | 'rad' } | { vis: 'liste'; interesse: MenyInteresse };
+export type Skjerm =
+  | { vis: 'velkommen' | 'ferge' | 'hjem' | 'hva' }
+  /** Bladene; «blad» velger hvilket som vises */
+  | { vis: 'rad'; blad?: BladId }
+  | { vis: 'liste'; interesse: MenyInteresse }
+  | Naturskjerm;
 
 const INTERESSER: { id: MenyInteresse; navn: string; kort: string; under: string }[] = [
   { id: 'bading', navn: 'Bade', kort: 'Bade', under: 'Strender og svaberg' },
   { id: 'mat', navn: 'Spise', kort: 'Spise', under: 'Kafeene på øya' },
-  { id: 'natur', navn: 'Se natur', kort: 'Natur', under: 'Topp, eng og teltplass' },
+  { id: 'natur', navn: 'Se natur', kort: 'Natur', under: 'Fugler, blomster og utsikt' },
   { id: 'historie', navn: 'Finne gamle spor', kort: 'Historie', under: 'Kirke og gravhauger' },
 ];
 
@@ -71,7 +78,7 @@ function gangtid(a: Avgang, her: Startpunkt | null): number | null {
 }
 const rekker = (a: Avgang, her: Startpunkt | null) => (gangtid(a, her) ?? 0) <= a.om;
 
-function Topp({ tittel, tilbake, children }: { tittel: string; tilbake: () => void; children?: React.ReactNode }) {
+export function Topp({ tittel, tilbake, children }: { tittel: string; tilbake: () => void; children?: React.ReactNode }) {
   return (
     <div className="meny-topp">
       <button className="meny-tilbake" onClick={tilbake} aria-label="Tilbake">
@@ -226,7 +233,7 @@ function Hva({ apne, tilbake }: Props) {
       <Topp tittel="Hva har du lyst til?" tilbake={tilbake} />
       <div className="meny-rutenett">
         {INTERESSER.map((t) => (
-          <button key={t.id} className="meny-interesse" style={{ color: interesse(t.id).farge }} onClick={() => apne({ vis: 'liste', interesse: t.id })}>
+          <button key={t.id} className="meny-interesse" style={{ color: interesse(t.id).farge }} onClick={() => apne(t.id === 'natur' ? { vis: 'rad', blad: 'natur' } : { vis: 'liste', interesse: t.id })}>
             <Ikon id={t.id as IkonId} storrelse={30} />
             <strong>{t.navn}</strong>
             <small>{t.under}</small>
@@ -249,7 +256,7 @@ function Liste({ valgt, tilbake, pos, velg }: Props & { valgt: MenyInteresse }) 
     .sort((a, b) => a.rute.meter - b.rute.meter);
   return (
     <div className="meny">
-      <Topp tittel={INTERESSER.find((i) => i.id === valgt)!.navn} tilbake={tilbake}>
+      <Topp tittel={valgt === 'natur' ? 'Steder i naturen' : INTERESSER.find((i) => i.id === valgt)!.navn} tilbake={tilbake}>
         <small>{her ? 'fra der du står' : 'fra fergekaien'}</small>
       </Topp>
       <ul className="stedsliste">
@@ -278,7 +285,7 @@ function Rad({ apne, naa, fastland, pos, paOya }: Props) {
   const neste = paOya ? hjem(land, naa, 6).find((a) => rekker(a, herFra(pos))) : tilOya(land, naa, 1)[0];
   return (
     <nav className="meny-rad" aria-label="Hva vil du gjøre?">
-      {INTERESSER.map((t) => (
+      {INTERESSER.filter((t) => t.id !== 'natur').map((t) => (
         <button key={t.id} style={{ color: interesse(t.id).farge }} onClick={() => apne({ vis: 'liste', interesse: t.id })}>
           <Ikon id={t.id as IkonId} storrelse={24} />
           <small>{t.kort}</small>

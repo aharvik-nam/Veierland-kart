@@ -35,8 +35,28 @@ Der en **Rute** starter: der man står hvis man er på øya, ellers fergekaien n
 _Unngå_: Utgangspunkt, hjem
 
 **Forside**:
-Det som står i stripa nederst når ingenting er valgt. Første gang spør den om man skal til øya eller er der; siden er den en smal rad med det man kan gjøre, og neste ferge.
+Det som står i stripa nederst når ingenting er valgt. Første gang spør den om man skal til øya eller er der; siden er den fire **Blader**.
 _Unngå_: Meny, startside, dashbord
+
+**Blad**:
+Én av de fire sidene i stripa nederst som man sveiper mellom: Turer, Natur, Kart og Vær.
+_Unngå_: Fane, side, tilstand
+
+**Art**:
+En fugl, plante, sopp eller et dyr som er funnet på Veierland. Hører til én **Artsgruppe**.
+_Unngå_: Naturobjekt, funn
+
+**Artsgruppe**:
+Fugler, planter, sopp eller dyr. Gir arten ikon og farge.
+_Unngå_: Interesse, kategori
+
+**Utvalget**:
+Artene som har egen tekst og en tid på året de er lettest å se.
+_Unngå_: Favoritter, topp 50
+
+**Artsfunn**:
+Én registrering av en **Art** på øya, fra Artsobservasjoner eller et museum. Ikke det samme som **Funn**.
+_Unngå_: Observasjon, treff
 
 **Fergekai**:
 Et **Sted** på øya der ferga legger til: Vestgården, Tangen eller Albykilen. Bare kaiene ferga går til den dagen, står i kartet.

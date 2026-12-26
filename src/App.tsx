@@ -1,7 +1,12 @@
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type CSSProperties } from 'react';
 import Kart, { type Folger, type Valgt } from './Kart';
-import { ForholdKort, FortellingKort, KaiKort, StedKort, tidFraSteg } from './InfoKort';
+import { FortellingKort, KaiKort, StedKort } from './InfoKort';
 import Meny, { type Skjerm } from './Meny';
+import Blader, { type BladId } from './Blader';
+import Natur, { NaturRad } from './Natur';
+import Kartbrytere from './Kartbrytere';
+import Vaer, { tidFraSteg } from './Vaer';
+import { brukArter, erNaturskjerm, prikkerTil } from './natur';
 import { lagreKartlag, lesKartlag, type Kartlagvalg } from './kartlag';
 import type { Forholdsinfo } from './forhold/forhold';
 import type { Sted, Startpunkt } from './steder';
@@ -60,6 +65,7 @@ export default function App() {
   const skjerm = skjermer[skjermer.length - 1];
   const apneSkjerm = (s: Skjerm) => {
     if (s.vis === 'rad') {
+      if (s.blad) setBladvalg(s.blad);
       // «Bare vis kartet» er også et svar
       if (!valg) endreValg({});
       return setSkjermer([s]);
@@ -108,6 +114,15 @@ export default function App() {
     };
   }, []);
   const naa = klokka();
+
+  // Bladene i stripa: på øya åpner appen på naturen, ellers på turene, der ferga er. Etterpå gjelder det man har valgt
+  const [bladvalg, setBladvalg] = useState<BladId | null>(null);
+  const blad = bladvalg ?? (paOya ? 'natur' : 'turer');
+  /** Med en rute ligger bladene sammenlagt til man åpner ett */
+  const [bladApent, setBladApent] = useState(false);
+  const natur = erNaturskjerm(skjerm) ? skjerm : null;
+  const artsdata = brukArter(natur !== null || (skjerm.vis === 'rad' && blad === 'natur'));
+  const naturprikker = useMemo(() => natur && prikkerTil(natur, artsdata?.arter ?? []), [natur, artsdata]);
   const fastland = gaarTilEngo(naa) ? valg?.fastland ?? 'tenvik' : 'tenvik';
 
   const rute = gatur?.rute ?? null;
@@ -147,6 +162,7 @@ export default function App() {
     if (lydPa) vekkTalen(); // iPhone leser bare opp etter et trykk
     setValgt(null);
     setSkjermer([{ vis: 'rad' }]);
+    setBladApent(false);
     if (!valg) endreValg({});
     avsluttPaTur();
     setFinner(sted.navn);
@@ -270,11 +286,13 @@ export default function App() {
         velg={(v) => {
           setValgt(v);
           // Et trykk på kartet legger bort spørsmålene, men ikke lista man velger fra
-          if (!v && !valgt && skjerm.vis !== 'liste') apneSkjerm({ vis: 'rad' });
+          if (!v && !valgt && skjerm.vis !== 'liste' && !natur) apneSkjerm({ vis: 'rad' });
         }}
         kaier={apneKaier()}
         bareInteresse={skjerm.vis === 'liste' && !gatur ? skjerm.interesse : null}
-        oversikt={gatur || finner || skjerm.vis === 'liste' ? null : skjerm.vis}
+        oversikt={paTur || finner || skjerm.vis === 'liste' || (gatur && !natur) ? null : skjerm.vis}
+        naturprikker={naturprikker}
+        velgPrikk={(her) => natur && natur.vis !== 'art' && apneSkjerm({ vis: 'alle', gruppe: natur.gruppe, her })}
         pos={pos}
         finnPos={finnPos}
         fokus={fokus}
@@ -282,7 +300,6 @@ export default function App() {
         besokt={besokt}
         funn={funn}
         lag={lag}
-        endreLag={endreLag}
         tid={tid}
         forholdsinfo={setForholdsinfo}
       />
@@ -300,18 +317,8 @@ export default function App() {
             funn={underveis.length ? `Funn ${antallFunn} av ${underveis.length}` : undefined}
             leserOpp={leserOpp}
           />
-        ) : lag.sol || lag.vind ? (
-          <>
-            <ForholdKort
-              sol={lag.sol}
-              vind={lag.vind}
-              info={forholdsinfo}
-              steg={tidSteg}
-              settSteg={setTidSteg}
-              lukk={() => endreLag({ ...lag, sol: false, vind: false })}
-            />
-            {(gatur || finner) && stripeInnhold()}
-          </>
+        ) : natur ? (
+          <Natur skjerm={natur} apne={apneSkjerm} tilbake={tilbake} mnd={Number(naa.dato.slice(5, 7))} data={artsdata} />
         ) : (
           stripeInnhold()
         )}
@@ -319,7 +326,50 @@ export default function App() {
     </div>
   );
 
-  // Stripa uten kort: forsiden, eller målet med lengde og tid
+  /** Bladene. Med en rute er de lagt sammen under målet, og turene er borte */
+  function bladene(medRute: boolean) {
+    return (
+      <Blader
+        key={medRute ? 'rute' : 'forside'}
+        sammen={medRute ? { apen: bladApent, settApen: setBladApent } : undefined}
+        valgt={medRute && blad === 'turer' ? 'natur' : blad}
+        velg={setBladvalg}
+        blader={[
+          ...(medRute ? [] : [{ id: 'turer' as const, navn: 'Turer', innhold: forside() }]),
+          { id: 'natur', navn: 'Natur', innhold: <NaturRad apne={apneSkjerm} medSteder={!medRute} /> },
+          { id: 'kart', navn: 'Kart', innhold: <Kartbrytere lag={lag} endre={endreLag} /> },
+          {
+            id: 'vaer',
+            navn: 'Vær',
+            innhold: <Vaer aktiv={blad === 'vaer'} lag={lag} endre={endreLag} info={forholdsinfo} steg={tidSteg} settSteg={setTidSteg} />,
+          },
+        ]}
+      />
+    );
+  }
+
+  function forside() {
+    return (
+      <Meny
+        skjerm={skjerm}
+        apne={apneSkjerm}
+        tilbake={tilbake}
+        naa={naa}
+        fastland={fastland}
+        settFastland={(f) => endreValg({ fastland: f })}
+        pos={pos}
+        paOya={paOya}
+        velgPlass={(her) => {
+          endreValg({ paOya: her });
+          if (her) finnPos().catch(() => {});
+        }}
+        velg={(sted) => setValgt({ sted })}
+        gaaHit={gaaHit}
+      />
+    );
+  }
+
+  // Stripa uten kort: forsiden, eller målet med lengde og tid og bladene under
   function stripeInnhold() {
     return (
       <>
@@ -328,6 +378,7 @@ export default function App() {
             Finner veien til {finner} …
           </p>
         ) : gatur && mal ? (
+          <>
           <div className="turlinje">
             <div className="turlinje-tekst">
               <strong>{mal.navn}</strong>
@@ -349,23 +400,12 @@ export default function App() {
               <p className="turlinje-merknad">Fant ikke posisjonen din, så ruten starter ved fergekaien.</p>
             )}
           </div>
+          {bladene(true)}
+          </>
+        ) : skjerm.vis === 'rad' ? (
+          bladene(false)
         ) : (
-          <Meny
-            skjerm={skjerm}
-            apne={apneSkjerm}
-            tilbake={tilbake}
-            naa={naa}
-            fastland={fastland}
-            settFastland={(f) => endreValg({ fastland: f })}
-            pos={pos}
-            paOya={paOya}
-            velgPlass={(her) => {
-              endreValg({ paOya: her });
-              if (her) finnPos().catch(() => {});
-            }}
-            velg={(sted) => setValgt({ sted })}
-            gaaHit={gaaHit}
-          />
+          forside()
         )}
       </>
     );

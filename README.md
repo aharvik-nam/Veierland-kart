@@ -2,11 +2,12 @@
 
 Et tegnet kart over Veierland. Trykk på et sted, og appen viser veien dit til fots.
 
-- **Forside:** første gang spør appen om du skal til øya eller er der. Skal du dit, ser du de neste fergene; er du der, velger du hva du har lyst til og får en liste over steder med gangtid. Etterpå er forsiden en smal rad nederst: Bade, Spise, Natur, Historie og neste ferge.
+- **Forside:** første gang spør appen om du skal til øya eller er der. Skal du dit, ser du de neste fergene; er du der, velger du hva du har lyst til og får en liste over steder med gangtid. Etterpå er forsiden fire blader nederst, som du sveiper mellom: Turer (bade, spise, historie og neste ferge), Natur, Kart og Vær. Er du på øya, åpner den på Natur.
+- **Natur:** fugler, planter, sopp og dyr som er funnet på Veierland. Lista viser hva du kan se nå og hva som kommer senere på året, og prikkene i kartet viser omtrent hvor. Trykk på en prikk for å se hva som er funnet der. Truede og sårbare arter får ikke sted.
 - **Ferge:** de neste avgangene til øya og hjem, siste ferge i dag, og hvilke turer som må bestilles. Fergekaiene ferga går til, står i kartet. Tidene hentes fra fergeappen (`veierland-ferge`), så de oppdateres bare der.
 - **Gå hit:** trykk på et sted i kartet for å se bilde og beskrivelse, og trykk «Gå hit». Er du på øya, går ruten fra der du står og turmodus starter av seg selv; ellers går den fra fergekaien nærmest deg, og du trykker «Start» når du er der. Stripa nederst viser lengde og gangtid.
 - **Fortellinger underveis:** stedsnavn og lokalhistorie langs ruten vises som små bøker i kartet.
-- **Kartlag:** knappen øverst til høyre åpner små ikoner som slår sol og skygge, vind og le, skog, hus og stedsnavn av og på. Forklaringen på sol og vind står i kortet nederst.
+- **Kart og vær:** på bladet «Kart» slår du skog, hus og stedsnavn av og på. På «Vær» ser du været nå, og kan tegne sol og skygge eller vind og le på kartet for klokkeslettet du velger.
 - **På tur:** appen følger posisjonen din (GPS), viser hvor langt det er igjen, sier fra om du er kommet bort fra ruten, og viser fortellingene når du går forbi (med en kort vibrering) og leser dem høyt. Opplesningen kan slås av med høyttaler-knappen. Skjermen holdes våken mens du går.
 - **Avhuking:** målet hukes av i kartet når dere kommer fram, og haken huskes resten av dagen.
 - **Funn:** fortellingene dere går forbi på tur, telles som funn («Funn 3 av 14»). Funne fortellinger blir røde i kartet, og huskes resten av dagen.
@@ -35,7 +36,10 @@ npm run build    # lager ferdig versjon i dist/
 | `src/veinett.ts` | Veinettet og korteste vei mellom to punkter |
 | `src/interesser.ts` | Typene steder, med farge og ikon |
 | `src/steder.ts` | Stedene |
-| `src/Meny.tsx`, `src/forsidevalg.ts` | Forsiden i stripa nederst, og hva man valgte sist |
+| `src/Blader.tsx` | Bladene i stripa nederst som man sveiper mellom |
+| `src/Meny.tsx`, `src/forsidevalg.ts` | Velkomsten, ferga, listene over steder og bladet «Turer» |
+| `src/Natur.tsx`, `src/natur.ts` | Bladet «Natur», artslistene og artskortene |
+| `src/Kartbrytere.tsx`, `src/Vaer.tsx` | Bladene «Kart» og «Vær» |
 | `src/navnelapper.ts` | Hvor navnene får plass når bare én type steder vises |
 | `src/ferge/ferge.ts` | Fergekaiene, og neste avganger til øya og hjem |
 | `src/ferge/ruter.ts` | Regner ut avganger fra rutetidene. Samme regler som i fergeappen |
@@ -54,6 +58,10 @@ npm run build    # lager ferdig versjon i dist/
 | `src/data/steder.json` | **Alle steder.** Legg til nye her |
 | `src/data/fortellinger.json` | **Alle fortellinger** (stedsnavn og lokalhistorie). Legg til nye her |
 | `src/data/veinett.json` | Veier og stier fra OpenStreetMap |
+| `src/data/utvalg.json` | **Artene med egen tekst**, og månedene de er lettest å se. Legg til nye her |
+| `public/arter/`, `verktoy/arter/lag_bilder.py` | Bildene av artene, og skriptet som lager dem av gamle plansjer |
+| `src/data/arter.json` | Alle artene som er funnet på øya. Lages av skriptet under |
+| `scripts/hent-arter.mjs` | Henter artsfunnene på nytt fra GBIF, og navn og rødliste fra Artsdatabanken |
 | `scripts/lag-veinett.mjs` | Henter veinettet på nytt fra OpenStreetMap |
 | `scripts/hent-fergetider.mjs` | Henter kopien av rutetidene på nytt fra fergeappen |
 
@@ -78,3 +86,9 @@ Legg bildefilen i `public/bilder/` (helst ca. 960 px bred JPEG) og legg til `bil
 ```
 
 For bilder fra andre, ta med lisens og hvor det er hentet fra, f.eks. `"lisens": "CC BY-SA 4.0", "kilde": "https://commons.wikimedia.org/wiki/File:…"`. Fotograf og lisens vises under bildet. Bildene som er med nå, er fra Wikimedia Commons.
+
+## Artene
+
+Funnene kommer fra [GBIF](https://www.gbif.org/), mest fra Artsobservasjoner og museene. Bare funn med CC BY 4.0 eller friere lisens er med, og kildene står nederst i lista «Alle …» i appen. Skriptet runder stedene av til omtrent hundre meter, tar bort funn i hager og ved husadresser, og lagrer ikke hvem som gjorde funnet. Rødlistede arter, krypdyr, amfibier, flaggermus, ugler, rovfugl og orkideer får aldri sted.
+
+Bildene er utsnitt av C. A. M. Lindmans plansjer i «Bilder ur Nordens Flora» (1917–1926), som er fri til bruk. Arter uten bilde får ikonet til gruppen sin.

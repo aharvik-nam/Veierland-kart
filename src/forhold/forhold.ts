@@ -1,9 +1,9 @@
 // Styrer sol- og vindlagene på kartet: henter terrenget og været når de slås på,
-// og forteller lagarket hva som vises («Vind 6 m/s fra sørvest», når sola går ned osv.).
+// og forteller bladet «Vær» når sola går ned, eller hva som gikk galt.
 import type L from 'leaflet';
 import { hentTerreng, type Terreng } from './terreng';
 import { solnedgang, solposisjon } from './sol';
-import { hentSjotemperatur, hentVarsel, naermeste, retningsnavn, vindord, type Vaerpunkt } from './vaer';
+import { hentVarsel, naermeste, type Vaerpunkt } from './vaer';
 import { Sollag, Vindlag } from './kartlag';
 
 const OYA = { lat: 59.155, lng: 10.351 };
@@ -24,7 +24,6 @@ export function lagForhold(kart: L.Map, vis: (info: Forholdsinfo) => void): Forh
   let sollag: Sollag | null = null;
   let vindlag: Vindlag | null = null;
   let varsel: Vaerpunkt[] | null = null;
-  let sjo: number | null = null;
   let sol = false;
   let vind = false;
   let tid = new Date();
@@ -39,14 +38,7 @@ export function lagForhold(kart: L.Map, vis: (info: Forholdsinfo) => void): Forh
       if (p.hoyde <= 0) linjer.push('Sola er under horisonten');
       else if (ned) linjer.push(`Sola går ned ${klokke(ned)}`);
     }
-    if (vind) {
-      const p = varsel && naermeste(varsel, tid);
-      if (p) {
-        linjer.push(`${vindord(p.vind).replace(/^./, (c) => c.toUpperCase())}, ${Math.round(p.vind)} m/s fra ${retningsnavn(p.vindFra)}`);
-        linjer.push(`${Math.round(p.luft)} °C i lufta${sjo !== null ? ` · ${Math.round(sjo)} °C i sjøen` : ''}`);
-      } else if (varselHentet) feil = 'Fikk ikke hentet været fra Meteorologisk institutt';
-      else linjer.push('Henter været …');
-    }
+    if (vind && varselHentet && !(varsel && naermeste(varsel, tid))) feil = 'Uten været kan vi ikke tegne vinden.';
     vis({ linjer, feil });
   };
 
@@ -77,7 +69,7 @@ export function lagForhold(kart: L.Map, vis: (info: Forholdsinfo) => void): Forh
       return;
     }
     if (!varselHentet) {
-      [varsel, sjo] = await Promise.all([hentVarsel(), hentSjotemperatur()]);
+      varsel = await hentVarsel();
       varselHentet = true;
       oppdaterInfo();
     }

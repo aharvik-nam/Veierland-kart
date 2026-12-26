@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import L from 'leaflet';
 
 import 'leaflet/dist/leaflet.css';
@@ -12,7 +11,7 @@ import { Ikon, ikonHtml } from './ikoner';
 import Kompass from './Kompass';
 import { leggTilKartnavn } from './kartnavnLag';
 import { visBareOmriss, type Kartlagvalg } from './kartlag';
-import Kartlagvelger from './Kartlagvelger';
+import type { Naturprikker } from './natur';
 import { lagForhold, type Forhold, type Forholdsinfo } from './forhold/forhold';
 import type { Fortelling, Underveis } from './fortellinger';
 import type { LatLng } from './veinett';
@@ -68,12 +67,14 @@ type Props = {
   bareInteresse: InteresseId | null;
   /** Skjermen i stripa når kartet kan vise hele øya over den; null når kartet viser noe bestemt */
   oversikt: Skjerm['vis'] | null;
+  /** Der artene i naturskjermen er funnet; stedene er borte så lenge */
+  naturprikker: Naturprikker | null;
+  velgPrikk: (pos: LatLng) => void;
   /** Posisjonen din, når den er hentet */
   pos: LatLng | null;
   finnPos: () => Promise<LatLng>;
   /** Lagene som vises i kartet */
   lag: Kartlagvalg;
-  endreLag: (lag: Kartlagvalg) => void;
   /** Tidspunktet sol og vind vises for; null er nå */
   tid: Date | null;
   /** Det sol og vind sier om stedet og tiden, til kortet nederst */
@@ -112,8 +113,6 @@ export default function Kart(props: Props) {
   const forrigeFremmeRef = useRef(false);
   const brukLagRef = useRef<((v: Kartlagvalg) => void) | null>(null);
   const forholdRef = useRef<Forhold | null>(null);
-  /** Plassen under målestokken der kartlagvelgeren tegnes inn */
-  const [lagplass, setLagplass] = useState<HTMLElement | null>(null);
 
   // Siste verdier, så markører og kort laget tidligere bruker dem
   const sist = useRef(props);
@@ -121,13 +120,34 @@ export default function Kart(props: Props) {
   /** Luft rundt turen når kartet zoomer til den, over arket nederst */
   const kant = (): L.FitBoundsOptions => ({ paddingTopLeft: [30, 104], paddingBottomRight: [80, sist.current.bunn + 20] });
 
+  /** Leaflet ser bort fra en ny visning mens den zoomer; da venter vi til den er framme. Bare den siste gjelder */
+  const ventendeRef = useRef<(() => void) | null>(null);
+  const narZoometErFerdig = (gjor: () => void): boolean => {
+    const kart = kartRef.current! as L.Map & { _animatingZoom?: boolean };
+    if (!kart._animatingZoom) {
+      ventendeRef.current = null;
+      return true;
+    }
+    if (!ventendeRef.current) {
+      kart.once('zoomend', () => {
+        const neste = ventendeRef.current;
+        ventendeRef.current = null;
+        if (neste) requestAnimationFrame(() => kartRef.current === kart && neste());
+      });
+    }
+    ventendeRef.current = gjor;
+    return false;
+  };
+
   const vis = (omrade: L.LatLngBoundsExpression, valg: L.FitBoundsOptions = {}) => {
+    if (!narZoometErFerdig(() => vis(omrade, valg))) return;
     selvFlyttetRef.current = false;
     kartRef.current!.fitBounds(omrade, { ...kant(), ...valg });
   };
   /** Hele øya over stripa. Tittelen er tydelig ved denne zoomen og blekner når man går nærmere */
   const oversiktZoomRef = useRef(0);
   const visOya = (animate: boolean) => {
+    if (!narZoometErFerdig(() => visOya(animate))) return;
     const kart = kartRef.current!;
     selvFlyttetRef.current = false;
     // Nok luft øverst til at stedene lengst nord går klar av tittelen, når den vises
@@ -140,7 +160,9 @@ export default function Kart(props: Props) {
     const so = kart.project(oya.getSouthEast(), zoom);
     // Midt i plassen over stripa. Er den for lav til hele øya, vises nordenden, der de fleste kaiene er
     const luft = Math.max(0, (y - bunn - topp - (so.y - nv.y)) / 2);
-    const midten = L.point((nv.x + so.x) / 2, nv.y - topp - luft + y / 2);
+    // Under tittelen får øya litt mer av lufta øverst, så nordspissen går klar av den
+    const overst = topp > 40 ? Math.min(2 * luft, luft + 20) : luft;
+    const midten = L.point((nv.x + so.x) / 2, nv.y - topp - overst + y / 2);
     kart.setView(kart.unproject(midten, zoom), zoom, { animate });
   };
 
@@ -148,11 +170,18 @@ export default function Kart(props: Props) {
   const [folgerMeg, setFolgerMeg] = useState(true);
   /** Om du har flyttet kartet siden appen sist gjorde det */
   const selvFlyttetRef = useRef(false);
+  /** Midten av kartet når du skal synes på tur. Er stripa høy, står du midt i det som er igjen over den */
+  const midtForMeg = (meg: LatLng, zoom = kartRef.current!.getZoom()): L.LatLng => {
+    const kart = kartRef.current!;
+    const flytt = Math.max(0, sist.current.bunn - 200) / 2;
+    return kart.unproject(kart.project(meg, zoom).add([0, flytt]), zoom);
+  };
   const folgMeg = () => {
     const pos = sist.current.folger?.pos;
     if (!pos) return;
     setFolgerMeg(true);
-    kartRef.current!.setView(pos, Math.max(16, kartRef.current!.getZoom()));
+    const zoom = Math.max(16, kartRef.current!.getZoom());
+    kartRef.current!.setView(midtForMeg(pos, zoom), zoom);
   };
 
   /** Kort beskjed over stripa, når posisjonen ikke kan vises */
@@ -209,18 +238,6 @@ export default function Kart(props: Props) {
     forholdRef.current = forhold;
     brukLagRef.current = bruk;
     bruk(sist.current.lag);
-    // Kartlagvelgeren står under målestokken; React tegner den inn (Kartlagvelger)
-    const Plass = L.Control.extend({
-      onAdd() {
-        const el = L.DomUtil.create('div', 'kartlag-plass-kontroll leaflet-control');
-        L.DomEvent.disableClickPropagation(el);
-        L.DomEvent.disableScrollPropagation(el);
-        return el;
-      },
-    });
-    const plass = new Plass({ position: 'topright' }).addTo(kart);
-    setLagplass(plass.getContainer() ?? null);
-
     stederLagRef.current = L.layerGroup().addTo(kart);
     // Steder som ligger tett slås sammen til én markør med antall, og deles når man zoomer inn
     klyngeRef.current = L.markerClusterGroup({
@@ -424,6 +441,42 @@ export default function Kart(props: Props) {
     });
   }, [oversikt]);
 
+  // Naturen: en prikk der artene er funnet, større når det er flere. Stedene er skjult mens de vises
+  const { naturprikker } = props;
+  const viserNatur = naturprikker !== null;
+  useEffect(() => {
+    const kart = kartRef.current!;
+    kart.getContainer().classList.toggle('viser-natur', viserNatur);
+    if (!naturprikker) return;
+    const lag = L.layerGroup(
+      naturprikker.prikker.map(({ pos, antall }) => {
+        const r = naturprikker.valgt ? 11 : Math.min(11, 4.5 + 1.7 * Math.sqrt(antall));
+        const arter = antall === 1 ? '1 art' : `${antall} arter`;
+        return L.marker(pos, {
+          icon: L.divIcon({
+            className: naturprikker.valgt ? 'naturprikk valgt' : 'naturprikk',
+            html: `<span style="--farge:${naturprikker.farge};--r:${r}px"></span>`,
+            iconSize: [36, 36],
+          }),
+          title: naturprikker.valgt ? 'Funnet omtrent her' : `${arter} funnet omtrent her`,
+          interactive: !naturprikker.valgt,
+          keyboard: !naturprikker.valgt,
+        }).on('click', () => sist.current.velgPrikk(pos));
+      }),
+    ).addTo(kart);
+    return () => {
+      lag.remove();
+    };
+  }, [naturprikker]);
+  // Lukkes naturen mens man har en rute, vises ruten igjen
+  useEffect(() => {
+    if (!viserNatur) return;
+    return () => {
+      if (!ruteRef.current || sist.current.folger) return;
+      narStripaErTegnet(() => ruteRef.current && !selvFlyttetRef.current && vis(ruteRef.current.getBounds()));
+    };
+  }, [viserNatur]);
+
   // Der du er, når du ikke er på tur
   const { pos } = props;
   useEffect(() => {
@@ -548,7 +601,7 @@ export default function Kart(props: Props) {
     } else {
       folgerRef.current.setLatLng(folger.pos);
       // Ser man på et sted eller en fortelling, venter kartet til kortet er lukket
-      if (folgerMeg && !sist.current.fokus && paKartet(folger.pos)) kart.panTo(folger.pos, { animate: true });
+      if (folgerMeg && !sist.current.fokus && paKartet(folger.pos)) kart.panTo(midtForMeg(folger.pos), { animate: true });
     }
     // Fremme: navnet på målet vises over det
     if (folger.fremme !== forrigeFremmeRef.current) {
@@ -558,6 +611,14 @@ export default function Kart(props: Props) {
       forrigeFremmeRef.current = folger.fremme;
     }
   }, [folger]);
+
+  // Blir stripa høyere eller lavere på tur, er du fortsatt synlig over den
+  useEffect(() => {
+    const meg = sist.current.folger?.pos;
+    if (!meg || !folgerRef.current || !folgerMeg || sist.current.fokus || !paKartet(meg)) return;
+    const t = setTimeout(() => kartRef.current?.panTo(midtForMeg(meg), { animate: true }), 120);
+    return () => clearTimeout(t);
+  }, [bunn]);
 
   const visMinPosisjon = async () => {
     if (sist.current.folger) return folgMeg();
@@ -608,7 +669,6 @@ export default function Kart(props: Props) {
           Følg meg
         </button>
       )}
-      {lagplass && createPortal(<Kartlagvelger valg={props.lag} endre={props.endreLag} />, lagplass)}
       <button className="posisjon-knapp" onClick={visMinPosisjon} title="Vis min posisjon" aria-label="Vis min posisjon">
         <Kompass />
       </button>
@@ -692,7 +752,7 @@ function settNavnelapper(kart: L.Map, bunn: number) {
   for (const g of el.querySelectorAll('.kartnavn-grend')) g.classList.toggle('dobbel', navn.has(g.textContent));
   const hindre = [
     ...el.querySelectorAll('.klynge-ikon, .sted-ikon.kai, .kartnavn-grend'),
-    ...document.querySelectorAll('.kartusj, .posisjon-knapp, .kartlag-knapp, .leaflet-control-scale, .leaflet-control-attribution'),
+    ...document.querySelectorAll('.kartusj, .posisjon-knapp, .leaflet-control-scale, .leaflet-control-attribution'),
   ].filter(synlig).map(boks);
   const lapper = [...el.querySelectorAll<HTMLElement>('.navnelapp')];
   const punkter = lapper.map((l) => {
