@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { erPaVeierland, kanNas, naermesteKai, ruteTil, startpunkt } from './rute';
-import { apneKaier } from './fergekaier';
+import { apneKaier } from './ferge/ferge';
 import { medId, steder, type Sted } from './steder';
 import { lagGraf } from './veinett';
 
-const kaier = apneKaier(new Date('2026-07-03'));
+const kaier = apneKaier(new Date('2027-07-03'));
 const [vestgarden, tangen] = kaier;
 
 describe('ruteTil med lite veinett', () => {

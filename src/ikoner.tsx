@@ -79,6 +79,8 @@ const tegning: Record<IkonId, string> = {
   hus: 'M4 11.5 12 5l8 6.5M6.5 10v10h11V10M10.5 20v-5h3v5',
   // Stedsnavn: veiskilt
   navn: 'M12 21V3.5M12 5h6.5l2.5 2.5-2.5 2.5H12M12 12H5.5L3 14.5 5.5 17H12',
+  // Ferge: skrog, styrhus og en bølge under
+  ferge: 'M3 13.5h18l-2.6 4.5H5.6zM6 13.5V9.5h9.5l2.5 4M8.5 9.5V6h4v3.5M3 21c1.5 0 1.5-1 3-1s1.5 1 3 1 1.5-1 3-1 1.5 1 3 1 1.5-1 3-1 1.5 1 3 1',
   // Grønn skogbunn: gresstuster på bakken
   skogbunn: 'M3 19.5h18M6.5 19.5c0-3 .6-5.2 2-7M8.5 19.5c0-2.2.9-4 2.5-5M14 19.5c0-3 .6-5.2 2-7M16 19.5c0-2.2.9-4 2.5-5',
 };

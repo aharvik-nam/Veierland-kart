@@ -7,6 +7,7 @@ import LesOppKnapp from './LesOppKnapp';
 import { Ikon } from './ikoner';
 import { interesse } from './interesser';
 import { kanNas } from './rute';
+import { KAINAVN, hjem, omTekst, type Fastland, type Naa } from './ferge/ferge';
 import type { Sted } from './steder';
 import type { Fortelling } from './fortellinger';
 import type { Forholdsinfo } from './forhold/forhold';
@@ -139,6 +140,50 @@ export function StedKort({ sted, gaaHit, lukk }: { sted: Sted; gaaHit: () => voi
         ) : (
           <p className="kan-ikke">Kan ikke nås til fots.</p>
         )
+      }
+    />
+  );
+}
+
+type KaiProps = { kai: Sted; merknad?: string; naa: Naa; fastland: Fastland; gaaHit: () => void; lukk: () => void };
+
+/** Fergekaien, med de neste fergene derfra */
+export function KaiKort({ kai, merknad, naa, fastland, gaaHit, lukk }: KaiProps) {
+  const [neste, ...resten] = hjem(fastland, naa, 4, kai.id);
+  return (
+    <Ark
+      key={kai.id}
+      lukk={lukk}
+      hva="kortet"
+      hode={
+        <>
+          <div className="sted-type" style={{ color: interesse('ferge').farge }}>
+            <Ikon id="ferge" storrelse={16} /> Fergekai
+          </div>
+          <h2>{kai.navn}</h2>
+          {neste && (
+            <p className="kai-neste">
+              Neste ferge til {KAINAVN[fastland]}: <strong>{neste.tid}</strong>, {omTekst(neste)}
+              {neste.bestilles && ' (må bestilles)'}
+            </p>
+          )}
+          {merknad && <p className="turlinje-merknad">{merknad}</p>}
+        </>
+      }
+      mer={
+        <>
+          {resten.length > 0 && (
+            <p>
+              Deretter {resten.map((a) => (a.dag ? `${a.dag} ${a.tid}` : a.tid) + (a.bestilles ? ' (må bestilles)' : '')).join(', ')}.
+            </p>
+          )}
+          <p>{kai.beskrivelse}</p>
+        </>
+      }
+      fot={
+        <button className="ga-hit" onClick={gaaHit}>
+          <Ikon id="gaende" storrelse={18} /> Gå hit
+        </button>
       }
     />
   );

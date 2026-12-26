@@ -1,5 +1,6 @@
 // Ruten man går, huskes resten av dagen. Telefonen lukker ofte siden når den ligger i lomma;
 // da er ruten der fortsatt når man tar den fram igjen.
+import { kaisteder } from './ferge/ferge';
 import { steder, type Sted, type Startpunkt } from './steder';
 
 export type LagretRute = {
@@ -20,7 +21,7 @@ export function tolkRute(lagret: string | null, na = new Date()): LagretRute | n
   if (!lagret) return null;
   try {
     const v = JSON.parse(lagret) as { dag?: unknown; mal?: unknown; fra?: Partial<Startpunkt>; paTur?: unknown };
-    const mal = steder.find((s) => s.id === v.mal);
+    const mal = [...steder, ...kaisteder].find((s) => s.id === v.mal);
     const { id, navn, lat, lng } = v.fra ?? {};
     if (v.dag !== dag(na) || !mal || typeof id !== 'string' || typeof navn !== 'string') return null;
     if (typeof lat !== 'number' || typeof lng !== 'number') return null;

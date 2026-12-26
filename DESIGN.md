@@ -141,7 +141,7 @@ Ingen kapitéler. Kursiv bare i stedsnavn på kartet, som på eventyrkartet.
 
 ## Layout
 
-Mobil først. Kartet fyller skjermen; nederst ligger en smal stripe papir med «Trykk på et sted i kartet for å gå dit.», eller målet med lengde, gangtid og «Start». CSS-variabelen `--ark` holder stripas høyde, og knapper på kartet følger den. Fra 800px er stripa et smalt ark (520px) midt nederst. Det finnes ingen planlegging og ikke noe panel: man trykker på et sted, kortet kommer opp i stripa, og man trykker «Gå hit».
+Mobil først. Kartet fyller skjermen; nederst ligger en stripe papir med forsiden, eller målet med lengde, gangtid og «Start». CSS-variabelen `--ark` holder stripas høyde, og knapper på kartet følger den. Fra 800px er stripa et smalt ark (520px) midt nederst. Det finnes ingen planlegging og ikke noe panel: man trykker på et sted, kortet kommer opp i stripa, og man trykker «Gå hit».
 
 ## Elevation & Depth
 
@@ -160,6 +160,10 @@ Rette, trykte former. Rammer og kort har nesten skarpe hjørner (4px); knapper 8
 ## Components
 
 **Gå hit og Start.** Hovedhandlingen: sinober med lyst pergament, 50px høy, 8px hjørner, gående-ikon foran teksten. Mørkere sinober ved hover; trykkes inn (scale 0.97).
+
+**Forsiden.** Ligger i stripa nederst, aldri som en egen side foran kartet. Velkomsten har én rød knapp («Jeg skal til øya») og én lys. Etterpå er den en rad på 70px med fem ikoner i interessenes farger, og ferga lengst til høyre bak en tynn strek. Lister (avganger og steder) er rader med tynne streker mellom, uten bokser: det viktigste til venstre i EB Garamond, tid og avstand til høyre i sepia. Den neste ferga er størst, med tiden igjen i sinober. Når en skjerm er åpen, vises ikke tittelen «Veierland», for da er kartet lavt. Velger man en type steder, viser kartet bare dem, med navn der det er plass.
+
+**Fergekaier.** Fylt med indigo og litt større enn stedene. De tegnes et stykke ute i sjøen, så de ikke dekker stedene på land. Stedet som har kortet oppe, får en ring i sinober.
 
 **Kort (sted og fortelling).** Kortet vises i stripa nederst, aldri som en boble over kartet: stripa vokser opp til kortet når man trykker på et sted eller en fortelling, og kartet ligger i ro. Bare hvis kortet dekker punktet, flyttes kartet så mye som trengs. Typelinje, tittel i EB Garamond, og teksten. Kortene viser ikke bilder foreløpig. Bildene som finnes, er blekktegninger i kartets stil (vannfarge, skravur i skyggene og blekkstrek langs de tydelige formene), laget fra fotoene med `verktoy/tegninger/tegn_bilder.py`. De blekner ut i papiret og har ingen ramme. Krediteringen er «Tegnet etter foto av …» med lisensen. Kortet kommer lite opp, med typelinje, navn og knappen («Gå hit», eller «Les opp» og «Funn x av y»), så kartet er synlig. Et håndtak øverst viser at det kan dras: drar man det opp (eller trykker på det), kommer teksten, høyst 55 % av skjermen, og teksten ruller. Drar man et lite kort ned, lukkes det. Fortellinger som dukker opp på tur, kommer i det samme kortet. Lukkes med krysset, ved å dra det ned eller ved å trykke på kartet.
 

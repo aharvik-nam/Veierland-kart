@@ -1,10 +1,15 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type CSSProperties } from 'react';
 import Kart, { type Folger, type Valgt } from './Kart';
-import { ForholdKort, FortellingKort, StedKort, tidFraSteg } from './InfoKort';
+import { ForholdKort, FortellingKort, KaiKort, StedKort, tidFraSteg } from './InfoKort';
+import Meny, { type Skjerm } from './Meny';
 import { lagreKartlag, lesKartlag, type Kartlagvalg } from './kartlag';
 import type { Forholdsinfo } from './forhold/forhold';
 import type { Sted, Startpunkt } from './steder';
-import { ruteTil, startpunkt, type Rute } from './rute';
+import { erPaVeierland, ruteTil, startpunkt, type Rute } from './rute';
+import { apneKaier, gaarTilEngo, naa as klokka } from './ferge/ferge';
+import { oppdaterRutedata } from './ferge/rutedata';
+import { lagreForsidevalg, lesForsidevalg, type Forsidevalg } from './forsidevalg';
+import { harPosisjonstillatelse, hentPosisjon } from './posisjon';
 import { fortellingerLangs } from './fortellinger';
 import { brukPaTur } from './brukPaTur';
 import { lagreRute, lesRute } from './lagretRute';
@@ -49,6 +54,62 @@ export default function App() {
   const [tidSteg, setTidSteg] = useState(0);
   const tid = useMemo(() => tidFraSteg(tidSteg), [tidSteg]);
   const [forholdsinfo, setForholdsinfo] = useState<Forholdsinfo | null>(null);
+  // Forsiden: velkomsten vises bare første gang. Skjermene ligger i en bunke, så tilbake går dit man kom fra
+  const [valg, setValg] = useState(lesForsidevalg);
+  const [skjermer, setSkjermer] = useState<Skjerm[]>([{ vis: valg || lagret ? 'rad' : 'velkommen' }]);
+  const skjerm = skjermer[skjermer.length - 1];
+  const apneSkjerm = (s: Skjerm) => {
+    if (s.vis === 'rad') {
+      // «Bare vis kartet» er også et svar
+      if (!valg) endreValg({});
+      return setSkjermer([s]);
+    }
+    // Hjem og til øya bytter plass, så tilbake ikke går fram og tilbake mellom dem
+    const bytter = (x: Skjerm) => x.vis === 'ferge' || x.vis === 'hjem';
+    setSkjermer((f) => [...(bytter(s) && bytter(f[f.length - 1]) ? f.slice(0, -1) : f), s]);
+  };
+  const tilbake = () => setSkjermer((f) => (f.length > 1 ? f.slice(0, -1) : [{ vis: 'rad' }]));
+  const endreValg = (nytt: Partial<Forsidevalg>) => {
+    const v = { paOya: false, fastland: 'tenvik' as const, ...valg, ...nytt };
+    setValg(v);
+    lagreForsidevalg(v);
+  };
+
+  // Posisjonen din, når den er hentet. Har man sagt ja før, hentes den med en gang
+  const [pos, setPos] = useState<LatLng | null>(null);
+  const finnPos = async () => {
+    const p = await hentPosisjon();
+    setPos(p);
+    return p;
+  };
+  useEffect(() => {
+    harPosisjonstillatelse().then((ja) => {
+      if (ja) finnPos().catch(() => {});
+    });
+    // Bare når appen åpnes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const paOya = pos ? erPaVeierland(pos[0], pos[1]) : valg?.paOya ?? false;
+
+  // Fergetidene regnes ut på nytt hvert halve minutt, når man kommer tilbake til appen, og når nye tider er hentet
+  const [, tegnPaNytt] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    const oppdater = () => {
+      if (document.hidden) return;
+      tegnPaNytt();
+      oppdaterRutedata().then((ny) => ny && tegnPaNytt());
+    };
+    oppdater();
+    const t = setInterval(oppdater, 30_000);
+    document.addEventListener('visibilitychange', oppdater);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener('visibilitychange', oppdater);
+    };
+  }, []);
+  const naa = klokka();
+  const fastland = gaarTilEngo(naa) ? valg?.fastland ?? 'tenvik' : 'tenvik';
+
   const rute = gatur?.rute ?? null;
   const mal = rute?.stopp[0]?.sted ?? null;
   const underveis = useMemo(() => (rute ? fortellingerLangs(rute) : []), [rute]);
@@ -56,6 +117,10 @@ export default function App() {
   // Stripa nederst: høyden dens holder kartets knapper og ruten fri
   const stripeRef = useRef<HTMLElement>(null);
   const [stripe, setStripe] = useState(72);
+  // Målt med en gang innholdet er byttet, så kartet passes inn etter den nye høyden også på trege telefoner
+  useLayoutEffect(() => {
+    if (stripeRef.current) setStripe(stripeRef.current.offsetHeight);
+  });
   useLayoutEffect(() => {
     const el = stripeRef.current;
     if (!el) return;
@@ -81,21 +146,24 @@ export default function App() {
   const gaaHit = (sted: Sted) => {
     if (lydPa) vekkTalen(); // iPhone leser bare opp etter et trykk
     setValgt(null);
+    setSkjermer([{ vis: 'rad' }]);
+    if (!valg) endreValg({});
     avsluttPaTur();
     setFinner(sted.navn);
-    const lag = (pos: LatLng | null, utenPosisjon = pos === null) => {
+    const lag = (pos: LatLng | null) => {
       const fra = startpunkt(pos, sted);
       setFinner(null);
+      // Til ferga går man bare når man er på øya; ellers viser kortet hvor kaien er
+      if (sted.interesse === 'ferge' && fra.id !== 'her')
+        return setValgt({
+          sted,
+          merknad: pos ? 'Du er ikke på øya nå. Når du er der, viser appen veien til ferga.' : 'Fant ikke posisjonen din, men kaien er merket i kartet.',
+        });
       // Turmodus starter av seg selv når man er på øya; ellers når man trykker Start
       setSkalStarte(fra.id === 'her');
-      setGatur({ fra, rute: ruteTil(fra, sted), utenPosisjon });
+      setGatur({ fra, rute: ruteTil(fra, sted), utenPosisjon: pos === null });
     };
-    if (!navigator.geolocation) return lag(null);
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => lag([coords.latitude, coords.longitude]),
-      () => lag(null),
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 },
-    );
+    finnPos().then(lag, () => lag(null));
   };
   const startTuren = () => {
     if (lydPa) vekkTalen();
@@ -192,15 +260,25 @@ export default function App() {
   }
 
   return (
-    <div className="app" style={{ '--ark': `${stripe}px` } as CSSProperties}>
+    <div className={skjerm.vis === 'rad' || skjerm.vis === 'velkommen' ? 'app' : 'app uten-tittel'} style={{ '--ark': `${stripe}px` } as CSSProperties}>
       <Kart
         rute={rute}
         underveis={underveis}
         start={gatur?.fra ?? null}
         folger={folger}
         bunn={stripe}
-        velg={setValgt}
+        velg={(v) => {
+          setValgt(v);
+          // Et trykk på kartet legger bort spørsmålene, men ikke lista man velger fra
+          if (!v && !valgt && skjerm.vis !== 'liste') apneSkjerm({ vis: 'rad' });
+        }}
+        kaier={apneKaier()}
+        bareInteresse={skjerm.vis === 'liste' && !gatur ? skjerm.interesse : null}
+        oversikt={gatur || finner || skjerm.vis === 'liste' ? null : skjerm.vis}
+        pos={pos}
+        finnPos={finnPos}
         fokus={fokus}
+        fokusId={valgt && 'sted' in valgt ? valgt.sted.id : null}
         besokt={besokt}
         funn={funn}
         lag={lag}
@@ -209,7 +287,9 @@ export default function App() {
         forholdsinfo={setForholdsinfo}
       />
       <aside className="stripe" ref={stripeRef}>
-        {valgt && 'sted' in valgt ? (
+        {valgt && 'sted' in valgt && valgt.sted.interesse === 'ferge' ? (
+          <KaiKort kai={valgt.sted} merknad={valgt.merknad} naa={naa} fastland={fastland} gaaHit={() => gaaHit(valgt.sted)} lukk={() => setValgt(null)} />
+        ) : valgt && 'sted' in valgt ? (
           <StedKort sted={valgt.sted} gaaHit={() => gaaHit(valgt.sted)} lukk={() => setValgt(null)} />
         ) : valgt ? (
           <FortellingKort fortelling={valgt.fortelling} lukk={() => setValgt(null)} />
@@ -239,7 +319,7 @@ export default function App() {
     </div>
   );
 
-  // Stripa uten kort: tipset, eller målet med lengde og tid
+  // Stripa uten kort: forsiden, eller målet med lengde og tid
   function stripeInnhold() {
     return (
       <>
@@ -270,7 +350,22 @@ export default function App() {
             )}
           </div>
         ) : (
-          <p className="stripe-tips">Trykk på et sted i kartet for å gå dit.</p>
+          <Meny
+            skjerm={skjerm}
+            apne={apneSkjerm}
+            tilbake={tilbake}
+            naa={naa}
+            fastland={fastland}
+            settFastland={(f) => endreValg({ fastland: f })}
+            pos={pos}
+            paOya={paOya}
+            velgPlass={(her) => {
+              endreValg({ paOya: her });
+              if (her) finnPos().catch(() => {});
+            }}
+            velg={(sted) => setValgt({ sted })}
+            gaaHit={gaaHit}
+          />
         )}
       </>
     );

@@ -11,7 +11,7 @@ Et punkt på øya man kan gå til, som hører til nøyaktig én **Interesse**.
 _Unngå_: POI, severdighet, punkt
 
 **Interesse**:
-Hva slags **Sted** det er: historie og kulturminner, bading, mat og kafé, natur og friluft, eller havn og sjø. Gir stedet ikon og farge.
+Hva slags **Sted** det er: historie og kulturminner, bading, mat og kafé, natur og friluft, havn og sjø, eller **Fergekai**. Gir stedet ikon og farge.
 _Unngå_: Kategori, tema
 
 **Anbefalt sted**:
@@ -33,6 +33,18 @@ _Unngå_: Destinasjon, stopp
 **Startpunkt**:
 Der en **Rute** starter: der man står hvis man er på øya, ellers fergekaien nærmest der man er, blant kaiene ferga går til den dagen.
 _Unngå_: Utgangspunkt, hjem
+
+**Forside**:
+Det som står i stripa nederst når ingenting er valgt. Første gang spør den om man skal til øya eller er der; siden er den en smal rad med det man kan gjøre, og neste ferge.
+_Unngå_: Meny, startside, dashbord
+
+**Fergekai**:
+Et **Sted** på øya der ferga legger til: Vestgården, Tangen eller Albykilen. Bare kaiene ferga går til den dagen, står i kartet.
+_Unngå_: Brygge, havn, stoppested
+
+**Avgang**:
+Én ferge fra én kai på ett klokkeslett. Kan gå til flere kaier, og noen må bestilles.
+_Unngå_: Rute, tur
 
 **Fortelling**:
 Et stedsnavn eller litt lokalhistorie knyttet til et punkt på øya. Den vises når en **Rute** går forbi.

@@ -269,6 +269,83 @@ button { font: inherit; color: inherit; }
   border-radius: 14px 14px 0 0;
   box-shadow: 0 -1px 0 4px rgba(242, 230, 201, 0.9), 0 -2px 0 5px rgba(42, 31, 22, 0.55), 0 -10px 28px rgba(42, 31, 22, 0.22);
 }
+/* ---------- Forsiden i stripa: velkomsten, ferga, «Hva har du lyst til?», lista og raden ---------- */
+.meny { display: flex; flex-direction: column; gap: 11px; padding: 16px 18px 14px; }
+.meny h2 { margin: 0; font-weight: 600; font-size: 1.6rem; line-height: 1.1; }
+.meny-topp { display: flex; align-items: center; gap: 6px; }
+.meny-topp small { margin-left: auto; white-space: nowrap; font-size: 0.95rem; font-style: italic; color: var(--sepia); }
+.meny-tilbake { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin: -6px 0 -6px -12px; padding: 0; border: none; background: none; color: var(--sepia); cursor: pointer; }
+.meny-bytt, .meny-lenke { min-height: 44px; border: none; background: none; color: var(--sepia); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.meny-bytt { margin: -6px -6px -6px auto; padding: 0 6px; }
+.meny-lenke { align-self: center; padding: 0 16px; }
+.meny-valg, .meny-interesse { border: 10px solid transparent; border-image: url('/ramme/knapp-lys.svg') 16 fill / 8px stretch; background: none; text-align: left; cursor: pointer; }
+.meny-valg { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 2px 8px; }
+.meny-valg svg { flex: none; }
+.meny-valg strong { display: block; font-size: 1.3rem; font-weight: 600; line-height: 1.15; }
+.meny-valg small { display: block; font-size: 1rem; line-height: 1.25; color: var(--sepia); }
+.meny-valg.rod { border-image-source: url('/ramme/knapp-rod.svg'); color: var(--pergament-lys); }
+.meny-valg.rod small { color: inherit; }
+.meny .ga-hit { flex: none; }
+
+/* Kaien på fastlandet: to faner, den valgte understreket med sinober */
+.meny-bryter { display: flex; border-bottom: 1.5px solid var(--strek); }
+.meny-bryter button { flex: 1; min-height: 44px; border: none; background: none; color: var(--sepia); cursor: pointer; }
+.meny-bryter button[aria-pressed='true'] { color: var(--blekk); font-weight: 700; box-shadow: inset 0 -3px 0 var(--sinober); }
+
+/* Avgangene: klokkeslett, kaier og hvor lenge det er til */
+.avganger, .stedsliste { list-style: none; margin: 0; padding: 0; }
+.avganger li { border-bottom: 1px solid var(--strek); }
+.avganger li > * { display: grid; grid-template-columns: 4.3rem 1fr auto; align-items: baseline; gap: 8px; width: 100%; padding: 7px 0; border: none; background: none; text-align: left; }
+.avganger li > button { min-height: 44px; cursor: pointer; }
+.avganger strong { font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums lining-nums; }
+.avganger .forst strong { font-size: 1.7rem; line-height: 1; }
+.avganger small { text-align: right; white-space: nowrap; font-size: 0.95rem; line-height: 1.2; color: var(--sepia); }
+.avganger .forst small { font-weight: 700; color: var(--sinober); }
+.avganger .gange { display: block; font-weight: 400; color: var(--sepia); }
+.avganger .for-sent { opacity: 0.55; }
+.avganger em { display: block; font-size: 0.92rem; color: var(--sinober); }
+.anlop { display: inline-block; margin-right: 14px; white-space: nowrap; }
+.meny-siste { margin: 0; line-height: 1.35; }
+.meny-siste a, .kai-neste a { color: var(--sepia); text-underline-offset: 3px; white-space: nowrap; }
+.kai-neste { margin: 2px 0 0; font-size: 1rem; line-height: 1.3; }
+
+.meny-rutenett { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.meny-interesse { display: flex; flex-direction: column; gap: 2px; min-height: 104px; padding: 2px 4px; }
+.meny-interesse strong { margin-top: 4px; font-size: 1.2rem; font-weight: 600; line-height: 1.15; color: var(--blekk); }
+.meny-interesse small { font-size: 0.95rem; line-height: 1.2; color: var(--sepia); }
+
+.stedsliste { max-height: 38vh; margin-bottom: -6px; overflow-y: auto; overscroll-behavior: contain; }
+.stedsliste button { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; width: 100%; min-height: 56px; padding: 5px 0; border: none; border-bottom: 1px solid var(--strek); background: none; text-align: left; cursor: pointer; }
+.stedsliste li:last-child button { border-bottom: none; }
+.stedsliste strong { font-size: 1.15rem; font-weight: 600; line-height: 1.2; }
+.stedsliste strong svg { margin-left: 6px; vertical-align: -1px; color: var(--sinober); }
+.stedsliste small { text-align: right; font-size: 0.95rem; line-height: 1.2; color: var(--sepia); }
+
+.meny-rad { display: flex; padding: 7px 6px; }
+.meny-rad button { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; padding: 2px 0; border: none; background: none; cursor: pointer; }
+.meny-rad small { font-size: 0.92rem; font-weight: 600; line-height: 1.1; white-space: nowrap; color: var(--blekk); }
+.meny-rad .ferge { flex: 1.4; border-left: 1px solid var(--strek); color: var(--indigo); }
+
+/* Kartet er lavt over en åpen skjerm; tittelen ville dekket øya */
+.uten-tittel .kartusj { display: none; }
+
+/* Små telefoner: litt tettere, så kartet fortsatt synes */
+@media (max-width: 350px), (max-height: 620px) {
+  .meny { gap: 7px; padding: 11px 14px 10px; }
+  .meny h2 { font-size: 1.35rem; }
+  .meny-valg { min-height: 58px; }
+  .meny-valg strong { font-size: 1.15rem; }
+  .meny-interesse { min-height: 72px; }
+  .meny-interesse small { display: none; }
+  .avganger li:nth-child(n + 3) { display: none; }
+  .meny-topp h2 { font-size: 1.25rem; }
+  .meny-rad small { font-size: 0.85rem; }
+  .avganger li > * { grid-template-columns: 3.7rem 1fr auto; gap: 6px; }
+  .avganger .forst strong { font-size: 1.45rem; }
+  .anlop { margin-right: 8px; }
+  .app:has(.velkomst) .kartusj { display: none; }
+}
+
 .stripe-tips { margin: 0; padding: 18px 18px 20px; text-align: center; font-family: var(--tittel-font); font-size: 1.15rem; color: var(--blekk); }
 
 /* ---------- Målet i stripa: navn, avstand og tid, og knappen som starter turen ---------- */
@@ -454,6 +531,34 @@ button { font: inherit; color: inherit; }
 }
 .fortelling-ikon.funnet span { border: 1.5px solid var(--sinober-mork); background: var(--sinober); color: var(--pergament-lys); }
 .langt-ute .fortelling-ikon { display: none; }
+
+/* Fergekaiene: fylt med indigo, så de skiller seg fra stedene */
+.sted-ikon.kai span { background: var(--farge); color: var(--pergament-lys); }
+/* Stedet som har kortet oppe */
+.sted-ikon.valgt { z-index: 900 !important; }
+.sted-ikon.valgt span { outline: 3px solid var(--sinober); outline-offset: 2px; }
+
+/* Navnelapper når bare én type steder vises; siden velges av navnelapper.ts, tom når det ikke er plass */
+.navnelapp {
+  position: absolute;
+  width: max-content;
+  max-width: 110px;
+  font-family: var(--tittel-font);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.05;
+  text-align: center;
+  color: var(--blekk);
+  text-shadow: 0 0 2px var(--pergament-lys), 0 0 3px var(--pergament-lys), 0 0 4px var(--pergament-lys), 0 0 7px var(--pergament-lys);
+  visibility: hidden;
+}
+.navnelapp[data-side='under'], .navnelapp[data-side='over'] { left: 50%; transform: translateX(-50%); visibility: visible; }
+.navnelapp[data-side='under'] { top: calc(100% + 3px); }
+.navnelapp[data-side='over'] { bottom: calc(100% + 3px); }
+.navnelapp[data-side='hoyre'], .navnelapp[data-side='venstre'] { top: 50%; transform: translateY(-50%); visibility: visible; }
+.navnelapp[data-side='hoyre'] { left: calc(100% + 3px); text-align: left; }
+.navnelapp[data-side='venstre'] { right: calc(100% + 3px); text-align: right; }
+.en-interesse .kartnavn-sted, .en-interesse .kartnavn-topp, .en-interesse .kartnavn-kirke, .en-interesse .kartnavn-grend.dobbel { display: none; }
 
 /* Klynger: flere steder tett i tett */
 .klynge-ikon span {

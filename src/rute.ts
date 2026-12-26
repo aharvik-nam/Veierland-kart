@@ -1,6 +1,6 @@
 // Ruten fra der man står til stedet man vil gå til, langs veiene og stiene på øya.
 // Se GLOSSARY.md for ordene.
-import { apneKaier } from './fergekaier';
+import { apneKaier } from './ferge/ferge';
 import type { Sted, Startpunkt } from './steder';
 import { avstand, veinett, type Graf, type LatLng } from './veinett';
 
@@ -49,7 +49,7 @@ export function erPaVeierland(lat: number, lng: number, graf: Graf = veinett()):
 }
 
 /** Fergekaien nærmest et punkt, blant dem ferga går til nå */
-export function naermesteKai(pos: LatLng, kaier = apneKaier()): Startpunkt {
+export function naermesteKai(pos: LatLng, kaier: Startpunkt[] = apneKaier()): Startpunkt {
   return kaier.reduce((a, b) => (avstand(pos, [b.lat, b.lng]) < avstand(pos, [a.lat, a.lng]) ? b : a));
 }
 
@@ -57,7 +57,7 @@ export function naermesteKai(pos: LatLng, kaier = apneKaier()): Startpunkt {
  * Hvor ruten starter: der man står hvis man er på øya, ellers fergekaien nærmest der man er
  * (eller nærmest stedet, når posisjonen ikke er kjent).
  */
-export function startpunkt(pos: LatLng | null, sted: Sted, kaier = apneKaier()): Startpunkt {
+export function startpunkt(pos: LatLng | null, sted: Sted, kaier: Startpunkt[] = apneKaier()): Startpunkt {
   if (pos && erPaVeierland(pos[0], pos[1])) return { id: 'her', navn: 'Der du står', lat: pos[0], lng: pos[1] };
   return naermesteKai(pos ?? [sted.lat, sted.lng], kaier);
 }

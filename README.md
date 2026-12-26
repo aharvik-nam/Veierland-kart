@@ -2,6 +2,8 @@
 
 Et tegnet kart over Veierland. Trykk på et sted, og appen viser veien dit til fots.
 
+- **Forside:** første gang spør appen om du skal til øya eller er der. Skal du dit, ser du de neste fergene; er du der, velger du hva du har lyst til og får en liste over steder med gangtid. Etterpå er forsiden en smal rad nederst: Bade, Spise, Natur, Historie og neste ferge.
+- **Ferge:** de neste avgangene til øya og hjem, siste ferge i dag, og hvilke turer som må bestilles. Fergekaiene ferga går til, står i kartet. Tidene hentes fra fergeappen (`veierland-ferge`), så de oppdateres bare der.
 - **Gå hit:** trykk på et sted i kartet for å se bilde og beskrivelse, og trykk «Gå hit». Er du på øya, går ruten fra der du står og turmodus starter av seg selv; ellers går den fra fergekaien nærmest deg, og du trykker «Start» når du er der. Stripa nederst viser lengde og gangtid.
 - **Fortellinger underveis:** stedsnavn og lokalhistorie langs ruten vises som små bøker i kartet.
 - **Kartlag:** knappen øverst til høyre åpner små ikoner som slår sol og skygge, vind og le, skog, hus og stedsnavn av og på. Forklaringen på sol og vind står i kortet nederst.
@@ -31,9 +33,14 @@ npm run build    # lager ferdig versjon i dist/
 | --- | --- |
 | `src/rute.ts` | Ruten til et sted: startpunkt, korteste vei, lengde og gangtid |
 | `src/veinett.ts` | Veinettet og korteste vei mellom to punkter |
-| `src/interesser.ts` | De 5 typene steder, med farge og ikon |
+| `src/interesser.ts` | Typene steder, med farge og ikon |
 | `src/steder.ts` | Stedene |
-| `src/fergekaier.ts` | Fergekaiene, og hvilke av dem ferga går til på en gitt dag |
+| `src/Meny.tsx`, `src/forsidevalg.ts` | Forsiden i stripa nederst, og hva man valgte sist |
+| `src/navnelapper.ts` | Hvor navnene får plass når bare én type steder vises |
+| `src/ferge/ferge.ts` | Fergekaiene, og neste avganger til øya og hjem |
+| `src/ferge/ruter.ts` | Regner ut avganger fra rutetidene. Samme regler som i fergeappen |
+| `src/ferge/rutedata.ts` | Henter rutetidene fra fergeappen og husker dem |
+| `src/data/fergetider.json` | Kopi av rutetidene, brukt første gang og uten nett |
 | `src/lagretRute.ts` | Husker ruten resten av dagen, om telefonen lukker siden |
 | `src/fortellinger.ts` | Finner fortellingene turen går forbi |
 | `src/bilder.ts` | Bilder av steder og fortellinger, med fotograf og lisens |
@@ -48,6 +55,7 @@ npm run build    # lager ferdig versjon i dist/
 | `src/data/fortellinger.json` | **Alle fortellinger** (stedsnavn og lokalhistorie). Legg til nye her |
 | `src/data/veinett.json` | Veier og stier fra OpenStreetMap |
 | `scripts/lag-veinett.mjs` | Henter veinettet på nytt fra OpenStreetMap |
+| `scripts/hent-fergetider.mjs` | Henter kopien av rutetidene på nytt fra fergeappen |
 
 ## Legge til et sted
 

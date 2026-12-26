@@ -35,6 +35,7 @@ Et turkart laget for én bestemt øy: ruter langs Veierlands egne veier og stier
 
 ## Capabilities and Constraints
 
+- Forside: skal du til øya (fergetider), er du der (hva har du lyst til?), eller vil du bare se kartet. Rutetidene kommer fra fergeappen og vedlikeholdes bare der.
 - Gå hit: trykk på et sted → korteste vei til fots fra der du står (på øya) eller fra nærmeste fergekai, med lengde og gangtid.
 - På tur: GPS-posisjon, avstand og tid igjen, avvik fra ruten, fortellinger som dukker opp og leses høyt (kan slås av), målet hukes av når man er fremme og huskes ut dagen.
 - Kartlag: skog, hus, stedsnavn, sol og skygge, vind og le.
@@ -42,7 +43,7 @@ Et turkart laget for én bestemt øy: ruter langs Veierlands egne veier og stier
 - Ingen innlogging, konto eller server: alt kjører i nettleseren.
 - Begreper: se GLOSSARY.md (Sted, Interesse, Anbefalt sted, Gå hit, Rute, Mål, Startpunkt, Fortelling, På tur, Besøkt, Funn, Opplesning).
 - Stack: Vite, React, TypeScript, Leaflet; driftes på Vercel.
-- Ikke avgjort: om appen skal ha engelsk tekst for utenlandske turister (all tekst er norsk i dag); fergetider i appen.
+- Ikke avgjort: om appen skal ha engelsk tekst for utenlandske turister (all tekst er norsk i dag).
 
 ## Brand Commitments
 

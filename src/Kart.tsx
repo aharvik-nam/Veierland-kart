@@ -16,7 +16,8 @@ import Kartlagvelger from './Kartlagvelger';
 import { lagForhold, type Forhold, type Forholdsinfo } from './forhold/forhold';
 import type { Fortelling, Underveis } from './fortellinger';
 import type { LatLng } from './veinett';
-import { posisjonsfeil } from './posisjon';
+import type { Skjerm } from './Meny';
+import { plasserLapper, type Boks } from './navnelapper';
 
 /** Farger i kartet, samme som i style.css */
 const BLEKK = '#2a1f16';
@@ -41,7 +42,7 @@ export type Folger = {
 };
 
 /** Det som vises i kortet nederst: et sted eller en fortelling */
-export type Valgt = { sted: Sted } | { fortelling: Fortelling };
+export type Valgt = { sted: Sted; merknad?: string } | { fortelling: Fortelling };
 
 type Props = {
   rute: Rute | null;
@@ -55,10 +56,21 @@ type Props = {
   velg: (valgt: Valgt | null) => void;
   /** Punktet som skal stå synlig over kortet nederst */
   fokus: LatLng | null;
+  /** Id-en til stedet som er valgt */
+  fokusId: string | null;
   /** Stedene som er huket av i dag */
   besokt: Set<string>;
   /** Fortellingene som er funnet i dag, etter navn */
   funn: Set<string>;
+  /** Fergekaiene ferga går til nå; vises alltid */
+  kaier: Sted[];
+  /** Vis bare steder av denne typen, med navn */
+  bareInteresse: InteresseId | null;
+  /** Skjermen i stripa når kartet kan vise hele øya over den; null når kartet viser noe bestemt */
+  oversikt: Skjerm['vis'] | null;
+  /** Posisjonen din, når den er hentet */
+  pos: LatLng | null;
+  finnPos: () => Promise<LatLng>;
   /** Lagene som vises i kartet */
   lag: Kartlagvalg;
   endreLag: (lag: Kartlagvalg) => void;
@@ -68,16 +80,23 @@ type Props = {
   forholdsinfo: (info: Forholdsinfo) => void;
 };
 
-const VEIERLAND: L.LatLngBoundsExpression = [[59.133, 10.335], [59.17, 10.368]];
+const VEIERLAND: L.LatLngBoundsLiteral = [[59.133, 10.335], [59.17, 10.368]];
 /** Området eventyrkartet er tegnet for (kartbitene i public/eventyrkart) */
 const EVENTYRKART: L.LatLngBoundsExpression = [[59.1309, 10.3272], [59.1731, 10.3765]];
 /** Øya og alle stedene: kartet kan ikke dras bort fra dette */
+/** Kaiene tegnes et stykke ute i sjøen, så de ikke dekker stedene på land: piksler fra kaien */
+const KAI_I_SJOEN: Record<string, [number, number]> = { vestgarden: [0, -8], tangen: [-18, 30], albykilen: [-8, -28] };
+function kaiAnker(id: string, radius: number): [number, number] {
+  const [dx, dy] = KAI_I_SJOEN[id] ?? [0, 0];
+  return [radius - dx, radius - dy];
+}
+
 const OYA = L.latLngBounds(VEIERLAND);
 for (const s of steder) OYA.extend([s.lat, s.lng]);
 const paKartet = (pos: LatLng) => L.latLngBounds(EVENTYRKART).contains(pos);
 
 export default function Kart(props: Props) {
-  const { rute, underveis, start, folger } = props;
+  const { rute, underveis, start, folger, bareInteresse, kaier } = props;
   const elRef = useRef<HTMLDivElement>(null);
   const kartRef = useRef<L.Map | null>(null);
   const planLagRef = useRef<L.LayerGroup | null>(null);
@@ -86,6 +105,8 @@ export default function Kart(props: Props) {
   const posisjonRef = useRef<L.CircleMarker | null>(null);
   const ruteRef = useRef<L.Polyline | null>(null);
   const malRef = useRef<L.Marker | null>(null);
+  /** Markørene for stedene og kaiene, etter id. Målet er i malRef */
+  const stedsmarkorerRef = useRef(new Map<string, L.Marker>());
   const folgerRef = useRef<L.Marker | null>(null);
   const fortellingMarkorerRef = useRef<Map<string, L.Marker>>(new Map());
   const forrigeFremmeRef = useRef(false);
@@ -100,17 +121,36 @@ export default function Kart(props: Props) {
   /** Luft rundt turen når kartet zoomer til den, over arket nederst */
   const kant = (): L.FitBoundsOptions => ({ paddingTopLeft: [30, 104], paddingBottomRight: [80, sist.current.bunn + 20] });
 
-  const vis = (omrade: L.LatLngBoundsExpression, animate?: boolean) =>
-    kartRef.current!.fitBounds(omrade, animate === false ? { ...kant(), animate } : kant());
+  const vis = (omrade: L.LatLngBoundsExpression, valg: L.FitBoundsOptions = {}) => {
+    selvFlyttetRef.current = false;
+    kartRef.current!.fitBounds(omrade, { ...kant(), ...valg });
+  };
+  /** Hele øya over stripa. Tittelen er tydelig ved denne zoomen og blekner når man går nærmere */
+  const oversiktZoomRef = useRef(0);
+  const visOya = (animate: boolean) => {
+    const kart = kartRef.current!;
+    selvFlyttetRef.current = false;
+    // Nok luft øverst til at stedene lengst nord går klar av tittelen, når den vises
+    const topp = ['rad', 'velkommen'].includes(sist.current.oversikt ?? 'rad') ? 60 : 40;
+    const bunn = sist.current.bunn + 10;
+    const { y } = kart.getSize();
+    const zoom = kart.getBoundsZoom(VEIERLAND, false, L.point(20, topp + bunn));
+    const oya = L.latLngBounds(VEIERLAND);
+    const nv = kart.project(oya.getNorthWest(), zoom);
+    const so = kart.project(oya.getSouthEast(), zoom);
+    // Midt i plassen over stripa. Er den for lav til hele øya, vises nordenden, der de fleste kaiene er
+    const luft = Math.max(0, (y - bunn - topp - (so.y - nv.y)) / 2);
+    const midten = L.point((nv.x + so.x) / 2, nv.y - topp - luft + y / 2);
+    kart.setView(kart.unproject(midten, zoom), zoom, { animate });
+  };
 
   // På tur følger kartet deg til du flytter eller zoomer det selv; da blir det liggende til du ber om det
   const [folgerMeg, setFolgerMeg] = useState(true);
-  /** Når appen selv sist zoomet på tur, så det ikke forveksles med fingrene dine */
-  const autoRef = useRef(0);
+  /** Om du har flyttet kartet siden appen sist gjorde det */
+  const selvFlyttetRef = useRef(false);
   const folgMeg = () => {
     const pos = sist.current.folger?.pos;
     if (!pos) return;
-    autoRef.current = Date.now();
     setFolgerMeg(true);
     kartRef.current!.setView(pos, Math.max(16, kartRef.current!.getZoom()));
   };
@@ -126,14 +166,9 @@ export default function Kart(props: Props) {
   // Opprett kartet én gang
   useEffect(() => {
     // Start med hele øya i bildet, litt over arket som dekker bunnen av kartet
-    const heleOya = (): L.FitBoundsOptions => ({
-      // Nok luft øverst til at stedene lengst nord går klar av tittelen
-      paddingTopLeft: [10, 60],
-      paddingBottomRight: [10, sist.current.bunn + 10],
-      animate: false,
-    });
-    const kart = L.map(elRef.current!, { zoomControl: false, zoomSnap: 0.5, minZoom: 12 }).fitBounds(VEIERLAND, heleOya());
+    const kart = L.map(elRef.current!, { zoomControl: false, zoomSnap: 0.5, minZoom: 12 });
     kartRef.current = kart;
+    visOya(false);
     L.control.zoom({ position: 'topright' }).addTo(kart);
     L.control.scale({ position: 'topright', imperial: false, maxWidth: 110 }).addTo(kart);
 
@@ -189,7 +224,8 @@ export default function Kart(props: Props) {
     stederLagRef.current = L.layerGroup().addTo(kart);
     // Steder som ligger tett slås sammen til én markør med antall, og deles når man zoomer inn
     klyngeRef.current = L.markerClusterGroup({
-      maxClusterRadius: 50,
+      // Med bare én type steder slås bare de som ellers ville dekket hverandre, sammen
+      maxClusterRadius: () => (sist.current.bareInteresse ? 28 : 50),
       showCoverageOnHover: false,
       zoomToBoundsOnClick: false,
       iconCreateFunction: lagKlyngeIkon,
@@ -202,11 +238,19 @@ export default function Kart(props: Props) {
     });
 
     // Flytter eller zoomer man kartet selv på tur, slutter det å følge
-    const slippTaket = () => folgerRef.current && setFolgerMeg(false);
+    const slippTaket = () => {
+      selvFlyttetRef.current = true;
+      if (folgerRef.current) setFolgerMeg(false);
+    };
     kart.on('dragstart', slippTaket);
-    kart.on('zoomstart', () => {
-      if (Date.now() - autoRef.current > 600) slippTaket();
-    });
+    // Bare det du selv gjør, teller: appen zoomer også, så zoomstart sier ikke hvem det var
+    kart.on('dblclick', slippTaket);
+    klyngeRef.current.on('clusterclick', slippTaket);
+    const el = kart.getContainer();
+    el.addEventListener('wheel', slippTaket, { passive: true });
+    el.addEventListener('touchmove', (e) => e.touches.length > 1 && slippTaket(), { passive: true });
+    el.addEventListener('click', (e) => (e.target as Element).closest('.leaflet-control-zoom') && slippTaket(), true);
+    el.addEventListener('keydown', (e) => /^(Arrow|[+=_-]$)/.test(e.key) && slippTaket());
     // Er kartet dratt bort fra øya, glir det tilbake over stripa
     kart.on('moveend', () => {
       const { x, y } = kart.getSize();
@@ -229,9 +273,9 @@ export default function Kart(props: Props) {
     const zoomKlasse = () => kart.getContainer().classList.toggle('langt-ute', kart.getZoom() < 14.5);
     kart.on('zoomend', zoomKlasse);
     // Øyas navn står på kartet når man ser hele øya, og blekner bort når man zoomer inn
-    let startZoom = kart.getZoom();
+    oversiktZoomRef.current = kart.getZoom();
     const tittel = () => {
-      const synlig = Math.min(1, Math.max(0, 1 - (kart.getZoom() - startZoom - 0.25) / 1.25));
+      const synlig = Math.min(1, Math.max(0, 1 - (kart.getZoom() - oversiktZoomRef.current - 0.25) / 1.25));
       kart.getContainer().parentElement?.style.setProperty('--tittel-synlig', String(synlig));
     };
     kart.on('zoom', tittel);
@@ -239,8 +283,9 @@ export default function Kart(props: Props) {
     // Stripa får høyden sin rett etter at siden er tegnet; da passes øya inn over den
     const avbrytInnpassing = narStripaErTegnet(() => {
       if (sist.current.rute || sist.current.folger) return;
-      kart.fitBounds(VEIERLAND, heleOya());
-      startZoom = kart.getZoom();
+      visOya(false);
+      // På en mobil er dette zoomen for hele øya, også når velkomsten dekker mer av skjermen
+      oversiktZoomRef.current = Math.max(kart.getZoom(), kart.getMinZoom() + 0.5);
       tittel();
     });
     // Trykk på kartet utenfor markørene lukker kortet nederst
@@ -277,27 +322,35 @@ export default function Kart(props: Props) {
     const klynge = klyngeRef.current!;
     lag.clearLayers();
     klynge.clearLayers();
+    stedsmarkorerRef.current.clear();
     malRef.current = null;
     const iKlynge: L.Marker[] = [];
     const mal = rute?.stopp[0]?.sted.id ?? null;
     const harTur = mal !== null;
 
-    for (const sted of steder) {
+    for (const sted of [...steder, ...kaier]) {
       const erMal = sted.id === mal;
+      const erKai = sted.interesse === 'ferge';
+      if (!erMal && !erKai && bareInteresse && sted.interesse !== bareInteresse) continue;
+      // Ruten har alt et flagg der den starter
+      if (!erMal && erKai && sted.id === start?.id) continue;
       const farge = interesse(sted.interesse).farge;
       // Med en rute blir de andre stedene små og bleke, men kan fortsatt trykkes på
-      const klasse = ['sted-ikon', harTur && 'bleik', sist.current.besokt.has(sted.id) && 'besokt'].filter(Boolean).join(' ');
+      const klasse = ['sted-ikon', erKai && 'kai', harTur && 'bleik', sist.current.besokt.has(sted.id) && 'besokt'].filter(Boolean).join(' ');
       const icon = erMal
         ? malIkon(sted, sist.current.besokt.has(sted.id))
         : L.divIcon({
             className: klasse,
-            html: `<span style="--farge:${farge}">${ikonHtml(sted.interesse, harTur ? 13 : 16)}</span>`,
-            iconSize: harTur ? [26, 26] : [32, 32],
+            html:
+              `<span style="--farge:${farge}">${ikonHtml(sted.interesse, harTur ? 13 : erKai ? 19 : 16)}</span>` +
+              (bareInteresse && !erKai ? `<b class="navnelapp">${sted.navn}</b>` : ''),
+            iconSize: harTur ? [26, 26] : erKai ? [36, 36] : [32, 32],
+            iconAnchor: erKai ? kaiAnker(sted.id, harTur ? 13 : 18) : undefined,
           });
       const markor = L.marker([sted.lat, sted.lng], {
         icon,
         title: sted.navn,
-        zIndexOffset: erMal ? 500 : 0,
+        zIndexOffset: erMal ? 500 : erKai ? 400 : 0,
         // Leses av klyngeikonet
         interesse: sted.interesse,
         bleik: harTur,
@@ -306,11 +359,86 @@ export default function Kart(props: Props) {
       if (erMal) {
         markor.bindTooltip(sted.navn, { direction: 'top', offset: [0, -16] }).addTo(lag);
         malRef.current = markor;
-      } else iKlynge.push(markor);
+      } else {
+        if (erKai) markor.addTo(lag);
+        else iKlynge.push(markor);
+        stedsmarkorerRef.current.set(sted.id, markor);
+      }
     }
 
     klynge.addLayers(iKlynge);
-  }, [rute]);
+  }, [rute, start, bareInteresse, kaier]);
+
+  // Stedet som har kortet oppe, får en ring rundt markøren – også når klyngene tegner den på nytt
+  const { fokusId } = props;
+  useEffect(() => {
+    const markor = fokusId ? stedsmarkorerRef.current.get(fokusId) : undefined;
+    if (!markor) return;
+    const merk = () => markor.getElement()?.classList.add('valgt');
+    merk();
+    markor.on('add', merk);
+    return () => {
+      markor.off('add', merk);
+      markor.getElement()?.classList.remove('valgt');
+    };
+  }, [fokusId, rute, start, bareInteresse, kaier]);
+
+  // Med bare én type steder: kartet går til dem, og de får navn der det er plass
+  useEffect(() => {
+    const kart = kartRef.current!;
+    kart.getContainer().classList.toggle('en-interesse', bareInteresse !== null);
+    if (!bareInteresse) return;
+    const lapper = () => settNavnelapper(kart, sist.current.bunn);
+    // Klyngene er ferdig delt når animasjonen er over
+    let t = 0;
+    const omLitt = () => {
+      clearTimeout(t);
+      t = window.setTimeout(lapper, 60);
+    };
+    kart.on('moveend', omLitt);
+    klyngeRef.current!.on('animationend', omLitt);
+    const avbryt = narStripaErTegnet(() => {
+      const omrade = L.latLngBounds(steder.filter((s) => s.interesse === bareInteresse).map((s) => [s.lat, s.lng]));
+      // Tittelen er borte over en åpen liste, men navnelappene under markørene trenger plass
+      vis(omrade, { maxZoom: 15.5, paddingTopLeft: [40, 44], paddingBottomRight: [60, sist.current.bunn + 50] });
+      omLitt();
+    });
+    return () => {
+      avbryt();
+      clearTimeout(t);
+      kart.off('moveend', omLitt);
+      klyngeRef.current!.off('animationend', omLitt);
+    };
+  }, [bareInteresse]);
+
+  // Ny skjerm i stripa, eller tilbake fra en rute eller en liste: hele øya passes inn over den,
+  // om du ikke har flyttet kartet selv
+  const { oversikt } = props;
+  const varOversiktRef = useRef(oversikt);
+  useEffect(() => {
+    const for_ = varOversiktRef.current;
+    varOversiktRef.current = oversikt;
+    if (!oversikt || for_ === oversikt) return;
+    return narStripaErTegnet(() => {
+      if (!selvFlyttetRef.current) visOya(true);
+    });
+  }, [oversikt]);
+
+  // Der du er, når du ikke er på tur
+  const { pos } = props;
+  useEffect(() => {
+    posisjonRef.current?.remove();
+    posisjonRef.current = null;
+    if (!pos || folger || !paKartet(pos)) return;
+    posisjonRef.current = L.circleMarker(pos, {
+      radius: 8,
+      color: PERGAMENT,
+      weight: 3,
+      fillColor: '#2f4a7d',
+      fillOpacity: 1,
+      interactive: false,
+    }).addTo(kartRef.current!);
+  }, [pos, folger === null]);
 
   // Målet får en hake når man er fremme, uten å tegne stedene på nytt (så åpne kort blir stående)
   const { besokt } = props;
@@ -365,7 +493,7 @@ export default function Kart(props: Props) {
     return narStripaErTegnet(() => {
       const { folger } = sist.current;
       // Starter turen nå, vises ruten uten bevegelse: ellers går den i veien for zoomingen inn til deg
-      if (!folger?.pos) vis(linje.getBounds(), !folger);
+      if (!folger?.pos) vis(linje.getBounds(), folger ? { animate: false } : {});
     });
   }, [rute, underveis, start]);
 
@@ -384,6 +512,11 @@ export default function Kart(props: Props) {
     if (!fokus) return;
     const t = setTimeout(() => {
       const kart = kartRef.current!;
+      // Valgt fra lista, men skjult i en klynge: zoom inn til det står for seg selv
+      const markor = props.fokusId ? stedsmarkorerRef.current.get(props.fokusId) : undefined;
+      if (markor && klyngeRef.current!.getVisibleParent(markor) instanceof L.MarkerCluster) {
+        return klyngeRef.current!.zoomToShowLayer(markor);
+      }
       const topp = Math.max(20, Math.min(110, kart.getSize().y - bunn - 90));
       kart.panInside(fokus, { paddingTopLeft: [30, topp], paddingBottomRight: [30, bunn + 30] });
     }, 120);
@@ -407,12 +540,10 @@ export default function Kart(props: Props) {
     // Uten posisjon viser vi ingen prikk; ruten blir stående i bildet
     if (!folger.pos) return;
     if (!folgerRef.current) {
-      posisjonRef.current?.remove();
       folgerRef.current = L.marker(folger.pos, {
         icon: L.divIcon({ className: 'meg-ikon', html: '<span></span>', iconSize: [34, 34] }),
         zIndexOffset: 1000,
       }).addTo(kart);
-      autoRef.current = Date.now();
       if (paKartet(folger.pos)) kart.setView(folger.pos, 17);
     } else {
       folgerRef.current.setLatLng(folger.pos);
@@ -428,29 +559,18 @@ export default function Kart(props: Props) {
     }
   }, [folger]);
 
-  const visMinPosisjon = () => {
+  const visMinPosisjon = async () => {
     if (sist.current.folger) return folgMeg();
-    const kart = kartRef.current;
-    if (!kart || !navigator.geolocation) return setMelding('Nettleseren din kan ikke vise posisjon.');
     setMelding('Finner posisjonen din …');
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        const pos: LatLng = [coords.latitude, coords.longitude];
-        posisjonRef.current?.remove();
-        if (!paKartet(pos)) return setMelding('Du er ikke på Veierland nå, så du vises ikke på kartet.');
-        setMelding('');
-        posisjonRef.current = L.circleMarker(pos, {
-          radius: 8,
-          color: PERGAMENT,
-          weight: 3,
-          fillColor: '#2f4a7d',
-          fillOpacity: 1,
-        }).addTo(kart);
-        kart.setView(pos, 16);
-      },
-      (feil) => setMelding(posisjonsfeil(feil)),
-      { enableHighAccuracy: true, timeout: 10000 },
-    );
+    try {
+      const her = await sist.current.finnPos();
+      if (!paKartet(her)) return setMelding('Du er ikke på Veierland nå, så du vises ikke på kartet.');
+      setMelding('');
+      selvFlyttetRef.current = true; // kartet blir der du er
+      kartRef.current?.setView(her, 16);
+    } catch (feil) {
+      setMelding((feil as Error).message);
+    }
   };
 
   return (
@@ -558,6 +678,31 @@ function tegnInn(linje: L.Polyline) {
   linje.once('remove', ferdig);
 }
 
+
+/** Sett navnelappene på markørene som står for seg selv, der de får plass */
+function settNavnelapper(kart: L.Map, bunn: number) {
+  const el = kart.getContainer();
+  const boks = (e: Element): Boks => {
+    const r = e.getBoundingClientRect();
+    return { x1: r.left, y1: r.top, x2: r.right, y2: r.bottom };
+  };
+  const synlig = (e: Element) => getComputedStyle(e).display !== 'none' && Number(getComputedStyle(e).opacity) > 0.3;
+  // Er et sted oppkalt etter grenda, holder det med ett navn
+  const navn = new Set([...el.querySelectorAll('.navnelapp')].map((l) => l.textContent));
+  for (const g of el.querySelectorAll('.kartnavn-grend')) g.classList.toggle('dobbel', navn.has(g.textContent));
+  const hindre = [
+    ...el.querySelectorAll('.klynge-ikon, .sted-ikon.kai, .kartnavn-grend'),
+    ...document.querySelectorAll('.kartusj, .posisjon-knapp, .kartlag-knapp, .leaflet-control-scale, .leaflet-control-attribution'),
+  ].filter(synlig).map(boks);
+  const lapper = [...el.querySelectorAll<HTMLElement>('.navnelapp')];
+  const punkter = lapper.map((l) => {
+    const m = boks(l.parentElement!);
+    return { x: (m.x1 + m.x2) / 2, y: (m.y1 + m.y2) / 2, r: (m.x2 - m.x1) / 2, b: l.offsetWidth, h: l.offsetHeight };
+  });
+  const { x, y } = kart.getSize();
+  const sider = plasserLapper(punkter, hindre, { x1: 12, y1: 12, x2: x - 12, y2: y - bunn - 6 });
+  lapper.forEach((l, i) => (l.dataset.side = sider[i] ?? ''));
+}
 
 /** Kjør når stripa nederst har fått den nye høyden sin: to bilder etter at React har tegnet den */
 function narStripaErTegnet(gjor: () => void): () => void {
