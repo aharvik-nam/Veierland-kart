@@ -23,6 +23,7 @@
 #   OMRISS=1 ...                                bare omrisset: papir, hav, kyst, bekker, brygger, veier og stier,
 #                                               uten åser, skog, åker, myr og hus (under sol og vind i appen)
 import base64, json, math, os, random, sys
+from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage as ndi
@@ -777,16 +778,19 @@ if FIN:
 
 dr.til('grunn')
 # ---------- Kystlinja: kraftig strek og en tynn følgelinje ute i sjøen ----------
+def hel_ring(c):
+    """Nabolandet går ut av kartet, og da er kystlinja åpen. Lukkes den, blir det en rett strek tvers over landet."""
+    return bool((c[0] == c[-1]).all())
 glatt = ndi.gaussian_filter(land.astype(float), 2.5)
 for c in measure.find_contours(glatt, 0.5):
     if len(c) < 20:
         continue
-    dr.strek([(p[1], p[0]) for p in c[::2]], (*BLEKK, 255), 4.5, lukket=True, ujevn=0.8)
+    dr.strek([(p[1], p[0]) for p in c[::2]], (*BLEKK, 255), 4.5, lukket=hel_ring(c), ujevn=0.8)
 avstand_ut = ndi.gaussian_filter(ndi.distance_transform_edt(~land), 2)
 for c in measure.find_contours(avstand_ut, 9):
     if len(c) < 30:
         continue
-    dr.strek([(p[1], p[0]) for p in c[::2]], (*SEPIA, 150), 1.2, lukket=True, ujevn=1.0)
+    dr.strek([(p[1], p[0]) for p in c[::2]], (*SEPIA, 150), 1.2, lukket=hel_ring(c), ujevn=1.0)
 dr.til('grunn' if OMRISS else 'hus')
 if FIN:
     # ---------- Brygger: trebrygger med planker, der Kartverket har dem ----------
@@ -971,10 +975,11 @@ if FLISER:
             lerret.paste(bilde_z, (round(ox - tx0 * 256), round(oy - ty0 * 256)))
             for tx in range(tx0, tx1):
                 os.makedirs(f'{UT}{endelse}/{z}/{tx}', exist_ok=True)
-                for ty in range(ty0, ty1):
+                def lagre(ty):
                     bit = lerret.crop(((tx - tx0) * 256, (ty - ty0) * 256, (tx - tx0 + 1) * 256, (ty - ty0 + 1) * 256))
                     bit.save(f'{UT}{endelse}/{z}/{tx}/{ty}.webp', quality=80, method=6)
-                    antall_ += 1
+                with ThreadPoolExecutor() as ex:  # å pakke bildene tar lengst tid, så bruk alle kjernene
+                    antall_ += len(list(ex.map(lagre, range(ty0, ty1))))
             print('zoom', z, tx0, ty0, tx1 - 1, ty1 - 1)
     print('ferdig', antall_, 'kartbiter')
     sys.exit(0)
