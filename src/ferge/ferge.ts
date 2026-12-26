@@ -16,7 +16,7 @@ export const KAINAVN: Record<Kai, string> = {
 const KAISTEDER: Record<Oykai, Sted> = {
   vestgarden: {
     id: 'vestgarden', navn: 'Vestgården fergeleie', interesse: 'ferge', lat: 59.1650133, lng: 10.3434834,
-    beskrivelse: 'Fergekaien nord på øya. Her er det leskur og sykler til gratis utlån.',
+    beskrivelse: 'Fergekaien nord på øya. Her er det leskur.',
   },
   tangen: {
     id: 'tangen', navn: 'Tangen fergekai', interesse: 'ferge', lat: 59.1535242, lng: 10.3380491,
