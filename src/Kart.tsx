@@ -254,11 +254,13 @@ export default function Kart(props: Props) {
       zoomToBoundsOnClick: false,
       iconCreateFunction: lagKlyngeIkon,
     }).addTo(kart);
-    // Trykk på en klynge zoomer inn over arket; er man helt inne, spres stedene ut
+    // Trykk på en klynge zoomer inn over arket. Er man helt inne, eller ligger stedene på samme punkt
+    // (badeplassen og teltplassen på Kjølholmen), spres de ut
     klyngeRef.current.on('clusterclick', (e: L.LeafletEvent) => {
       const klynge = (e as L.LeafletEvent & { layer: L.MarkerCluster }).layer;
-      if (kart.getZoom() >= kart.getMaxZoom() - 0.01) klynge.spiderfy();
-      else kart.fitBounds(klynge.getBounds(), { ...kant(), maxZoom: kart.getMaxZoom() });
+      const omrade = klynge.getBounds();
+      if (kart.getZoom() >= kart.getMaxZoom() - 0.01 || omrade.getNorthEast().equals(omrade.getSouthWest())) klynge.spiderfy();
+      else kart.fitBounds(omrade, { ...kant(), maxZoom: kart.getMaxZoom() });
     });
 
     // Flytter eller zoomer man kartet selv på tur, slutter det å følge
@@ -286,13 +288,25 @@ export default function Kart(props: Props) {
       ).round();
       if (flytt.x || flytt.y) kart.panBy(flytt);
     });
-    // Lengst ut ser man hele øya, og litt til
+    // Lengst ut ser man hele øya, og litt til. Grensen må være et helt tall: med 12,5 tegner
+    // leaflet.markercluster ikke stedene som ligger for seg selv, og badeplassene ble borte
+    let helOyaZoom = 12;
     const settMinZoom = () => {
       kart.setMinZoom(12);
-      kart.setMinZoom(Math.max(12, kart.getBoundsZoom(VEIERLAND, false, L.point(20, 142)) - 0.5));
+      helOyaZoom = Math.max(12.5, kart.getBoundsZoom(VEIERLAND, false, L.point(20, 142)));
+      kart.setMinZoom(Math.floor(helOyaZoom - 0.5));
     };
     settMinZoom();
-    kart.on('resize', settMinZoom);
+    // Klyngene er bygd fra den minste zoomen, så de bygges på nytt når den endres
+    kart.on('resize', () => {
+      const forrige = kart.getMinZoom();
+      settMinZoom();
+      if (kart.getMinZoom() === forrige) return;
+      const klynge = klyngeRef.current!;
+      const markorer = klynge.getLayers() as L.Marker[];
+      klynge.clearLayers();
+      klynge.addLayers(markorer);
+    });
     // Fortellingene vises først når man har zoomet inn, så kartet ikke blir fullt
     const zoomKlasse = () => kart.getContainer().classList.toggle('langt-ute', kart.getZoom() < 14.5);
     kart.on('zoomend', zoomKlasse);
@@ -309,7 +323,7 @@ export default function Kart(props: Props) {
       if (sist.current.rute || sist.current.folger) return;
       visOya(false);
       // På en mobil er dette zoomen for hele øya, også når velkomsten dekker mer av skjermen
-      oversiktZoomRef.current = Math.max(kart.getZoom(), kart.getMinZoom() + 0.5);
+      oversiktZoomRef.current = Math.max(kart.getZoom(), helOyaZoom);
       tittel();
     });
     // Trykk på kartet utenfor markørene lukker kortet nederst
