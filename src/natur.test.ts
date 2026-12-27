@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import data from './data/arter.json';
-import { naaOgSenere, prikkerTil, statusTekst, tidTekst, utvalg, ventetid, type Art, type Artsdata } from './natur';
+import snl from './data/snl.json';
+import { forfattere, harKort, naaOgSenere, prikkerTil, statusTekst, tidTekst, utvalg, ventetid, type Art, type Artsdata } from './natur';
 
 const { arter } = data as unknown as Artsdata;
 
@@ -63,6 +64,30 @@ describe('prikkerTil', () => {
   });
   it('viser bare den ene prikken man har trykket på', () => {
     expect(prikkerTil({ vis: 'alle', gruppe: 'planter', her: [59.16, 10.35] }, liste)).toMatchObject({ valgt: true, prikker: [{ antall: 1 }] });
+  });
+});
+
+describe('sitatene fra Store norske leksikon', () => {
+  it('er korte, og om planter som er funnet på øya', () => {
+    const planter = new Set(arter.filter((a) => a.gruppe === 'planter').map((a) => a.latin));
+    for (const [latin, { sitat, url }] of Object.entries(snl.arter)) {
+      expect(planter, latin).toContain(latin);
+      // Leksikonet lar oss sitere utdrag, ikke gjengi artikler
+      expect(sitat.length, latin).toBeLessThanOrEqual(260);
+      expect(sitat, latin).toMatch(/^[A-ZÆØÅ]/);
+      expect(url).toMatch(/^https:\/\/snl\.no\//);
+    }
+  });
+  it('gir en plante eget kort, i plantenes farge på kartet', () => {
+    const a: Art = { navn: 'alm', latin: 'Ulmus glabra', gruppe: 'planter', antall: 1, siste: 2020, steder: [[59.15, 10.35]] };
+    expect(harKort(a)).toBe(false);
+    expect(harKort({ ...a, snl: { sitat: 'Alm er eit tre.', url: 'https://snl.no/alm' } })).toBe(true);
+    expect(prikkerTil({ vis: 'art', latin: a.latin }, [a]).farge).toBe(prikkerTil({ vis: 'gruppe', gruppe: 'planter' }, [a]).farge);
+  });
+  it('navngir forfatterne', () => {
+    expect(forfattere(['A'])).toBe('A');
+    expect(forfattere(['A', 'B', 'C'])).toBe('A, B og C');
+    expect(forfattere(['A', 'B', 'C', 'D'])).toBe('A m.fl.');
   });
 });
 

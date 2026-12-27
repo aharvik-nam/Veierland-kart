@@ -1,6 +1,7 @@
 // Naturen på Veierland: artene som er funnet på øya (src/data/arter.json, hentet med
-// scripts/hent-arter.mjs), og et håndplukket utvalg med tekst og tiden de er lettest å se
-// (src/data/utvalg.json).
+// scripts/hent-arter.mjs), et håndplukket utvalg med tekst og tiden de er lettest å se
+// (src/data/utvalg.json), og korte sitater om plantene fra Store norske leksikon (src/data/snl.json,
+// hentet med scripts/hent-snl.mjs).
 import { useEffect, useState } from 'react';
 import type { IkonId } from './ikoner';
 import type { LatLng } from './veinett';
@@ -34,7 +35,12 @@ export type Art = {
   skjermet?: boolean;
   /** Omtrent hvor den er funnet, avrundet til rundt hundre meter */
   steder?: LatLng[];
+  /** Hva Store norske leksikon sier om den */
+  snl?: Leksikonsitat;
 };
+
+/** Et ordrett utdrag, artikkelen det er fra, og hvem som har skrevet den når det er oppgitt */
+export type Leksikonsitat = { sitat: string; av?: string[]; url: string };
 
 export type Artsbilde = { fil: string; kreditt: string; kilde: string };
 
@@ -50,6 +56,8 @@ export type UtvalgtArt = {
 };
 export const utvalg = utvalgData as UtvalgtArt[];
 export const utvalgtArt = (latin: string): UtvalgtArt | undefined => utvalg.find((a) => a.latin === latin);
+/** Arter vi kan si noe om, har sitt eget kort */
+export const harKort = (a: Art) => Boolean(a.snl || utvalgtArt(a.latin));
 
 /** Skjermene om natur i stripa: en gruppe, én art, eller alle funnene (på øya eller i én prikk) */
 export type Naturskjerm =
@@ -59,7 +67,7 @@ export type Naturskjerm =
 
 export const erNaturskjerm = (s: { vis: string }): s is Naturskjerm => s.vis === 'gruppe' || s.vis === 'art' || s.vis === 'alle';
 
-export type Artsdata = { hentet: string; funn: number; kilder: { tittel: string; doi: string; funn: number }[]; arter: Art[] };
+export type Artsdata = { hentet: string; snlHentet: string; funn: number; kilder: { tittel: string; doi: string; funn: number }[]; arter: Art[] };
 
 let hentet: Artsdata | null = null;
 /** Alle artene, hentet første gang man ser på naturen */
@@ -68,9 +76,11 @@ export function brukArter(trengs: boolean): Artsdata | null {
   useEffect(() => {
     if (!trengs || data) return;
     let borte = false;
-    import('./data/arter.json').then(
-      (m) => {
-        hentet = m.default as unknown as Artsdata;
+    Promise.all([import('./data/arter.json'), import('./data/snl.json')]).then(
+      ([arter, snl]) => {
+        const sitater = snl.default.arter as Record<string, Leksikonsitat>;
+        const data = arter.default as unknown as Artsdata;
+        hentet = { ...data, snlHentet: snl.default.hentet, arter: data.arter.map((a) => ({ ...a, snl: sitater[a.latin] })) };
         if (!borte) setData(hentet);
       },
       () => {}, // uten nett: utvalget virker likevel
@@ -124,12 +134,16 @@ export function statusTekst(a: Art): string | null {
   return t ? `${t[0].toUpperCase()}${t.slice(1)} i Norge` : null;
 }
 
+/** «Unni Vik», «Kari Vetlesen og Finn Ervik» eller «Per Sunding m.fl.» */
+export const forfattere = (av: string[]) =>
+  av.length > 3 ? `${av[0]} m.fl.` : av.length > 1 ? `${av.slice(0, -1).join(', ')} og ${av[av.length - 1]}` : av[0];
+
 export const sammeSted = (a: LatLng, b: LatLng) => a[0] === b[0] && a[1] === b[1];
 
 export type Naturprikker = { farge: string; prikker: { pos: LatLng; antall: number }[]; valgt: boolean };
 /** Prikkene i kartet til en naturskjerm: der artene er funnet, med antall arter i hver */
 export function prikkerTil(s: Naturskjerm, arter: Art[]): Naturprikker {
-  const gruppe = s.vis === 'art' ? (utvalgtArt(s.latin)?.gruppe ?? 'fugler') : s.gruppe;
+  const gruppe = s.vis === 'art' ? ((utvalgtArt(s.latin) ?? arter.find((a) => a.latin === s.latin))?.gruppe ?? 'fugler') : s.gruppe;
   const her = s.vis === 'alle' ? s.her : undefined;
   const antall = new Map<string, { pos: LatLng; antall: number }>();
   for (const a of arter) {

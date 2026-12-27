@@ -61,6 +61,7 @@ npm run build    # lager ferdig versjon i dist/
 | `src/data/utvalg.json` | **Artene med egen tekst**, og månedene de er lettest å se. Legg til nye her |
 | `public/arter/`, `verktoy/arter/lag_bilder.py` | Bildene av artene, og skriptet som lager dem av gamle plansjer |
 | `src/data/arter.json` | Alle artene som er funnet på øya. Lages av skriptet under |
+| `src/data/snl.json` | Korte sitater om plantene fra Store norske leksikon. Lages av `scripts/hent-snl.mjs` |
 | `scripts/hent-arter.mjs` | Henter artsfunnene på nytt fra GBIF, og navn og rødliste fra Artsdatabanken |
 | `src/hoydekurver.ts`, `public/hoydekurver.json` | Høydekurvene. Lages av høydemodellen med `verktoy/hoydekurver/lag_hoydekurver.py` |
 | `src/lerretlag.ts` | Kartlag appen tegner selv (havet og høydekurvene) |
@@ -94,5 +95,7 @@ For bilder fra andre, ta med lisens og hvor det er hentet fra, f.eks. `"lisens":
 ## Artene
 
 Funnene kommer fra [GBIF](https://www.gbif.org/), mest fra Artsobservasjoner og museene. Bare funn med CC BY 4.0 eller friere lisens er med, og kildene står nederst i lista «Alle …» i appen. Skriptet runder stedene av til omtrent hundre meter, tar bort funn i hager og ved husadresser, og lagrer ikke hvem som gjorde funnet. Rødlistede arter, krypdyr, amfibier, flaggermus, ugler, rovfugl og orkideer får aldri sted.
+
+Plantene har et kort sitat fra [Store norske leksikon](https://snl.no/), med forfatter og lenke. De fleste artiklene har [begrenset gjenbruk](https://meta.snl.no/begrenset_gjenbruk): da er det lov å sitere et utdrag og lenke, men ikke å gjengi artikkelen. Skriptet tar derfor bare et par setninger, og bare fra artikler om selve arten. Kjør det på nytt etter `scripts/hent-arter.mjs`.
 
 Bildene er utsnitt av C. A. M. Lindmans plansjer i «Bilder ur Nordens Flora» (1917–1926), som er fri til bruk. Arter uten bilde får ikonet til gruppen sin.

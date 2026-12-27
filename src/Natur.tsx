@@ -8,6 +8,8 @@ import {
   MANEDER,
   artsgruppe,
   artsgrupper,
+  forfattere,
+  harKort,
   naaOgSenere,
   sammeSted,
   statusTekst,
@@ -16,6 +18,7 @@ import {
   type Art,
   type Artsdata,
   type ArtsgruppeId,
+  type Leksikonsitat,
   type Naturskjerm,
   type UtvalgtArt,
 } from './natur';
@@ -53,12 +56,12 @@ type Props = {
 export default function Natur(p: Props) {
   const { skjerm } = p;
   if (skjerm.vis === 'gruppe') return <Gruppe key={skjerm.gruppe} {...p} gruppe={skjerm.gruppe} />;
-  if (skjerm.vis === 'art') return <Artskort key={skjerm.latin} {...p} art={utvalgtArt(skjerm.latin)!} />;
+  if (skjerm.vis === 'art') return <Artskort key={skjerm.latin} {...p} latin={skjerm.latin} />;
   return <Alle key={`${skjerm.gruppe}${skjerm.her ?? ''}`} {...p} gruppe={skjerm.gruppe} her={skjerm.her} />;
 }
 
 /** Bildet av arten, eller gruppens ikon til vi har et bilde */
-function Bilde({ art, stort = false }: { art: UtvalgtArt; stort?: boolean }) {
+function Bilde({ art, stort = false }: { art: Pick<UtvalgtArt, 'gruppe' | 'bilde'>; stort?: boolean }) {
   const g = artsgruppe(art.gruppe);
   return (
     <span className={stort ? 'art-bilde stort' : 'art-bilde'} style={{ color: g.farge }}>
@@ -110,27 +113,36 @@ function Gruppe({ gruppe, apne, tilbake, mnd, data }: Props & { gruppe: Artsgrup
 
 const Soppvarsel = () => <p className="arter-merknad">Appen er ikke en soppbok. Spis aldri en sopp du ikke er helt sikker på.</p>;
 
-function Artskort({ art, tilbake, mnd, data }: Props & { art: UtvalgtArt }) {
-  const funn = data?.arter.find((a) => a.latin === art.latin);
+function Artskort({ latin, tilbake, mnd, data }: Props & { latin: string }) {
+  const utvalgt = utvalgtArt(latin);
+  const funn = data?.arter.find((a) => a.latin === latin);
+  const art = utvalgt ?? funn;
+  if (!art) return null;
   const status = funn && statusTekst(funn);
+  const bilde = utvalgt?.bilde;
   return (
     <div className="meny artskort">
-      <Topp tittel={stor(art.navn)} tilbake={tilbake}>
-        <small lang="la">{art.latin}</small>
+      <Topp tittel={stor(art.navn ?? latin)} tilbake={tilbake}>
+        <small lang="la">{latin}</small>
       </Topp>
-      <div className="art-tekst">
-        <Bilde art={art} stort />
-        <p>
-          <strong>{art.kjennetegn}.</strong> {art.tekst}
-        </p>
-      </div>
-      <div className="aret" role="img" aria-label={`Lettest å se: ${tidTekst(art.tid)}`}>
-        {MANEDER.map((m, i) => (
-          <span key={m} className={[art.tid.includes(i + 1) && 'tid', i + 1 === mnd && 'naa'].filter(Boolean).join(' ')}>
-            {m[0].toUpperCase()}
-          </span>
-        ))}
-      </div>
+      {utvalgt && (
+        <>
+          <div className="art-tekst">
+            <Bilde art={utvalgt} stort />
+            <p>
+              <strong>{utvalgt.kjennetegn}.</strong> {utvalgt.tekst}
+            </p>
+          </div>
+          <div className="aret" role="img" aria-label={`Lettest å se: ${tidTekst(utvalgt.tid)}`}>
+            {MANEDER.map((m, i) => (
+              <span key={m} className={[utvalgt.tid.includes(i + 1) && 'tid', i + 1 === mnd && 'naa'].filter(Boolean).join(' ')}>
+                {m[0].toUpperCase()}
+              </span>
+            ))}
+          </div>
+        </>
+      )}
+      {funn?.snl && <Sitat {...funn.snl} />}
       {art.gruppe === 'sopp' && <Soppvarsel />}
       {funn && (
         <p className="meny-siste">
@@ -143,10 +155,10 @@ function Artskort({ art, tilbake, mnd, data }: Props & { art: UtvalgtArt }) {
         </p>
       )}
       <p className="kreditt">
-        {art.bilde && (
+        {bilde && (
           <>
-            <a href={art.bilde.kilde} target="_blank" rel="noreferrer">
-              {art.bilde.kreditt}
+            <a href={bilde.kilde} target="_blank" rel="noreferrer">
+              {bilde.kreditt}
             </a>
             {' · '}
           </>
@@ -156,6 +168,18 @@ function Artskort({ art, tilbake, mnd, data }: Props & { art: UtvalgtArt }) {
     </div>
   );
 }
+
+const Sitat = ({ sitat, av, url }: Leksikonsitat) => (
+  <figure className="sitat">
+    <blockquote cite={url}>«{sitat}»</blockquote>
+    <figcaption>
+      {av && `${forfattere(av)} i `}
+      <a href={url} target="_blank" rel="noreferrer">
+        Store norske leksikon
+      </a>
+    </figcaption>
+  </figure>
+);
 
 function stedTekst(a: Art): string {
   if (a.steder) return a.steder.length === 1 ? 'Prikken viser omtrent hvor.' : 'Prikkene viser omtrent hvor.';
@@ -205,7 +229,7 @@ function Alle({ gruppe, her, apne, tilbake, data }: Props & { gruppe: Artsgruppe
             );
             return (
               <li key={a.latin}>
-                {utvalgtArt(a.latin) ? <button onClick={() => apne({ vis: 'art', latin: a.latin })}>{innhold}</button> : <div>{innhold}</div>}
+                {harKort(a) ? <button onClick={() => apne({ vis: 'art', latin: a.latin })}>{innhold}</button> : <div>{innhold}</div>}
               </li>
             );
           })}
@@ -215,6 +239,7 @@ function Alle({ gruppe, her, apne, tilbake, data }: Props & { gruppe: Artsgruppe
             <summary>Hvor funnene kommer fra</summary>
             <p>
               <Kreditt />. Navnene og rødlista er fra Artsdatabanken. Hentet {new Date(data.hentet).toLocaleDateString('nb-NO', { dateStyle: 'long' })}.
+              {gruppe === 'planter' && ` Sitatene om plantene er fra Store norske leksikon, hentet ${new Date(data.snlHentet).toLocaleDateString('nb-NO', { dateStyle: 'long' })}.`}
             </p>
             <ul>
               {data.kilder.map((k) => (

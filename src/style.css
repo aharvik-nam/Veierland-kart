@@ -332,6 +332,11 @@ button { font: inherit; color: inherit; }
 .art-tekst { display: flex; align-items: center; gap: 15px; }
 .art-tekst p { margin: 0; line-height: 1.35; }
 /* Året: månedene arten er lettest å se er strøket med blekk, og måneden nå er i sinober */
+/* Sitatet fra Store norske leksikon, med en strek i margen som i en gammel bok */
+.sitat { margin: 0; padding-left: 13px; border-left: 2px solid var(--strek); }
+.sitat blockquote { margin: 0; line-height: 1.35; }
+.sitat figcaption { margin-top: 3px; font-size: 0.95rem; font-style: italic; color: var(--sepia); }
+.sitat a { display: inline-block; padding: 4px 0; color: inherit; text-underline-offset: 3px; }
 .aret { display: flex; gap: 3px; }
 .aret span { flex: 1; padding-top: 4px; border-top: 3px solid var(--strek); text-align: center; font-size: 0.92rem; line-height: 1; color: var(--sepia); }
 .aret .tid { border-top-color: var(--blekk); font-weight: 700; color: var(--blekk); }
