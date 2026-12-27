@@ -49,7 +49,7 @@ const bakke = (g: Terreng, r: number, k: number) =>
 /** Over 2,5 m mellom bakke og overflate: man står i skogen eller under tak */
 const underTak = (g: Terreng, r: number, k: number) => overflate(g, r, k) - bakke(g, r, k) > 2.5;
 /** Sjøen har ingen høyde i modellen */
-export const erSjo = (g: Terreng, r: number, k: number) => bakke(g, r, k) <= 0.3;
+const erSjo = (g: Terreng, r: number, k: number) => bakke(g, r, k) <= 0.3;
 
 /** Største vinkel opp mot overflaten i en retning, sett fra øyehøyde der man står */
 export function horisont(g: Terreng, r: number, k: number, retning: number, maksM: number, bareBakke = false): number {
@@ -57,15 +57,14 @@ export function horisont(g: Terreng, r: number, k: number, retning: number, maks
   const v = (retning * Math.PI) / 180;
   const dk = Math.sin(v);
   const dr = -Math.cos(v);
-  let best = -90;
+  let brattest = -Infinity;
   const steg = Math.floor(maksM / g.ruteM);
   for (let s = 1; s <= steg; s++) {
     const h = (bareBakke ? bakke : overflate)(g, Math.round(r + dr * s), Math.round(k + dk * s));
     if (h <= 0) continue;
-    const vinkel = (Math.atan2(h - h0, s * g.ruteM) * 180) / Math.PI;
-    if (vinkel > best) best = vinkel;
+    brattest = Math.max(brattest, (h - h0) / (s * g.ruteM));
   }
-  return best;
+  return (Math.atan(brattest) * 180) / Math.PI;
 }
 
 /**
@@ -87,18 +86,17 @@ export function solfelt(g: Terreng, asimut: number, hoyde: number): Int8Array {
 }
 
 /**
- * Le for vinden fra en retning: 0 helt åpent, 1 godt i le. Rundt 8° opp mot noe
- * på vindsiden innen 300 m gir god le; i skogen er man i le.
+ * Le for vinden i hver rute, 0 helt åpent til 1 i fullt le: hvor bratt det er opp mot det som
+ * ligger på vindsiden innen 300 m, der 1° er åpent og 7° godt i le.
+ *  - På land teller bare åser og knauser. Skogen tar av for vinden nesten overalt på øya, og ville
+ *    gjort hele øya lun.
+ *  - På vannet teller også skogen langs land, for den gir ly et stykke utover.
  */
-/** Le for hver rute på land, 0 åpent til 1 i fullt le. Uten skog: bare le bak åser og knauser. */
-export function lefelt(g: Terreng, vindFra: number, medSkog = true): Float32Array {
+export function lefelt(g: Terreng, vindFra: number): Float32Array {
   const ut = new Float32Array(g.kol * g.rader);
   for (let r = 0; r < g.rader; r++) {
     for (let k = 0; k < g.kol; k++) {
-      if (erSjo(g, r, k)) continue;
-      ut[r * g.kol + k] = medSkog
-        ? underTak(g, r, k) ? 1 : Math.min(1, Math.max(0, horisont(g, r, k, vindFra, 300) / 8))
-        : Math.min(1, Math.max(0, (horisont(g, r, k, vindFra, 300, true) - 1) / 6));
+      ut[r * g.kol + k] = Math.min(1, Math.max(0, (horisont(g, r, k, vindFra, 300, !erSjo(g, r, k)) - 1) / 6));
     }
   }
   return ut;

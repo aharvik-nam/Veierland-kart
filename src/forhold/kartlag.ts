@@ -2,7 +2,7 @@
 //  - Sol: skygge er en kjølig blågrå vannfarge med lett indigoskravur, sol på åpen mark en varm gyllen tone.
 //  - Vind: korte, bølgende vindstreker driver over kartet i vindretningen og stilner i le.
 import L from 'leaflet';
-import { erSjo, lefelt, rute, solfelt, type Terreng } from './terreng';
+import { lefelt, rute, solfelt, type Terreng } from './terreng';
 import { solposisjon } from './sol';
 
 const BLEKK = 'rgba(42, 31, 22, ';
@@ -254,6 +254,8 @@ export class Sollag extends Forholdslag {
   }
 }
 
+/** Alder, levetid og fart for strekene regnes i sekstidels sekunder */
+const BILDETID = 1000 / 60;
 type Vindstrek = { x: number; y: number; alder: number; levetid: number; lengde: number; fase: number };
 
 export class Vindlag extends Forholdslag {
@@ -267,9 +269,7 @@ export class Vindlag extends Forholdslag {
   settVind(vindFra: number, ms: number) {
     this.vindFra = vindFra;
     this.fart = ms;
-    // Le bak åser og knauser. Skogen tar av for vinden nesten overalt på øya, og ville gjort
-    // hele øya lun; strekene blåser over tretoppene og stilner bak åsene.
-    const le = lefelt(this.terreng, vindFra, false);
+    const le = lefelt(this.terreng, vindFra);
     this.le = le;
     // Lune steder som varm vannfarge under strekene
     this.mal([maske(this.terreng, (i) => le[i], LETONE), 0.4]);
@@ -309,8 +309,12 @@ export class Vindlag extends Forholdslag {
 
   private start() {
     if (this.stille || this.bilde || !this.kart) return;
-    const steg = () => {
-      this.flytt();
+    let forrige = 0;
+    const steg = (naa: number) => {
+      // Farten følger klokka, ikke skjermen: noen telefoner viser 120 bilder i sekundet, andre 60
+      const tid = forrige ? Math.min(100, naa - forrige) / BILDETID : 1;
+      forrige = naa;
+      this.flytt(tid);
       this.tegn();
       this.bilde = requestAnimationFrame(steg);
     };
@@ -349,7 +353,7 @@ export class Vindlag extends Forholdslag {
     const g = this.terreng;
     const p = this.kart!.containerPointToLatLng([x - this.luft.x, y - this.luft.y]);
     const r = rute(g, p.lat, p.lng);
-    if (!r || erSjo(g, r.r, r.k) || !this.le) return 1;
+    if (!r || !this.le) return 1;
     const le = this.le[r.r * g.kol + r.k];
     return Math.max(0, 1 - le / 0.6);
   }
@@ -371,21 +375,22 @@ export class Vindlag extends Forholdslag {
     return Math.round(Math.min(260, flate / 3200) * (1 + 2 * LUFT) ** 2 * Math.min(1, 0.25 + this.fart / 8));
   }
 
-  private flytt() {
+  /** Flytter strekene så langt de driver på denne tiden, i sekstidels sekunder */
+  private flytt(tid: number) {
     if (!this.kart) return;
     const { str } = this;
     const antall = this.antall();
     while (this.streker.length < antall) this.streker.push(this.nyStrek(-Math.random() * 60));
     this.streker.length = antall;
     const mot = ((this.vindFra + 180) * Math.PI) / 180;
-    const fart = 0.25 + this.fart * 0.09;
+    const fart = (0.25 + this.fart * 0.09) * tid;
     const dx = Math.sin(mot) * fart;
     const dy = -Math.cos(mot) * fart;
     for (let i = 0; i < this.streker.length; i++) {
       const s = this.streker[i];
       s.x += dx;
       s.y += dy;
-      s.alder++;
+      s.alder += tid;
       if (s.alder > s.levetid || s.x < -40 || s.y < -40 || s.x > str.x + 40 || s.y > str.y + 40) this.streker[i] = this.nyStrek(0);
     }
   }

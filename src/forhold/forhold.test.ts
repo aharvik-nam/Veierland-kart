@@ -21,15 +21,16 @@ describe('solposisjon', () => {
   });
 });
 
-/** Liten modell: flat bakke på 5 m med en 40 m høy vegg i kolonne 10 */
-function vegg() {
+/** Liten modell: flat bakke på 5 m (eller sjø) med en 40 m høy vegg av skog (eller fjell) i kolonne 10 */
+function vegg({ fjell = false, sjo = false } = {}) {
   const ramme = { minLng: 0, minLat: 0, maxLng: 1, maxLat: 1, kol: 20, rader: 5, ruteM: 15 };
   const buf = new ArrayBuffer(ramme.kol * ramme.rader * 4);
   const o = new Uint16Array(buf, 0, 100);
   const b = new Uint16Array(buf, 200, 100);
   for (let i = 0; i < 100; i++) {
-    b[i] = 50;
-    o[i] = i % 20 === 10 ? 400 : 50;
+    const mur = i % 20 === 10;
+    b[i] = mur ? (fjell ? 400 : 50) : sjo ? 0 : 50;
+    o[i] = mur ? 400 : b[i];
   }
   return lagTerreng(buf, ramme);
 }
@@ -49,7 +50,13 @@ describe('terreng', () => {
     expect(solfelt(vegg(), 90, 10)[2 * 20 + 10]).toBe(2);
   });
   it('gir le bak veggen for vind fra øst, men ikke på den andre siden', () => {
-    const le = lefelt(vegg(), 90);
+    const le = lefelt(vegg({ fjell: true }), 90);
+    expect(le[2 * 20 + 8]).toBe(1);
+    expect(le[2 * 20 + 14]).toBe(0);
+  });
+  it('gir ikke le av skog på land, men på vannet utenfor', () => {
+    expect(lefelt(vegg(), 90)[2 * 20 + 8]).toBe(0);
+    const le = lefelt(vegg({ sjo: true }), 90);
     expect(le[2 * 20 + 8]).toBe(1);
     expect(le[2 * 20 + 14]).toBe(0);
   });
