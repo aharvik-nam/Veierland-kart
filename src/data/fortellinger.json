@@ -70,7 +70,7 @@
   },
   {
     "navn": "Bygg-glova",
-    "tekst": "Her ble det dyrket bygg under krigen.",
+    "tekst": "Her ble det dyrket bygg under andre verdenskrig.",
     "lat": 59.146172,
     "lng": 10.364242
   },
@@ -466,5 +466,17 @@
     ],
     "lat": 59.15748,
     "lng": 10.35361
+  },
+  {
+    "navn": "Steingjerdet ved kirken",
+    "tekst": "Kirkegården har steingjerde på tre sider, og det er høyest her mot veien. Kirkegården ble tatt i bruk rundt 1907. Hvem som bygde gjerdet, har vi ikke funnet ut.\n\nDet er mange steingjerder på øya, ofte langs de gamle veiene. Steinen ble ryddet fra åkrene gjennom århundrene og brukt til gjerder rundt jordene og mellom gårdene. I Vestgårdskogen følger et steingjerde stien der kuene gikk ut på skogsbeite.\n\nPå Nøtterøy la svenske innvandrere opp kilometervis med steingjerder på 1800-tallet. Ved Tjøme kalles gjerder som svenskene bygde, «svenskegarder».",
+    "kilder": [
+      { "navn": "Færder kirkelige fellesråd, Gravplassmelding 2022–2042, s. 17", "url": "https://kirken.no/globalassets/fellesrad/farder/dokumenter/innkalling-fkf/2022.09.06/sak%2030-22%20gravplassmelding%20f%C3%A6rder%202022-2042.pdf" },
+      { "navn": "Færder kommunes kulturminneplan, s. 59 og 97–98", "url": "https://faerder.kommune.no/_f/p1/ic018912b-7e54-40f2-a014-0ae78b952616/kulturminneplan_131120.pdf" },
+      { "navn": "«Langs med vik og sunder»", "url": "https://www.notteroyhistorielag.no/langs-med-vik-og-sunder-glytter-huser-frem/" },
+      { "navn": "Kulturminner i Tjømeskjærgården, s. 28", "url": "https://faerder.kommune.no/_f/p1/i35e58682-a541-424c-a823-0de229241d7a/rapport-fra-registrering-av-kulturminner-i-tjome-skjargarden-2018-2020.pdf" }
+    ],
+    "lat": 59.16302,
+    "lng": 10.345656
   }
 ]
