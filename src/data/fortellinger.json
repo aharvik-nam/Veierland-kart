@@ -478,5 +478,12 @@
     ],
     "lat": 59.16302,
     "lng": 10.345656
+  },
+  {
+    "navn": "Steingjerdet på Søndre Løkke",
+    "tekst": "I 1852 skilte Johan Bryde ut «den Søndre Løkke» fra Tangen og solgte den. I skjøtet krevde han at den nye eieren skulle bygge seks favner steingjerde hvert år, til resten av gjerdet var ferdig. Seks favner er rundt elleve meter.\n\nEn løkke var et jorde eller beite med gjerde rundt. Et kart i en utredning fra 1984 viser gjerder på nord- og vestsiden av eiendommen, trolig av stein. Se etter dem langs stien som går sørover fra veien.",
+    "kilder": [{ "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 30, 36 og kart" }],
+    "lat": 59.14731,
+    "lng": 10.341895
   }
 ]
