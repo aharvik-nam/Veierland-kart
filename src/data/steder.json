@@ -2,7 +2,7 @@
   {
     "navn": "Veierland kirke",
     "interesse": "historie",
-    "beskrivelse": "Laftet trekirke fra 1905, en av de siste bygde i Vestfold. Alterbilde av Maria Vigeland (Kristus til sjøs). Gravlund ved siden av.",
+    "beskrivelse": "Laftet trekirke fra 1905, en av de siste bygde i Vestfold. Alterbilde av Maria Vigeland (Kristus til sjøs). På kirkegården ved siden av er forfatteren Jens Bjørneboe gravlagt.",
     "bilde": {
       "fil": "veierland-kirke.jpg",
       "fotograf": "Peter Fiskerstrand",
@@ -182,5 +182,15 @@
     },
     "lat": 59.1564,
     "lng": 10.3546
+  },
+  {
+    "navn": "Bjørneboes hus",
+    "interesse": "historie",
+    "beskrivelse": "Forfatteren Jens Bjørneboe (1920–1976) skrev blant annet «Jonas», «Bestialitetens historie» og «Haiene». Våren 1975 flyttet han til Veierland for å få ro til å skrive, og her bodde han det siste året av livet. Vi er stolte av at han valgte øya vår. I et brev fra januar 1976 kalte han den «et av verdens mirakler».\n\nHan er gravlagt på kirkegården vår, under en grovt tilhugd naturstein. Når trærne er bare, kan du se huset derfra.\n\nHuset heter Eikvold og er en sveitservilla, bygd av hvalskytter Oscar Amundsen og kona Betty. Senere eide forfatterparet Karin Bang og Aasmund Brynildsen det, og så Ole Paus, som solgte det til Bjørneboe. Eiketrærne på eiendommen sjarmerte ham. Han skrev ved en marmorplate på et gammelt symaskinunderstell, og på stuebordet lå et haikranium. Han planla også en roman om hvalfangst.",
+    "kilde": "Boken Veierland forteller, s. 205–211",
+    "utenSti": true,
+    "ikkeHit": "Huset er privat, men du ser det fra veien når du går mot kirken.",
+    "lat": 59.163874,
+    "lng": 10.347158
   }
 ]

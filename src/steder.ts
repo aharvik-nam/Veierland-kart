@@ -9,12 +9,16 @@ export type Sted = {
   navn: string;
   interesse: InteresseId;
   beskrivelse: string;
+  /** Hvor historien er hentet fra, vist under teksten */
+  kilde?: string;
   nettside?: string;
   bilde?: Bilde;
   /** Velges foran nærmere steder med samme interesse når tiden rekker */
   anbefalt?: boolean;
   /** Man går ikke hit, selv om det ligger en sti i nærheten. Stedet står på kartet, uten «Gå hit» */
   utenSti?: boolean;
+  /** Hvorfor man ikke går hit, i stedet for «Det går ingen sti hit» */
+  ikkeHit?: string;
   lat: number;
   lng: number;
 };

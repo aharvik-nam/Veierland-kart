@@ -66,7 +66,7 @@ npm run build    # lager ferdig versjon i dist/
 | `scripts/hent-arter.mjs` | Henter artsfunnene på nytt fra GBIF, og navn og rødliste fra Artsdatabanken |
 | `src/hoydekurver.ts`, `public/hoydekurver.json` | Høydekurvene. Lages av høydemodellen med `verktoy/hoydekurver/lag_hoydekurver.py` |
 | `src/lerretlag.ts` | Kartlag appen tegner selv (havet og høydekurvene) |
-| `src/gardsgrenser.ts`, `src/data/gardsgrenser.json` | De gamle gårdsgrensene, lest av et eldre kart og lagt over kysten med `verktoy/gardsgrenser/lag_gardsgrenser.py` |
+| `src/gardsgrenser.ts`, `src/data/gardsgrenser.json` | De gamle gårdsgrensene, lest av et kart i boken [Veierlandsminner](http://urn.nb.no/URN:NBN:no-nb_digibok_2013091008016) (Veierland vel, Nøtterøy 1998) og lagt over kysten med `verktoy/gardsgrenser/lag_gardsgrenser.py` |
 | `src/hav.ts`, `public/hav/` | Havet og nabokystene utenfor kartbitene, som blekner ut i papiret. Lages med `verktoy/hav/lag_hav.py` |
 | `scripts/lag-veinett.mjs` | Henter veinettet på nytt fra OpenStreetMap |
 | `scripts/hent-fergetider.mjs` | Henter kopien av rutetidene på nytt fra fergeappen |
@@ -80,7 +80,9 @@ Legg til en linje i `src/data/steder.json`:
 ```
 
 Legg til `"anbefalt": true` for steder som er verdt en omvei. De får en stjerne på kortet.
-Legg til `"utenSti": true` for steder man ikke går til. De står på kartet, men uten «Gå hit».
+Legg til `"utenSti": true` for steder man ikke går til. De står på kartet, men uten «Gå hit». Med `"ikkeHit": "Huset er privat."` skriver du selv hvorfor.
+Legg til `"kilde": "Boken …, s. 12"` på steder og fortellinger for å oppgi kilden under teksten.
+Fortellinger dukker opp når ruten går innenfor 120 m. Med `"synligFra": 150` kan noe som ses på avstand få lengre rekkevidde.
 
 `interesse` er en av `historie`, `bading`, `mat`, `natur` og `havn`. Steder lenger enn 150 m fra en sti får «Kan ikke nås til fots» i stedet for «Gå hit».
 

@@ -1,4 +1,5 @@
-"""De gamle gårdsgrensene på kartet, lest av kartet «Gårdsgrenser» (138 Alby, 139 Oslebakke,
+"""De gamle gårdsgrensene på kartet, lest av kartet «Gårdsgrenser» i boken
+Veierlandsminner (Veierland vel, Nøtterøy 1998; 138 Alby, 139 Oslebakke,
 140 Krika, 141 Tangen og 142 Vestgården).
 
 Kysten på det gamle kartet legges over kysten i Kartverkets kart, først med én forskyvning og

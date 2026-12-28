@@ -29,7 +29,15 @@ export default function Kartbrytere({ lag, endre }: { lag: Kartlagvalg; endre: (
       {visBareOmriss(lag) ? (
         <p className="blad-merknad">Høyder, skog, hus og gårder vises ikke mens sol eller vind er på.</p>
       ) : (
-        lag.garder && <p className="blad-merknad">Etter et eldre kart. Viser ikke dagens eiendomsgrenser.</p>
+        lag.garder && (
+          <p className="blad-merknad">
+            Etter kart i boken{' '}
+            <a href="http://urn.nb.no/URN:NBN:no-nb_digibok_2013091008016" target="_blank" rel="noreferrer">
+              Veierlandsminner
+            </a>{' '}
+            (Veierland vel, 1998). Viser ikke dagens eiendomsgrenser.
+          </p>
+        )
       )}
     </div>
   );

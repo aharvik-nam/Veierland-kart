@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fortellingerLangs, type Fortelling } from './fortellinger';
-import { ruteTil, type Rute } from './rute';
+import { kanNas, ruteTil, type Rute } from './rute';
 import { apneKaier } from './ferge/ferge';
 import { steder } from './steder';
 
@@ -21,5 +21,12 @@ describe('fortellingerLangs', () => {
     expect(svar.length).toBeGreaterThan(0);
     expect(svar.every((u, i) => i === 0 || u.meter >= svar[i - 1].meter)).toBe(true);
     expect(svar.every((u) => u.meter >= 0 && u.meter <= rute.meter)).toBe(true);
+  });
+
+  it('forteller om Bjørneboes hus på vei til kirken, men sender ingen til huset', () => {
+    const vestgarden = apneKaier(new Date('2027-07-03')).find((k) => k.navn.startsWith('Vestgården'))!;
+    const tilKirken = ruteTil(vestgarden, steder.find((s) => s.navn === 'Veierland kirke')!);
+    expect(fortellingerLangs(tilKirken).map((u) => u.fortelling.navn)).toContain('Bjørneboes hus');
+    expect(kanNas(steder.find((s) => s.navn === 'Bjørneboes hus')!)).toBe(false);
   });
 });

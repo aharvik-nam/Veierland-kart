@@ -8,6 +8,10 @@ import { linjelengde, passeringer } from './veinett';
 export type Fortelling = {
   navn: string;
   tekst: string;
+  /** Hvor historien er hentet fra, vist under teksten */
+  kilde?: string;
+  /** Meter fra ruten den kan ses på, for noe som synes godt på avstand. Ellers MAKS_AVSTAND_TIL_RUTE */
+  synligFra?: number;
   bilde?: Bilde;
   lat: number;
   lng: number;
@@ -38,7 +42,7 @@ export function fortellingerLangs(
   const ut: Underveis[] = [];
   for (const f of liste) {
     // Første gang man passerer innenfor avstanden
-    const forbi = passeringer(tur.linje, [f.lat, f.lng]).find((p) => p.avstand <= maks);
+    const forbi = passeringer(tur.linje, [f.lat, f.lng]).find((p) => p.avstand <= Math.max(maks, f.synligFra ?? 0));
     if (forbi) ut.push({ fortelling: f, meter: Math.round(forbi.meter * skala) });
   }
   return ut.sort((a, b) => a.meter - b.meter);

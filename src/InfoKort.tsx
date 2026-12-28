@@ -124,6 +124,7 @@ export function StedKort({ sted, gaaHit, lukk }: { sted: Sted; gaaHit: () => voi
       mer={
         <>
           <p>{sted.beskrivelse}</p>
+          {sted.kilde && <p className="kreditt">Kilde: {sted.kilde}</p>}
           {sted.nettside && (
             <a href={sted.nettside} target="_blank" rel="noreferrer">
               Nettside
@@ -137,7 +138,7 @@ export function StedKort({ sted, gaaHit, lukk }: { sted: Sted; gaaHit: () => voi
             <Ikon id="gaende" storrelse={18} /> Gå hit
           </button>
         ) : (
-          <p className="kan-ikke">{sted.utenSti ? 'Det går ingen sti hit.' : 'Kan ikke nås til fots.'}</p>
+          <p className="kan-ikke">{sted.ikkeHit ?? (sted.utenSti ? 'Det går ingen sti hit.' : 'Kan ikke nås til fots.')}</p>
         )
       }
     />
@@ -214,6 +215,7 @@ export function FortellingKort({ fortelling, lukk, funn, leserOpp }: FortellingP
       mer={
         <>
           <p>{fortelling.tekst}</p>
+          {fortelling.kilde && <p className="kreditt">Kilde: {fortelling.kilde}</p>}
         </>
       }
       fot={
