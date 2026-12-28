@@ -22,6 +22,8 @@ const MAKS_FRA_VEI = 350;
 const veier = Object.values(JSON.parse(readFileSync(new URL('../src/data/veinett.json', import.meta.url), 'utf8')).nodes);
 const paOya = (lat, lng) =>
   veier.some(([a, b]) => Math.hypot((a - lat) * 111320, (b - lng) * 111320 * Math.cos((lat * Math.PI) / 180)) <= MAKS_FRA_VEI);
+/** Norske navn Artsdatabanken mangler, fra Store norske leksikon */
+const NAVN = { 'Cuphophyllus pratensis': 'engvokssopp', 'Fomitopsis betulina': 'knivkjuke', 'Skeletocutis nivea': 'småporekjuke' };
 const IKKE_VILLE = new Set(['Felis catus', 'Canis lupus', 'Homo sapiens']);
 // Steder vises aldri for disse, heller ikke når de ikke er rødlistet: krypdyr, amfibier, flaggermus,
 // ugler, rovfugl og orkideer
@@ -75,7 +77,7 @@ const arter = (await alle([...perArt], async ([latin, liste]) => {
     .filter((f) => f.coordinateUncertaintyInMeters <= 100 && !PRIVAT.test(f.locality ?? '') && paOya(f.decimalLatitude, f.decimalLongitude))
     .map((f) => `${f.decimalLatitude.toFixed(3)},${(Math.round(f.decimalLongitude * 500) / 500).toFixed(3)}`))].map((s) => s.split(',').map(Number));
   return {
-    navn: takson?.PrefferedPopularname || null,
+    navn: takson?.PrefferedPopularname || NAVN[latin] || null,
     latin,
     gruppe: GRUPPER[liste[0].class],
     antall: liste.length,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import data from './data/arter.json';
-import snl from './data/snl.json';
-import { forfattere, harKort, naaOgSenere, prikkerTil, statusTekst, tidTekst, utvalg, ventetid, type Art, type Artsdata } from './natur';
+import bruk from './data/bruk.json';
+import { forITiden, harKort, naaOgSenere, prikkerTil, statusTekst, tidTekst, utgivere, utvalg, utvalgtArt, ventetid, type Art, type Artsdata, type Bruk } from './natur';
 
 const { arter } = data as unknown as Artsdata;
 
@@ -67,32 +67,45 @@ describe('prikkerTil', () => {
   });
 });
 
-describe('sitatene fra Store norske leksikon', () => {
-  it('er korte, og om arter som er funnet på øya', () => {
-    const funnet = new Set(arter.map((a) => a.latin));
-    for (const [latin, { sitat, url }] of Object.entries(snl.arter)) {
-      expect(funnet, latin).toContain(latin);
-      // Leksikonet lar oss sitere utdrag, ikke gjengi artikler
-      expect(sitat.length, latin).toBeLessThanOrEqual(260);
-      expect(sitat, latin).toMatch(/^(\[…\] )?[A-ZÆØÅ]/);
-      expect(url).toMatch(/^https:\/\/snl\.no\//);
+describe('hva artene ble brukt til før i tiden', () => {
+  const tekster = Object.entries(bruk as Record<string, Bruk>);
+  it('er korte tekster om arter som er funnet på øya, med norsk navn', () => {
+    const funnet = new Map(arter.map((a) => [a.latin, a.navn]));
+    for (const [latin, { tekst, kilder }] of tekster) {
+      expect(funnet.get(latin), latin).toBeTruthy();
+      expect(tekst.length, latin).toBeLessThanOrEqual(260);
+      for (const { url } of kilder) expect(url, latin).toMatch(/^https:\/\/(snl\.no|www\.notteroyhistorielag\.no)\//);
     }
   });
-  it('sier ikke at en sopp kan spises, for forbeholdene får ikke plass', () => {
-    for (const { latin } of arter.filter((a) => a.gruppe === 'sopp')) {
-      expect((snl.arter as Record<string, { sitat: string }>)[latin]?.sitat ?? '', latin).not.toMatch(/matsopp|spiselig|ikke giftig/i);
+  it('sier at det ikke er råd når det handler om mat eller medisin', () => {
+    for (const [latin, { tekst, forbehold }] of tekster) {
+      if (arter.find((a) => a.latin === latin)!.gruppe !== 'planter') continue;
+      if (/medisin|husråd|brukt mot|\bte\b|på sår|krydder|feber|gikt/.test(tekst)) expect(forbehold, latin).toBe(true);
     }
   });
-  it('gir en plante eget kort, i plantenes farge på kartet', () => {
-    const a: Art = { navn: 'alm', latin: 'Ulmus glabra', gruppe: 'planter', antall: 1, siste: 2020, steder: [[59.15, 10.35]] };
-    expect(harKort(a)).toBe(false);
-    expect(harKort({ ...a, snl: { sitat: 'Alm er eit tre.', url: 'https://snl.no/alm' } })).toBe(true);
-    expect(prikkerTil({ vis: 'art', latin: a.latin }, [a]).farge).toBe(prikkerTil({ vis: 'gruppe', gruppe: 'planter' }, [a]).farge);
+  it('advarer mot de giftige', () => {
+    for (const latin of ['Taxus baccata', 'Prunus padus', 'Frangula alnus', 'Convallaria majalis', 'Digitalis purpurea', 'Chelidonium majus', 'Tanacetum vulgare', 'Sedum acre', 'Anemone nemorosa', 'Ranunculus sceleratus', 'Ficaria verna', 'Pteridium aquilinum'])
+      expect(`${forITiden(latin)?.tekst} ${utvalgtArt(latin)?.tekst}`, latin).toMatch(/giftig/i);
   });
-  it('navngir forfatterne', () => {
-    expect(forfattere(['A'])).toBe('A');
-    expect(forfattere(['A', 'B', 'C'])).toBe('A, B og C');
-    expect(forfattere(['A', 'B', 'C', 'D'])).toBe('A m.fl.');
+  it('sier ikke at en sopp kan spises', () => {
+    for (const { latin } of arter.filter((a) => a.gruppe === 'sopp')) expect(forITiden(latin)?.tekst ?? '', latin).not.toMatch(/mat|spis|giftig/i);
+  });
+  it('gir arten eget kort, i gruppens farge på kartet', () => {
+    const alm: Art = { navn: 'alm', latin: 'Ulmus glabra', gruppe: 'planter', antall: 1, siste: 2020, steder: [[59.15, 10.35]] };
+    expect(harKort(alm)).toBe(true);
+    expect(harKort({ latin: 'Carex nigra' })).toBe(false);
+    expect(prikkerTil({ vis: 'art', latin: alm.latin }, [alm]).farge).toBe(prikkerTil({ vis: 'gruppe', gruppe: 'planter' }, [alm]).farge);
+  });
+  it('viser bare prikkene til artene i lista om før i tiden', () => {
+    const p = (latin: string, sted: [number, number]): Art => ({ navn: latin, latin, gruppe: 'planter', antall: 1, siste: 2020, steder: [sted] });
+    const liste = [p('Ulmus glabra', [59.15, 10.35]), p('Carex nigra', [59.16, 10.35])];
+    expect(prikkerTil({ vis: 'alle', gruppe: 'planter', bareFor: true }, liste).prikker).toEqual([{ pos: [59.15, 10.35], antall: 1 }]);
+  });
+  it('samler kildene etter utgiver', () => {
+    expect(utgivere(forITiden('Quercus robur')!.kilder).map(([u, k]) => [u, k.map((a) => a.navn)])).toEqual([
+      ['Nøtterøy Historielag', ['Skutene fra Veierland']],
+      ['Store norske leksikon', ['eik']],
+    ]);
   });
 });
 

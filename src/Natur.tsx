@@ -1,6 +1,6 @@
 // Naturen i stripa nederst: bladet med artsgruppene, lista over det man kan se nå og senere på
 // året, kortet til én art, og alle funnene i en gruppe eller på ett sted.
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { Ikon } from './ikoner';
 import { interesse } from './interesser';
 import { Topp, type Skjerm } from './Meny';
@@ -8,17 +8,18 @@ import {
   MANEDER,
   artsgruppe,
   artsgrupper,
-  forfattere,
+  forITiden,
   harKort,
   naaOgSenere,
   sammeSted,
   statusTekst,
   tidTekst,
+  utgivere,
   utvalgtArt,
   type Art,
   type Artsdata,
   type ArtsgruppeId,
-  type Leksikonsitat,
+  type Bruk,
   type Naturskjerm,
   type UtvalgtArt,
 } from './natur';
@@ -57,7 +58,7 @@ export default function Natur(p: Props) {
   const { skjerm } = p;
   if (skjerm.vis === 'gruppe') return <Gruppe key={skjerm.gruppe} {...p} gruppe={skjerm.gruppe} />;
   if (skjerm.vis === 'art') return <Artskort key={skjerm.latin} {...p} latin={skjerm.latin} />;
-  return <Alle key={`${skjerm.gruppe}${skjerm.her ?? ''}`} {...p} gruppe={skjerm.gruppe} her={skjerm.her} />;
+  return <Alle key={`${skjerm.gruppe}${skjerm.her ?? ''}${skjerm.bareFor ?? ''}`} {...p} {...skjerm} />;
 }
 
 /** Bildet av arten, eller gruppens ikon til vi har et bilde */
@@ -70,12 +71,22 @@ function Bilde({ art, stort = false }: { art: Pick<UtvalgtArt, 'gruppe' | 'bilde
   );
 }
 
+/** Lenka til artene med tekst om før i tiden */
+const FORTID: Record<ArtsgruppeId, string> = {
+  fugler: 'Fuglene før i tiden',
+  planter: 'Hva plantene ble brukt til før i tiden',
+  sopp: 'Hva soppen ble brukt til før i tiden',
+  dyr: 'Dyrene før i tiden',
+};
+
 const stor = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 function Gruppe({ gruppe, apne, tilbake, mnd, data }: Props & { gruppe: ArtsgruppeId }) {
   const g = artsgruppe(gruppe);
   const { naa, senere } = naaOgSenere(gruppe, mnd);
-  const antall = data?.arter.filter((a) => a.gruppe === gruppe).length;
+  const funnet = data?.arter.filter((a) => a.gruppe === gruppe);
+  const antall = funnet?.length;
+  const medFortid = funnet?.filter((a) => forITiden(a.latin)).length ?? 0;
   const rad = (a: UtvalgtArt) => (
     <li key={a.latin}>
       <button className="art-rad" onClick={() => apne({ vis: 'art', latin: a.latin })}>
@@ -103,6 +114,11 @@ function Gruppe({ gruppe, apne, tilbake, mnd, data }: Props & { gruppe: Artsgrup
           </>
         )}
         {gruppe === 'sopp' && <Soppvarsel />}
+        {medFortid > 0 && (
+          <button className="meny-lenke" onClick={() => apne({ vis: 'alle', gruppe, bareFor: true })}>
+            {FORTID[gruppe]}
+          </button>
+        )}
         <button className="meny-lenke" onClick={() => apne({ vis: 'alle', gruppe })}>
           {antall ? `Alle ${antall} som er funnet på øya` : 'Alle som er funnet på øya'}
         </button>
@@ -120,6 +136,7 @@ function Artskort({ latin, tilbake, mnd, data }: Props & { latin: string }) {
   if (!art) return null;
   const status = funn && statusTekst(funn);
   const bilde = utvalgt?.bilde;
+  const bruk = forITiden(latin);
   return (
     <div className="meny artskort">
       <Topp tittel={stor(art.navn ?? latin)} tilbake={tilbake}>
@@ -142,7 +159,15 @@ function Artskort({ latin, tilbake, mnd, data }: Props & { latin: string }) {
           </div>
         </>
       )}
-      {funn?.snl && <Sitat {...funn.snl} />}
+      {bruk && (
+        <section className="for-i-tiden">
+          <h3>Før i tiden</h3>
+          <p>
+            {bruk.tekst}
+            {bruk.forbehold && <em> Dette er historie, ikke råd.</em>}
+          </p>
+        </section>
+      )}
       {art.gruppe === 'sopp' && <Soppvarsel />}
       {funn && (
         <p className="meny-siste">
@@ -163,22 +188,34 @@ function Artskort({ latin, tilbake, mnd, data }: Props & { latin: string }) {
             {' · '}
           </>
         )}
+        {bruk && bruk.kilder.length > 0 && <Kilder kilder={bruk.kilder} />}
         <Kreditt />
       </p>
     </div>
   );
 }
 
-const Sitat = ({ sitat, av, url }: Leksikonsitat) => (
-  <figure className="sitat">
-    <blockquote cite={url}>«{sitat}»</blockquote>
-    <figcaption>
-      {av && `${forfattere(av)} i `}
-      <a href={url} target="_blank" rel="noreferrer">
-        Store norske leksikon
-      </a>
-    </figcaption>
-  </figure>
+/** «Historien bygger på Nøtterøy Historielag (Skutene fra Veierland) og Store norske leksikon (eik) · » */
+const Kilder = ({ kilder }: Pick<Bruk, 'kilder'>) => (
+  <>
+    Historien bygger på{' '}
+    {utgivere(kilder).map(([utgiver, artikler], i) => (
+      <Fragment key={utgiver}>
+        {i > 0 && ' og '}
+        {utgiver} (
+        {artikler.map((a, n) => (
+          <Fragment key={a.url}>
+            {n > 0 && ', '}
+            <a href={a.url} target="_blank" rel="noreferrer">
+              {a.navn}
+            </a>
+          </Fragment>
+        ))}
+        )
+      </Fragment>
+    ))}
+    {' · '}
+  </>
 );
 
 function stedTekst(a: Art): string {
@@ -200,14 +237,14 @@ const Kreditt = (): ReactNode => (
   </>
 );
 
-function Alle({ gruppe, her, apne, tilbake, data }: Props & { gruppe: ArtsgruppeId; her?: [number, number] }) {
+function Alle({ gruppe, her, bareFor, apne, tilbake, data }: Props & Extract<Naturskjerm, { vis: 'alle' }>) {
   const g = artsgruppe(gruppe);
   const arter = (data?.arter ?? [])
-    .filter((a) => a.gruppe === gruppe && (!her || a.steder?.some((s) => sammeSted(s, her))))
+    .filter((a) => a.gruppe === gruppe && (!bareFor || forITiden(a.latin)) && (!her || a.steder?.some((s) => sammeSted(s, her))))
     .sort((a, b) => Number(!a.navn) - Number(!b.navn) || (a.navn ?? a.latin).localeCompare(b.navn ?? b.latin, 'nb'));
   return (
     <div className="meny">
-      <Topp tittel={her ? `${g.navn} her` : `Alle ${g.navn.toLowerCase()}`} tilbake={tilbake}>
+      <Topp tittel={her ? `${g.navn} her` : bareFor ? `${g.navn} før i tiden` : `Alle ${g.navn.toLowerCase()}`} tilbake={tilbake}>
         <small>{data && (arter.length === 1 ? '1 art' : `${arter.length} arter`)}</small>
       </Topp>
       <div className="stedsliste arter alle">
@@ -234,12 +271,11 @@ function Alle({ gruppe, her, apne, tilbake, data }: Props & { gruppe: Artsgruppe
             );
           })}
         </ul>
-        {data && !her && (
+        {data && !her && !bareFor && (
           <details className="kilder">
             <summary>Hvor funnene kommer fra</summary>
             <p>
               <Kreditt />. Navnene og rødlista er fra Artsdatabanken. Hentet {new Date(data.hentet).toLocaleDateString('nb-NO', { dateStyle: 'long' })}.
-              {' '}Sitatene er fra Store norske leksikon, hentet {new Date(data.snlHentet).toLocaleDateString('nb-NO', { dateStyle: 'long' })}.
             </p>
             <ul>
               {data.kilder.map((k) => (

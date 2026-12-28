@@ -292,7 +292,7 @@ export default function App() {
         bareInteresse={skjerm.vis === 'liste' && !gatur ? skjerm.interesse : null}
         oversikt={paTur || finner || skjerm.vis === 'liste' || (gatur && !natur) ? null : skjerm.vis}
         naturprikker={naturprikker}
-        velgPrikk={(her) => natur && natur.vis !== 'art' && apneSkjerm({ vis: 'alle', gruppe: natur.gruppe, her })}
+        velgPrikk={(her) => natur && natur.vis !== 'art' && apneSkjerm({ ...natur, vis: 'alle', her })}
         pos={pos}
         finnPos={finnPos}
         fokus={fokus}

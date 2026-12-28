@@ -1,10 +1,10 @@
 // Naturen på Veierland: artene som er funnet på øya (src/data/arter.json, hentet med
 // scripts/hent-arter.mjs), et håndplukket utvalg med tekst og tiden de er lettest å se
-// (src/data/utvalg.json), og korte sitater om artene fra Store norske leksikon (src/data/snl.json,
-// hentet med scripts/hent-snl.mjs).
+// (src/data/utvalg.json), og egne tekster om hva artene ble brukt til før i tiden (src/data/bruk.json).
 import { useEffect, useState } from 'react';
 import type { IkonId } from './ikoner';
 import type { LatLng } from './veinett';
+import brukData from './data/bruk.json';
 import utvalgData from './data/utvalg.json';
 
 export type ArtsgruppeId = 'fugler' | 'planter' | 'sopp' | 'dyr';
@@ -35,12 +35,17 @@ export type Art = {
   skjermet?: boolean;
   /** Omtrent hvor den er funnet, avrundet til rundt hundre meter */
   steder?: LatLng[];
-  /** Hva Store norske leksikon sier om den */
-  snl?: Leksikonsitat;
 };
 
-/** Et ordrett utdrag, artikkelen det er fra, og hvem som har skrevet den når det er oppgitt. Navnet er med når Artsdatabanken ikke har noe */
-export type Leksikonsitat = { sitat: string; av?: string[]; url: string; navn?: string };
+/** Hva arten ble brukt til, eller hva folk trodde om den, med lenker til det teksten bygger på.
+ *  `forbehold` er satt når det handler om mat eller medisin: da sier kortet at det ikke er råd */
+export type Bruk = { tekst: string; kilder: { navn: string; url: string }[]; forbehold?: boolean };
+/** Kildene etter hvem som gir dem ut */
+export const utgivere = (kilder: Bruk['kilder']): [string, Bruk['kilder']][] =>
+  [['Nøtterøy Historielag', 'notteroyhistorielag.no'] as const, ['Store norske leksikon', 'snl.no'] as const]
+    .map(([navn, sted]): [string, Bruk['kilder']] => [navn, kilder.filter((k) => new URL(k.url).hostname.endsWith(sted))])
+    .filter(([, k]) => k.length);
+export const forITiden = (latin: string): Bruk | undefined => (brukData as Record<string, Bruk>)[latin];
 
 export type Artsbilde = { fil: string; kreditt: string; kilde: string };
 
@@ -57,17 +62,17 @@ export type UtvalgtArt = {
 export const utvalg = utvalgData as UtvalgtArt[];
 export const utvalgtArt = (latin: string): UtvalgtArt | undefined => utvalg.find((a) => a.latin === latin);
 /** Arter vi kan si noe om, har sitt eget kort */
-export const harKort = (a: Art) => Boolean(a.snl || utvalgtArt(a.latin));
+export const harKort = (a: Pick<Art, 'latin'>) => Boolean(utvalgtArt(a.latin) ?? forITiden(a.latin));
 
-/** Skjermene om natur i stripa: en gruppe, én art, eller alle funnene (på øya eller i én prikk) */
+/** Skjermene om natur i stripa: en gruppe, én art, eller en liste: alle funnene på øya, de i én prikk, eller de med tekst om før i tiden */
 export type Naturskjerm =
   | { vis: 'gruppe'; gruppe: ArtsgruppeId }
   | { vis: 'art'; latin: string }
-  | { vis: 'alle'; gruppe: ArtsgruppeId; her?: LatLng };
+  | { vis: 'alle'; gruppe: ArtsgruppeId; her?: LatLng; bareFor?: true };
 
 export const erNaturskjerm = (s: { vis: string }): s is Naturskjerm => s.vis === 'gruppe' || s.vis === 'art' || s.vis === 'alle';
 
-export type Artsdata = { hentet: string; snlHentet: string; funn: number; kilder: { tittel: string; doi: string; funn: number }[]; arter: Art[] };
+export type Artsdata = { hentet: string; funn: number; kilder: { tittel: string; doi: string; funn: number }[]; arter: Art[] };
 
 let hentet: Artsdata | null = null;
 /** Alle artene, hentet første gang man ser på naturen */
@@ -76,11 +81,9 @@ export function brukArter(trengs: boolean): Artsdata | null {
   useEffect(() => {
     if (!trengs || data) return;
     let borte = false;
-    Promise.all([import('./data/arter.json'), import('./data/snl.json')]).then(
-      ([arter, snl]) => {
-        const sitater = snl.default.arter as Record<string, Leksikonsitat>;
-        const data = arter.default as unknown as Artsdata;
-        hentet = { ...data, snlHentet: snl.default.hentet, arter: data.arter.map((a) => ({ ...a, navn: a.navn ?? sitater[a.latin]?.navn ?? null, snl: sitater[a.latin] })) };
+    import('./data/arter.json').then(
+      (arter) => {
+        hentet = arter.default as unknown as Artsdata;
         if (!borte) setData(hentet);
       },
       () => {}, // uten nett: utvalget virker likevel
@@ -134,10 +137,6 @@ export function statusTekst(a: Art): string | null {
   return t ? `${t[0].toUpperCase()}${t.slice(1)} i Norge` : null;
 }
 
-/** «Unni Vik», «Kari Vetlesen og Finn Ervik» eller «Per Sunding m.fl.» */
-export const forfattere = (av: string[]) =>
-  av.length > 3 ? `${av[0]} m.fl.` : av.length > 1 ? `${av.slice(0, -1).join(', ')} og ${av[av.length - 1]}` : av[0];
-
 export const sammeSted = (a: LatLng, b: LatLng) => a[0] === b[0] && a[1] === b[1];
 
 export type Naturprikker = { farge: string; prikker: { pos: LatLng; antall: number }[]; valgt: boolean };
@@ -148,6 +147,7 @@ export function prikkerTil(s: Naturskjerm, arter: Art[]): Naturprikker {
   const antall = new Map<string, { pos: LatLng; antall: number }>();
   for (const a of arter) {
     if (s.vis === 'art' ? a.latin !== s.latin : a.gruppe !== gruppe) continue;
+    if (s.vis === 'alle' && s.bareFor && !forITiden(a.latin)) continue;
     for (const pos of a.steder ?? []) {
       if (her && !sammeSted(her, pos)) continue;
       const p = antall.get(pos.join());

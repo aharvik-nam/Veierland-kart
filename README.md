@@ -61,7 +61,7 @@ npm run build    # lager ferdig versjon i dist/
 | `src/data/utvalg.json` | **Artene med egen tekst**, og månedene de er lettest å se. Legg til nye her |
 | `public/arter/`, `verktoy/arter/lag_bilder.py` | Bildene av artene, og skriptet som lager dem av gamle plansjer |
 | `src/data/arter.json` | Alle artene som er funnet på øya. Lages av skriptet under |
-| `src/data/snl.json` | Korte sitater om artene fra Store norske leksikon. Lages av `scripts/hent-snl.mjs` |
+| `src/data/bruk.json` | Tekstene «Før i tiden» om hva artene ble brukt til, med kilder. Skrives for hånd |
 | `scripts/hent-arter.mjs` | Henter artsfunnene på nytt fra GBIF, og navn og rødliste fra Artsdatabanken |
 | `src/hoydekurver.ts`, `public/hoydekurver.json` | Høydekurvene. Lages av høydemodellen med `verktoy/hoydekurver/lag_hoydekurver.py` |
 | `src/lerretlag.ts` | Kartlag appen tegner selv (havet og høydekurvene) |
@@ -96,6 +96,6 @@ For bilder fra andre, ta med lisens og hvor det er hentet fra, f.eks. `"lisens":
 
 Funnene kommer fra [GBIF](https://www.gbif.org/), mest fra Artsobservasjoner og museene. Bare funn med CC BY 4.0 eller friere lisens er med, og kildene står nederst i lista «Alle …» i appen. Skriptet runder stedene av til omtrent hundre meter, tar bort funn i hager og ved husadresser, og lagrer ikke hvem som gjorde funnet. Rødlistede arter, krypdyr, amfibier, flaggermus, ugler, rovfugl og orkideer får aldri sted.
 
-Arter som har en egen artikkel i leksikonet, har et kort sitat fra [Store norske leksikon](https://snl.no/), med forfatter og lenke. De fleste artiklene har [begrenset gjenbruk](https://meta.snl.no/begrenset_gjenbruk): da er det lov å sitere et utdrag og lenke, men ikke å gjengi artikkelen. Skriptet tar derfor bare et par setninger, og bare fra artikler om selve arten. For sopp tar det bort setninger om hva som kan spises, fordi forbeholdene ikke får plass i et kort sitat. Kjør det på nytt etter `scripts/hent-arter.mjs`.
+«Før i tiden» på artskortene er egne tekster om hva planter, trær, dyr og sopp ble brukt til, i `src/data/bruk.json`. De bygger på artikler hos [Nøtterøy Historielag](https://www.notteroyhistorielag.no/) og i [Store norske leksikon](https://snl.no/), og på stedshistoriene i appen, og hver tekst lenker til kildene sine. Skriv «på øya» bare om det som er kjent fra Veierland, og nevn stedet når det gjelder Nøtterøy eller øyene rundt. Sett `forbehold` når teksten handler om mat eller medisin, si fra om giftige arter, og skriv aldri at en sopp kan spises.
 
 Bildene er utsnitt av C. A. M. Lindmans plansjer i «Bilder ur Nordens Flora» (1917–1926), som er fri til bruk. Arter uten bilde får ikonet til gruppen sin.
