@@ -341,16 +341,16 @@ def etikett(tekst, x, y, s, f=SMA, farge=BLEKK, sperr=0, vinkel=0):
     ETIKETTER.append((tekst, x, y, s, f, farge, sperr, vinkel))
 
 for t, (la, lo) in {'Vestgården': (59.1645, 10.3415), 'Alby': (59.1655, 10.3530), 'Krika': (59.1568, 10.3560),
-                    'Tangen': (59.1505, 10.3460), 'Oslebakke': (59.1460, 10.3655), 'Hverven': (59.1430, 10.3445)}.items():
+                    'Tangen': (59.1505, 10.3460), 'Oslebakke': (59.1460, 10.3655), 'Verven': (59.1430, 10.3445)}.items():
     etikett(t, *px(la, lo), 58, GREND)
-for t, (la, lo) in {'Jutodden': (59.1703, 10.3512), 'Kjølholmen': (59.1655, 10.3640), 'Hvervodden': (59.1445, 10.3545),
+for t, (la, lo) in {'Jutodden': (59.1703, 10.3512), 'Kjølholmen': (59.1655, 10.3640), 'Vervodden': (59.1445, 10.3545),
                     'Kongshavn': (59.1462, 10.3345), 'Salteriodden': (59.1380, 10.3500), 'Røysodden': (59.1355, 10.3660)}.items():
     etikett(t, *px(la, lo), 42)
 bx_, by_ = px(59.155731, 10.361225)
 etikett('Brentås', bx_, by_ + 46, 50, GREND)
 etikett('utkikkspunkt', bx_, by_ + 86, 30, farge=SEPIA)
 hx_, hy_ = px(59.15981, 10.36039)
-etikett('Kjølholmåsen', hx_, hy_ + 46, 50, GREND)
+etikett('Sjøholmåsen', hx_, hy_ + 46, 50, GREND)
 etikett('øyas høyeste punkt', hx_, hy_ + 86, 30, farge=SEPIA)
 kx_, ky_ = px(59.162598, 10.346188)
 etikett('Veierland kirke', kx_ - 10, ky_ + 38, 36, farge=SINOBER)

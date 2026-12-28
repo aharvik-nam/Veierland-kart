@@ -5,8 +5,8 @@ describe('avhuking', () => {
   const idag = new Date(2026, 6, 14, 12);
 
   it('husker stedene samme dag', () => {
-    const lagret = lagringAvBesokt(new Set(['krika', 'hvervodden']), idag);
-    expect([...tolkBesokt(lagret, new Date(2026, 6, 14, 18))]).toEqual(['krika', 'hvervodden']);
+    const lagret = lagringAvBesokt(new Set(['krika', 'vervodden']), idag);
+    expect([...tolkBesokt(lagret, new Date(2026, 6, 14, 18))]).toEqual(['krika', 'vervodden']);
   });
 
   it('glemmer dem neste dag', () => {

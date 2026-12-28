@@ -56,6 +56,7 @@ npm run build    # lager ferdig versjon i dist/
 | `public/` | Appikon og `manifest.webmanifest` for hjemskjermen |
 | `src/App.tsx`, `src/Kart.tsx` | Skjermbildene |
 | `src/data/steder.json` | **Alle steder.** Legg til nye her |
+| `src/data/kartnavn.json` | **Navnene som står på kartet**, med plass og hvor langt inne de dukker opp. Skrivemåten følger det kontrollerte navnekartet |
 | `src/data/fortellinger.json` | **Alle fortellinger** (stedsnavn og lokalhistorie). Legg til nye her |
 | `src/data/veinett.json` | Veier og stier fra OpenStreetMap |
 | `src/data/utvalg.json` | **Artene med egen tekst**, og månedene de er lettest å se. Legg til nye her |
@@ -65,6 +66,7 @@ npm run build    # lager ferdig versjon i dist/
 | `scripts/hent-arter.mjs` | Henter artsfunnene på nytt fra GBIF, og navn og rødliste fra Artsdatabanken |
 | `src/hoydekurver.ts`, `public/hoydekurver.json` | Høydekurvene. Lages av høydemodellen med `verktoy/hoydekurver/lag_hoydekurver.py` |
 | `src/lerretlag.ts` | Kartlag appen tegner selv (havet og høydekurvene) |
+| `src/gardsgrenser.ts`, `src/data/gardsgrenser.json` | De gamle gårdsgrensene, lest av et eldre kart og lagt over kysten med `verktoy/gardsgrenser/lag_gardsgrenser.py` |
 | `src/hav.ts`, `public/hav/` | Havet og nabokystene utenfor kartbitene, som blekner ut i papiret. Lages med `verktoy/hav/lag_hav.py` |
 | `scripts/lag-veinett.mjs` | Henter veinettet på nytt fra OpenStreetMap |
 | `scripts/hent-fergetider.mjs` | Henter kopien av rutetidene på nytt fra fergeappen |

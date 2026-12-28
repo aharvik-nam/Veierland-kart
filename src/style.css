@@ -52,14 +52,19 @@ button { font: inherit; color: inherit; }
   color: var(--blekk);
   white-space: nowrap;
   line-height: 1;
-  text-shadow: 0 0 3px rgba(242, 230, 201, 0.9), 0 0 6px rgba(242, 230, 201, 0.7);
+  /* Tett lys kant, så navnene kan leses også over skog og skravur */
+  text-shadow: 0 0 2px var(--pergament-lys), 0 0 2px var(--pergament-lys), 0 0 4px var(--pergament-lys), 0 0 7px var(--pergament-lys);
 }
 .kartnavn-grend { font-size: 20px; font-weight: 600; letter-spacing: 0.01em; }
+.kartnavn-gard { font-size: 18px; font-weight: 700; letter-spacing: 0.14em; text-indent: 0.14em; text-transform: uppercase; }
+.langt-ute .kartnavn-gard { font-size: 13px; letter-spacing: 0.1em; text-indent: 0.1em; }
+.viser-garder .gardstun { display: none; }
+.kartnavn-tun { font-size: 15px; font-weight: 600; }
 .kartnavn-sted { font-size: 15px; font-style: italic; font-weight: 500; }
 .kartnavn-topp { font-size: 17px; font-weight: 600; }
 .kartnavn-topp small { margin-top: 2px; font-size: 11px; font-style: italic; font-weight: 500; color: var(--sepia); }
 .kartnavn-kirke { font-size: 13px; font-style: italic; color: var(--sinober); }
-.kartnavn-vann { font-size: 13px; font-style: italic; letter-spacing: 0.2em; color: var(--indigo); }
+.kartnavn-vann { font-size: 14px; font-style: italic; font-weight: 500; letter-spacing: 0.14em; color: var(--indigo); }
 .kartnavn-fjord { font-size: 15px; letter-spacing: 0.35em; text-transform: uppercase; color: var(--indigo); }
 /* Gammelt papir er mørkere mot kantene */
 .kart-wrap::before {
@@ -293,6 +298,8 @@ button { font: inherit; color: inherit; }
 .blad-spor::-webkit-scrollbar { display: none; }
 .blad-spor > section { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
 .blader .meny-rad { padding-top: 5px; }
+/* Seks brytere: hver får plassen navnet trenger, så de lange navnene ikke møtes på en smal telefon */
+.blad-kart .meny-rad button { flex: 1 1 auto; }
 .meny-rad .skilt-ut { border-left: 1px solid var(--strek); }
 .turlinje + .blader { border-top: 1px solid var(--strek); }
 .turlinje + .blader .blad-navn:last-child { border-bottom: none; }
@@ -585,7 +592,7 @@ button { font: inherit; color: inherit; }
 .navnelapp[data-side='hoyre'], .navnelapp[data-side='venstre'] { top: 50%; transform: translateY(-50%); visibility: visible; }
 .navnelapp[data-side='hoyre'] { left: calc(100% + 3px); text-align: left; }
 .navnelapp[data-side='venstre'] { right: calc(100% + 3px); text-align: right; }
-.en-interesse .kartnavn-sted, .en-interesse .kartnavn-topp, .en-interesse .kartnavn-kirke, .en-interesse .kartnavn-grend.dobbel { display: none; }
+.en-interesse .kartnavn-sted, .en-interesse .kartnavn-tun, .en-interesse .kartnavn-topp, .en-interesse .kartnavn-kirke, .en-interesse .kartnavn-grend.dobbel { display: none; }
 
 /* Klynger: flere steder tett i tett */
 .klynge-ikon span {

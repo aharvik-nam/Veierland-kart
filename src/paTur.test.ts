@@ -12,7 +12,7 @@ const tur: Rute = {
   meter: 2000,
   minutter: 30,
 };
-const fortelling = { navn: 'Hverven', tekst: 'Her ble det bygget skuter.', lat: 59.0003, lng: 10.00875 };
+const fortelling = { navn: 'Verven', tekst: 'Her ble det bygget skuter.', lat: 59.0003, lng: 10.00875 };
 const underveis = [{ fortelling, meter: 500 }];
 
 describe('statusPaTur', () => {

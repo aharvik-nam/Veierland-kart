@@ -1,11 +1,14 @@
 import L from 'leaflet';
+import { gardsnavn } from './gardsgrenser';
 import { kartnavn, synligeNavn, type Kartnavn } from './kartnavn';
 
 function lagIkon(n: Kartnavn): L.DivIcon {
   const el = document.createElement('div');
   el.className = `kartnavn kartnavn-${n.type}`;
+  if (gardsnavn.has(n.navn)) el.classList.add('gardstun');
   if (n.vinkel) el.style.transform = `translate(-50%, -50%) rotate(${n.vinkel}deg)`;
   if (n.side === 'venstre') el.style.transform = 'translate(calc(-100% - 26px), -50%)';
+  if (n.side === 'under') el.style.transform = 'translate(-50%, 21px)';
   const tittel = document.createElement('span');
   tittel.textContent = n.navn;
   el.append(tittel);

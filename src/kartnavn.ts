@@ -3,7 +3,8 @@ import navn from './data/kartnavn.json';
 /** Et stedsnavn som står på kartet, ikke en markør man kan trykke på */
 export type Kartnavn = {
   navn: string;
-  type: 'fjord' | 'grend' | 'topp' | 'vann' | 'kirke' | 'sted';
+  /** grend: gårdene; tun: hus og husklynger; sted: odder, holmer og bakker */
+  type: 'fjord' | 'grend' | 'topp' | 'vann' | 'kirke' | 'tun' | 'sted';
   lat: number;
   lng: number;
   /** Navnet vises først fra denne zoomen, så kartet ikke blir fullt når man ser hele øya */
@@ -11,8 +12,8 @@ export type Kartnavn = {
   /** Grader med klokka, for navn som følger et sund eller et vann */
   vinkel?: number;
   undertekst?: string;
-  /** Navnet står til venstre for punktet, for eksempel så det ikke dekker en markør der */
-  side?: 'venstre';
+  /** Navnet står til venstre for eller under punktet, så det går klar av en markør der */
+  side?: 'venstre' | 'under';
 };
 
 export const kartnavn = navn as Kartnavn[];

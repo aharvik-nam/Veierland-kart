@@ -144,8 +144,8 @@
     "lng": 10.349931
   },
   {
-    "navn": "Hverven",
-    "tekst": "Her ble det bygget skuter. Skutebygging var en viktig næring på Veierland.",
+    "navn": "Verven",
+    "tekst": "Her ble det bygget skuter. Skutebygging var en viktig næring på Veierland. Navnet skrives også Hverven.",
     "lat": 59.142946,
     "lng": 10.342787
   },
@@ -295,7 +295,7 @@
   },
   {
     "navn": "Rønningen",
-    "tekst": "Gårdsområde mellom Krika og Brekka langs østkysten.",
+    "tekst": "Gårdsområde mellom Krika og Brekke langs østkysten.",
     "lat": 59.152862,
     "lng": 10.363461
   },

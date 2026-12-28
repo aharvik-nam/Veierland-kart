@@ -16,7 +16,7 @@ describe('fortellingerLangs', () => {
   });
 
   it('finner fortellinger langs en ekte rute', () => {
-    const rute = ruteTil(apneKaier(new Date('2027-07-03'))[0], steder.find((s) => s.navn === 'Hvervodden')!);
+    const rute = ruteTil(apneKaier(new Date('2027-07-03'))[0], steder.find((s) => s.navn === 'Vervodden')!);
     const svar = fortellingerLangs(rute);
     expect(svar.length).toBeGreaterThan(0);
     expect(svar.every((u, i) => i === 0 || u.meter >= svar[i - 1].meter)).toBe(true);

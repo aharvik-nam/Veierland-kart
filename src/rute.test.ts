@@ -31,16 +31,16 @@ describe('ruteTil med lite veinett', () => {
 });
 
 describe('ruteTil med ekte data', () => {
-  it('finner veien fra fergekaien til Hvervodden', () => {
-    const hvervodden = steder.find((s) => s.navn === 'Hvervodden')!;
-    const rute = ruteTil(vestgarden, hvervodden);
+  it('finner veien fra fergekaien til Vervodden', () => {
+    const vervodden = steder.find((s) => s.navn === 'Vervodden')!;
+    const rute = ruteTil(vestgarden, vervodden);
     expect(rute.meter).toBeGreaterThan(500);
     expect(rute.meter).toBeLessThan(6000);
     expect(rute.linje.length).toBeGreaterThan(2);
   });
 
   it('kjenner igjen steder som ikke kan nås til fots', () => {
-    expect(kanNas(steder.find((s) => s.navn === 'Hvervodden')!)).toBe(true);
+    expect(kanNas(steder.find((s) => s.navn === 'Vervodden')!)).toBe(true);
     expect(steder.filter((s) => !kanNas(s)).length).toBeLessThan(5);
   });
 

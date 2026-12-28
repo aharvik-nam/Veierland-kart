@@ -4,7 +4,7 @@ import { steder } from './steder';
 
 const na = new Date('2026-07-03T12:00:00');
 const rute: LagretRute = {
-  mal: steder.find((s) => s.navn === 'Hvervodden')!,
+  mal: steder.find((s) => s.navn === 'Vervodden')!,
   fra: { id: 'her', navn: 'Der du står', lat: 59.16, lng: 10.35 },
   paTur: true,
 };

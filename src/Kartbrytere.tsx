@@ -1,5 +1,5 @@
 // Bladet «Kart»: hva som tegnes på kartet. Åsene kan byttes ut med høydekurver. Skogen vises som tegnede trær eller som grønn
-// skogbunn, eller ikke i det hele tatt; husene og stedsnavnene slås av og på.
+// skogbunn, eller ikke i det hele tatt; husene, stedsnavnene og de gamle gårdsgrensene slås av og på.
 import { Ikon, type IkonId } from './ikoner';
 import { visBareOmriss, type Kartlagvalg } from './kartlag';
 
@@ -24,8 +24,13 @@ export default function Kartbrytere({ lag, endre }: { lag: Kartlagvalg; endre: (
         <Bryter ikon="skogbunn" navn="Skogbunn" pa={lag.skog === 'gronn'} trykk={() => skog('gronn')} />
         <Bryter ikon="hus" navn="Hus" pa={lag.hus} trykk={() => endre({ ...lag, hus: !lag.hus })} />
         <Bryter ikon="navn" navn="Stedsnavn" pa={lag.navn} trykk={() => endre({ ...lag, navn: !lag.navn })} />
+        <Bryter ikon="garder" navn="Gårder" pa={lag.garder} trykk={() => endre({ ...lag, garder: !lag.garder })} />
       </div>
-      {visBareOmriss(lag) && <p className="blad-merknad">Høyder, skog og hus vises ikke mens sol eller vind er på.</p>}
+      {visBareOmriss(lag) ? (
+        <p className="blad-merknad">Høyder, skog, hus og gårder vises ikke mens sol eller vind er på.</p>
+      ) : (
+        lag.garder && <p className="blad-merknad">Etter et eldre kart. Viser ikke dagens eiendomsgrenser.</p>
+      )}
     </div>
   );
 }

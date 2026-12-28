@@ -10,6 +10,7 @@ import type { Rute } from './rute';
 import { Ikon, ikonHtml } from './ikoner';
 import Kompass from './Kompass';
 import { leggTilHav } from './hav';
+import { lagGardsgrenser } from './gardsgrenser';
 import { leggTilKartnavn } from './kartnavnLag';
 import { lagHoydekurver } from './hoydekurver';
 import { visBareOmriss, type Kartlagvalg } from './kartlag';
@@ -218,12 +219,14 @@ export default function Kart(props: Props) {
     const omriss = fliser('eventyrkart-omriss', 1, kreditt);
     kart.attributionControl.setPrefix(false).setPosition('bottomleft');
     const navnerute = leggTilKartnavn(kart);
+    kart.createPane('gardsnavn').style.zIndex = '451';
     const lagFliser = {
       kurver: lagHoydekurver(2),
       // Skogbunnen er en myk flate: zoom 17 forstørres på zoom 18
       gronn: fliser('eventyrkart-skog', 3, undefined, 17),
       traer: fliser('eventyrkart-traer', 4),
       hus: fliser('eventyrkart-hus', 5),
+      garder: lagGardsgrenser(6, 'gardsnavn'),
     };
     const bruk = (v: Kartlagvalg) => {
       // Med sol eller vind på viser kartet bare omrisset, så skygge og vindstreker er lette å lese
@@ -232,12 +235,13 @@ export default function Kart(props: Props) {
       const utenAser = bareOmriss || v.kurver;
       (utenAser ? omriss : grunnkart).addTo(kart);
       (utenAser ? grunnkart : omriss).remove();
-      const pa = { kurver: !bareOmriss && v.kurver, traer: !bareOmriss && v.skog === 'traer', gronn: !bareOmriss && v.skog === 'gronn', hus: !bareOmriss && v.hus };
-      for (const id of ['kurver', 'gronn', 'traer', 'hus'] as const) {
+      const pa = { kurver: !bareOmriss && v.kurver, traer: !bareOmriss && v.skog === 'traer', gronn: !bareOmriss && v.skog === 'gronn', hus: !bareOmriss && v.hus, garder: !bareOmriss && v.garder };
+      for (const id of ['kurver', 'gronn', 'traer', 'hus', 'garder'] as const) {
         if (pa[id]) lagFliser[id].addTo(kart);
         else lagFliser[id].remove();
       }
       navnerute.style.display = v.navn ? '' : 'none';
+      kart.getContainer().classList.toggle('viser-garder', pa.garder);
       forhold.settSol(v.sol);
       forhold.settVind(v.vind);
     };
