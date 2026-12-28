@@ -1,15 +1,16 @@
 // Fortellinger: stedsnavn og lokalhistorie som vises når turen går forbi.
-// Alle ligger i src/data/fortellinger.json. Legg til nye der.
+// De ligger i src/data/fortellinger.json, og noen i src/data/steder.json (merket «underveis»).
 import fortellingerJson from './data/fortellinger.json';
 import type { Rute } from './rute';
 import type { Bilde } from './bilder';
+import { steder, type Kilde } from './steder';
 import { linjelengde, passeringer } from './veinett';
 
 export type Fortelling = {
   navn: string;
   tekst: string;
   /** Hvor historien er hentet fra, vist under teksten */
-  kilde?: string;
+  kilder?: Kilde[];
   /** Meter fra ruten den kan ses på, for noe som synes godt på avstand. Ellers MAKS_AVSTAND_TIL_RUTE */
   synligFra?: number;
   bilde?: Bilde;
@@ -17,7 +18,11 @@ export type Fortelling = {
   lng: number;
 };
 
-export const fortellinger = fortellingerJson as Fortelling[];
+/** Også stedene som er merket «underveis», med teksten fra kortet */
+export const fortellinger: Fortelling[] = [
+  ...(fortellingerJson as Fortelling[]),
+  ...steder.filter((s) => s.underveis).map(({ beskrivelse, navn, kilder, bilde, lat, lng }) => ({ navn, tekst: beskrivelse, kilder, bilde, lat, lng })),
+];
 
 /** Fortellinger lenger unna ruten enn dette tas ikke med */
 export const MAKS_AVSTAND_TIL_RUTE = 120;

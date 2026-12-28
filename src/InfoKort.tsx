@@ -2,13 +2,13 @@
 // kommer lite opp, med bare navnet og knappen, så kartet er synlig. Teksten får man ved å dra
 // kortet opp (eller trykke på det); dras det ned, blir det lite igjen, og så lukkes det.
 // Kortene viser ikke bilder foreløpig.
-import { useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { Fragment, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import LesOppKnapp from './LesOppKnapp';
 import { Ikon } from './ikoner';
 import { interesse } from './interesser';
 import { kanNas } from './rute';
 import { KAINAVN, hjem, omTekst, type Fastland, type Naa } from './ferge/ferge';
-import type { Sted } from './steder';
+import type { Kilde, Sted } from './steder';
 import type { Fortelling } from './fortellinger';
 
 /** Hvor høyt kortet kan dras opp: litt over halve skjermen */
@@ -100,6 +100,25 @@ function Ark({ hode, mer, fot, lukk, hva }: ArkProps) {
   );
 }
 
+/** «Kilde: Veierland forteller, s. 205–211», med lenke når kilden ligger på nettet */
+const Kildelinje = ({ kilder }: { kilder: Kilde[] }) => (
+  <p className="kreditt">
+    {kilder.length > 1 ? 'Kilder: ' : 'Kilde: '}
+    {kilder.map((k, i) => (
+      <Fragment key={k.navn}>
+        {i > 0 && ' · '}
+        {k.url ? (
+          <a href={k.url} target="_blank" rel="noreferrer">
+            {k.navn}
+          </a>
+        ) : (
+          k.navn
+        )}
+      </Fragment>
+    ))}
+  </p>
+);
+
 export function StedKort({ sted, gaaHit, lukk }: { sted: Sted; gaaHit: () => void; lukk: () => void }) {
   const i = interesse(sted.interesse);
   return (
@@ -124,7 +143,7 @@ export function StedKort({ sted, gaaHit, lukk }: { sted: Sted; gaaHit: () => voi
       mer={
         <>
           <p>{sted.beskrivelse}</p>
-          {sted.kilde && <p className="kreditt">Kilde: {sted.kilde}</p>}
+          {sted.kilder && <Kildelinje kilder={sted.kilder} />}
           {sted.nettside && (
             <a href={sted.nettside} target="_blank" rel="noreferrer">
               Nettside
@@ -215,7 +234,7 @@ export function FortellingKort({ fortelling, lukk, funn, leserOpp }: FortellingP
       mer={
         <>
           <p>{fortelling.tekst}</p>
-          {fortelling.kilde && <p className="kreditt">Kilde: {fortelling.kilde}</p>}
+          {fortelling.kilder && <Kildelinje kilder={fortelling.kilder} />}
         </>
       }
       fot={

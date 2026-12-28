@@ -3,6 +3,9 @@ import stederJson from './data/steder.json';
 import type { InteresseId } from './interesser';
 import type { Bilde } from './bilder';
 
+/** En bok eller en nettside. Nettsider har adresse */
+export type Kilde = { navn: string; url?: string };
+
 export type Sted = {
   /** Fast id laget av navnet, brukt i delelenker */
   id: string;
@@ -10,7 +13,9 @@ export type Sted = {
   interesse: InteresseId;
   beskrivelse: string;
   /** Hvor historien er hentet fra, vist under teksten */
-  kilde?: string;
+  kilder?: Kilde[];
+  /** Fortelles også som fortelling når ruten går forbi */
+  underveis?: boolean;
   nettside?: string;
   bilde?: Bilde;
   /** Velges foran nærmere steder med samme interesse når tiden rekker */

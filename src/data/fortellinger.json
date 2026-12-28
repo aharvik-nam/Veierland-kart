@@ -31,14 +31,15 @@
   },
   {
     "navn": "Bettybakken",
-    "tekst": "Bakken opp til Betty Amundsen.",
+    "tekst": "Bakken opp til Betty Amundsen. Hun og mannen, hvalskytteren Oscar Amundsen, bygde huset der oppe. Senere ble det hjemmet til forfatteren Jens Bjørneboe.",
+    "kilder": [{ "navn": "Veierland forteller, s. 205–207" }],
     "lat": 59.164162,
     "lng": 10.346146
   },
   {
     "navn": "Bjørneboes hus",
     "tekst": "Her bodde forfatteren Jens Bjørneboe det siste året av livet. Han flyttet hit våren 1975 for å få ro til å skrive, og eiketrærne på eiendommen sjarmerte ham.\n\nPå Veierland er vi stolte av at han valgte øya vår. I et brev fra januar 1976 kalte han den «et av verdens mirakler».\n\nHan er gravlagt på kirkegården vår. Når trærne er bare, kan du se huset derfra.",
-    "kilde": "Boken Veierland forteller, s. 205–211",
+    "kilder": [{ "navn": "Veierland forteller, s. 205–211" }],
     "synligFra": 150,
     "lat": 59.163874,
     "lng": 10.347158
@@ -141,7 +142,8 @@
   },
   {
     "navn": "Guttormhuset",
-    "tekst": "Her bodde Guttorm (nå Hov). Sommeren 1887 leide familien Munch dette huset. Den 23 år gamle Edvard Munch malte «Blomstereng, Veierland ved Tønsberg» på den nærliggende Løkka – beskrevet som «et lite mesterverk, et fargemettet nattlandskap». Maleriet henger i Nasjonalmuseet.",
+    "tekst": "Her bodde Guttorm (nå Hov). Sommeren 1887 leide familien Munch dette huset. Den sommeren malte den 23 år gamle Edvard Munch «Blomstereng på Veierland», etter det som fortelles på Løkka like ved. Maleriet henger i Nasjonalmuseet i Oslo.",
+    "kilder": [{ "navn": "Nasjonalmuseet, Blomstereng på Veierland", "url": "https://www.nasjonalmuseet.no/samlingen/objekt/NG.M.01235b" }],
     "lat": 59.16031,
     "lng": 10.34753
   },
@@ -225,7 +227,8 @@
   },
   {
     "navn": "Løkka",
-    "tekst": "Jorde opprinnelig inngjerdet for seg selv i utmarka. Edvard Munch malte «Blomstereng, Veierland ved Tønsberg» (1887) her – beskrevet som «et lite mesterverk, et fargemettet nattlandskap». Maleriet henger i Nasjonalmuseet.",
+    "tekst": "Jorde opprinnelig inngjerdet for seg selv i utmarka. Her skal Edvard Munch ha malt «Blomstereng på Veierland» sommeren 1887 – beskrevet som «et lite mesterverk, et fargemettet nattlandskap». To år senere viste han det på sin første separatutstilling. Nå henger det i Nasjonalmuseet i Oslo.",
+    "kilder": [{ "navn": "Nasjonalmuseet, Blomstereng på Veierland", "url": "https://www.nasjonalmuseet.no/samlingen/objekt/NG.M.01235b" }],
     "lat": 59.161122,
     "lng": 10.34271
   },

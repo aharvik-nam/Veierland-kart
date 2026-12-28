@@ -186,11 +186,48 @@
   {
     "navn": "Bjørneboes hus",
     "interesse": "historie",
-    "beskrivelse": "Forfatteren Jens Bjørneboe (1920–1976) skrev blant annet «Jonas», «Bestialitetens historie» og «Haiene». Våren 1975 flyttet han til Veierland for å få ro til å skrive, og her bodde han det siste året av livet. Vi er stolte av at han valgte øya vår. I et brev fra januar 1976 kalte han den «et av verdens mirakler».\n\nHan er gravlagt på kirkegården vår, under en grovt tilhugd naturstein. Når trærne er bare, kan du se huset derfra.\n\nHuset heter Eikvold og er en sveitservilla, bygd av hvalskytter Oscar Amundsen og kona Betty. Senere eide forfatterparet Karin Bang og Aasmund Brynildsen det, og så Ole Paus, som solgte det til Bjørneboe. Eiketrærne på eiendommen sjarmerte ham. Han skrev ved en marmorplate på et gammelt symaskinunderstell, og på stuebordet lå et haikranium. Han planla også en roman om hvalfangst.",
-    "kilde": "Boken Veierland forteller, s. 205–211",
+    "beskrivelse": "Forfatteren Jens Bjørneboe (1920–1976) skrev blant annet «Jonas», «Bestialitetens historie» og «Haiene». Våren 1975 flyttet han til Veierland for å få ro til å skrive, og her bodde han det siste året av livet. Vi er stolte av at han valgte øya vår. I et brev fra januar 1976 kalte han den «et av verdens mirakler».\n\nHan er gravlagt på kirkegården vår, under en grovt tilhugd naturstein. Når trærne er bare, kan du se huset derfra.\n\nHuset heter Eikvold og er en sveitservilla, bygd av hvalskytter Oscar Amundsen og kona Betty, som Bettybakken like ved har navn etter. Senere eide forfatterparet Karin Bang og Aasmund Brynildsen det, og så Ole Paus, som solgte det til Bjørneboe. Eiketrærne på eiendommen sjarmerte ham. Han skrev ved en marmorplate på et gammelt symaskinunderstell, og på stuebordet lå et haikranium. Han planla også en roman om hvalfangst.",
+    "kilder": [{ "navn": "Veierland forteller, s. 205–211" }],
     "utenSti": true,
     "ikkeHit": "Huset er privat, men du ser det fra veien når du går mot kirken.",
     "lat": 59.163874,
     "lng": 10.347158
+  },
+  {
+    "navn": "Skipsverftet på Oslebakke",
+    "interesse": "historie",
+    "beskrivelse": "Det var særlig her, i havna ved Oslebakksundet, at det ble bygd skuter på Veierland. Enken Anna Katrine drev både gården og gjestgiveriet. I 1797 hentet hun skipsbyggere fra Arendal og Grimstad og fikk bygd skuta «Eneste Søster». En av dem, Anders Andersen, giftet seg med datteren hennes og ble byggmester på gården.\n\nFram til 1830 ble det bygd sju–åtte nye skuter her. «Emanuel Weier» gikk av stabelen på sankthansdagen 1807. Allerede på jomfruturen samme sommer ble den tatt, trolig av engelskmennene.",
+    "kilder": [
+      { "navn": "Helge Paulsen, Nøtterøy. 1800-årene (1986), s. 7, 118–123 og 130–133" },
+      { "navn": "Skutene fra Veierland", "url": "https://www.notteroyhistorielag.no/skutene-fra-veierland/" }
+    ],
+    "underveis": true,
+    "lat": 59.144677,
+    "lng": 10.365298
+  },
+  {
+    "navn": "Skuta som ble kapret",
+    "interesse": "historie",
+    "beskrivelse": "I 1805 fikk skipper Herman Kristensen bygd skuta «De Tvende Brødre» hjemme på gården Tangen. Under krigen seilte den til Danmark etter korn til Drammen.\n\nVåren 1808 var de endelig på vei hjem. Den 2. april døde skipperen om bord, bare 37 år gammel, og en styrmann på knapt 20 måtte ta over. Kvelden etter ble de tatt av en svensk kaper ved Skagen. De var sju mann mot 35 og to kanoner. Skuta gikk tapt, og mannskapet ble satt i arrest i Marstrand.\n\nTangen fortsatte å bygge skuter. «Mathilde» gikk av stabelen i 1835, og «To Venner» fra 1864 var trolig den siste som ble bygd på øya. Nøyaktig hvor på Tangen de lå på beddingen, vet vi ikke.",
+    "kilder": [
+      { "navn": "Helge Paulsen, Nøtterøy. 1800-årene (1986), s. 9–10, 129 og 503" },
+      { "navn": "Veierland under Napoleonskrigene", "url": "https://www.notteroyhistorielag.no/veierland-under-napoleonskrigene/" },
+      { "navn": "Skutene fra Veierland", "url": "https://www.notteroyhistorielag.no/skutene-fra-veierland/" }
+    ],
+    "underveis": true,
+    "lat": 59.147632,
+    "lng": 10.347826
+  },
+  {
+    "navn": "Briggen «Atalie Marie»",
+    "interesse": "historie",
+    "beskrivelse": "På Alby fikk Thor Davidsen bygd briggen «Atalie Marie» i 1856 og 1857, av norsk eik, bok og furu. Så vidt vi vet er det den største skuta som er bygd på Veierland.\n\nI 1860 solgte han det meste av den, blant annet til en stor reder i Tønsberg. Tre år senere, i desember 1863, forliste briggen på kysten av Nederland. Nøyaktig hvor på gården den ble bygd, vet vi ikke.",
+    "kilder": [
+      { "navn": "Helge Paulsen, Nøtterøy. 1800-årene (1986), s. 517–518" },
+      { "navn": "Skutene fra Veierland", "url": "https://www.notteroyhistorielag.no/skutene-fra-veierland/" }
+    ],
+    "underveis": true,
+    "lat": 59.16458,
+    "lng": 10.354328
   }
 ]

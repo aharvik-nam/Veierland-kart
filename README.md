@@ -81,7 +81,8 @@ Legg til en linje i `src/data/steder.json`:
 
 Legg til `"anbefalt": true` for steder som er verdt en omvei. De får en stjerne på kortet.
 Legg til `"utenSti": true` for steder man ikke går til. De står på kartet, men uten «Gå hit». Med `"ikkeHit": "Huset er privat."` skriver du selv hvorfor.
-Legg til `"kilde": "Boken …, s. 12"` på steder og fortellinger for å oppgi kilden under teksten.
+Legg til `"kilder": [{ "navn": "Boken …, s. 12" }]` på steder og fortellinger for å oppgi kilden under teksten. En nettside får også `"url"`.
+Legg til `"underveis": true` på et sted som også skal være en fortelling når ruten går forbi.
 Fortellinger dukker opp når ruten går innenfor 120 m. Med `"synligFra": 150` kan noe som ses på avstand få lengre rekkevidde.
 
 `interesse` er en av `historie`, `bading`, `mat`, `natur` og `havn`. Steder lenger enn 150 m fra en sti får «Kan ikke nås til fots» i stedet for «Gå hit».

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fortellingerLangs, type Fortelling } from './fortellinger';
+import { fortellinger, fortellingerLangs, type Fortelling } from './fortellinger';
 import { kanNas, ruteTil, type Rute } from './rute';
 import { apneKaier } from './ferge/ferge';
 import { steder } from './steder';
@@ -21,6 +21,16 @@ describe('fortellingerLangs', () => {
     expect(svar.length).toBeGreaterThan(0);
     expect(svar.every((u, i) => i === 0 || u.meter >= svar[i - 1].meter)).toBe(true);
     expect(svar.every((u) => u.meter >= 0 && u.meter <= rute.meter)).toBe(true);
+  });
+
+  it('forteller om skutene når man går til Oslebakke, Tangen og Alby', () => {
+    const [kai] = apneKaier(new Date('2027-07-03'));
+    for (const navn of ['Skipsverftet på Oslebakke', 'Skuta som ble kapret', 'Briggen «Atalie Marie»']) {
+      const sted = steder.find((s) => s.navn === navn)!;
+      expect(kanNas(sted)).toBe(true);
+      expect(fortellingerLangs(ruteTil(kai, sted)).map((u) => u.fortelling.navn)).toContain(navn);
+    }
+    expect(new Set(fortellinger.map((x) => x.navn)).size).toBe(fortellinger.length);
   });
 
   it('forteller om Bjørneboes hus på vei til kirken, men sender ingen til huset', () => {
