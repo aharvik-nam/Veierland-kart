@@ -1,6 +1,6 @@
 // Naturen på Veierland: artene som er funnet på øya (src/data/arter.json, hentet med
 // scripts/hent-arter.mjs), et håndplukket utvalg med tekst og tiden de er lettest å se
-// (src/data/utvalg.json), og korte sitater om plantene fra Store norske leksikon (src/data/snl.json,
+// (src/data/utvalg.json), og korte sitater om artene fra Store norske leksikon (src/data/snl.json,
 // hentet med scripts/hent-snl.mjs).
 import { useEffect, useState } from 'react';
 import type { IkonId } from './ikoner';
@@ -39,8 +39,8 @@ export type Art = {
   snl?: Leksikonsitat;
 };
 
-/** Et ordrett utdrag, artikkelen det er fra, og hvem som har skrevet den når det er oppgitt */
-export type Leksikonsitat = { sitat: string; av?: string[]; url: string };
+/** Et ordrett utdrag, artikkelen det er fra, og hvem som har skrevet den når det er oppgitt. Navnet er med når Artsdatabanken ikke har noe */
+export type Leksikonsitat = { sitat: string; av?: string[]; url: string; navn?: string };
 
 export type Artsbilde = { fil: string; kreditt: string; kilde: string };
 
@@ -80,7 +80,7 @@ export function brukArter(trengs: boolean): Artsdata | null {
       ([arter, snl]) => {
         const sitater = snl.default.arter as Record<string, Leksikonsitat>;
         const data = arter.default as unknown as Artsdata;
-        hentet = { ...data, snlHentet: snl.default.hentet, arter: data.arter.map((a) => ({ ...a, snl: sitater[a.latin] })) };
+        hentet = { ...data, snlHentet: snl.default.hentet, arter: data.arter.map((a) => ({ ...a, navn: a.navn ?? sitater[a.latin]?.navn ?? null, snl: sitater[a.latin] })) };
         if (!borte) setData(hentet);
       },
       () => {}, // uten nett: utvalget virker likevel

@@ -1,4 +1,4 @@
-// Henter korte utdrag om plantene på øya fra Store norske leksikon (src/data/snl.json).
+// Henter korte utdrag om artene på øya fra Store norske leksikon (src/data/snl.json).
 //
 // De fleste artiklene der har «begrenset gjenbruk»: da er det lov å sitere et utdrag og lenke, men ikke
 // å gjengi artikkelen (https://meta.snl.no/begrenset_gjenbruk). Derfor tar vi bare et par setninger,
@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const UT = new URL('../src/data/snl.json', import.meta.url);
 const MAKS = 240;
-const arter = JSON.parse(readFileSync(new URL('../src/data/arter.json', import.meta.url), 'utf8')).arter.filter((a) => a.gruppe === 'planter' && a.navn);
+const arter = JSON.parse(readFileSync(new URL('../src/data/arter.json', import.meta.url), 'utf8')).arter;
 
 async function hent(url, forsok = 3) {
   for (let i = 1; ; i++) {
@@ -29,18 +29,27 @@ const tekst = (html = '') =>
     .replace(/\s+/g, ' ')
     .trim();
 
+const delOpp = (t) => t.split(/(?<=[a-zæøå)»][.!?]|\[…\]) (?=[A-ZÆØÅ«])/);
+
 /** Så mange hele setninger fra starten som det er plass til */
 function setninger(t, plass) {
   let ut = '';
-  for (const s of t.split(/(?<=[a-zæøå)»][.!?]|\[…\]) (?=[A-ZÆØÅ«])/)) {
+  for (const s of delOpp(t)) {
     if ((ut + s).length > plass) break;
     ut += (ut && ' ') + s;
   }
-  return ut;
+  return ut.replace(/([.!?]) \[…\]$/, '$1');
 }
 
+/** Et kort sitat kan si «utmerket matsopp» og mangle den giftige dobbeltgjengeren i neste setning. Ta det bort */
+const utenMat = (t) =>
+  delOpp(t)
+    .map((s) => (/matsopp|spiselig|ikke giftig/i.test(s) ? '[…]' : s))
+    .join(' ')
+    .replace(/\[…\]( \[…\])+/g, '[…]');
+
 /** Artikkelen begynner ofte med «er en …», rett etter tittelen */
-function utdrag(artikkel, navn) {
+function utdrag(artikkel, navn, gruppe) {
   const [ingress, ...deler] = artikkel.xhtml_body.split(/<h2[^>]*>/);
   const avsnitt = (html) => [...html.matchAll(/<p[^>]*>(.*?)<\/p>/gs)].map((m) => tekst(m[1])).filter(Boolean);
   const forste = avsnitt(ingress)
@@ -50,10 +59,11 @@ function utdrag(artikkel, navn) {
   // Etter tittelen kommer «er en …», «eller tågebær, er …», eller et ledd med komma foran
   const tittel = navn[0].toUpperCase() + navn.slice(1);
   const hele = /^[a-zæøå]/.test(forste) ? `${tittel}${/^(er|var|eller) /.test(forste) ? '' : ','} ${forste}` : forste;
-  const start = setninger(hele, MAKS);
+  const rens = gruppe === 'sopp' ? utenMat : (t) => t;
+  const start = setninger(rens(hele), MAKS);
   // «… er en flerårig urt i kattehalefamilien.» sier lite alene. Ta med hvordan den ser ut eller hvor den vokser
   const mer = deler.map((d) => d.split('</h2>')).find(([h]) => /beskriv|skildring|utseende|utbred|utbrei|voksested|levevis/i.test(h));
-  const fortsettelse = start.length < 100 && mer ? setninger(avsnitt(mer[1])[0] ?? '', MAKS - start.length) : '';
+  const fortsettelse = start.length < 100 && mer ? setninger(rens(avsnitt(mer[1])[0] ?? ''), MAKS - start.length) : '';
   return fortsettelse && !start.includes(fortsettelse) ? `${start} […] ${fortsettelse}` : start;
 }
 
@@ -68,8 +78,8 @@ function erOmArten(artikkel, latin) {
 }
 
 async function finn({ navn, latin }) {
-  const direkte = await hent(`https://snl.no/${encodeURIComponent(navn.replaceAll(' ', '_'))}.json`);
-  if (erOmArten(direkte, latin)) return direkte;
+  const direkte = navn && (await hent(`https://snl.no/${encodeURIComponent(navn.replaceAll(' ', '_'))}.json`));
+  if (direkte && erOmArten(direkte, latin)) return direkte;
   for (const t of (await hent(`https://snl.no/api/v1/search?${new URLSearchParams({ query: latin, limit: 3 })}`)) ?? []) {
     if (t.encyclopedia_id !== 1) continue;
     const a = await hent(t.article_url_json);
@@ -79,24 +89,27 @@ async function finn({ navn, latin }) {
 }
 
 const ut = {};
-const uten = [];
+const treff = {};
 let neste = 0;
 // Fire om gangen, så vi ikke belaster leksikonet
 await Promise.all(Array.from({ length: 4 }, async () => {
   while (neste < arter.length) {
     const art = arter[neste++];
     const a = await finn(art);
-    const sitat = a && utdrag(a, a.title.split(' – ')[0]);
+    const tittel = a?.title.split(/ [–-] /)[0];
+    const sitat = a && utdrag(a, tittel, art.gruppe);
+    const g = (treff[art.gruppe] ??= { med: 0, uten: [] });
     if (!sitat) {
-      uten.push(art.navn);
+      g.uten.push(art.navn ?? art.latin);
       continue;
     }
+    g.med++;
     // «Store norske leksikon (2005–2007)» og andre verk står også som forfattere
     const av = a.authors.map((f) => f.full_name.trim()).filter((n) => !/\(\d{4}/.test(n));
-    ut[art.latin] = { sitat, ...(av.length && { av }), url: a.url };
+    ut[art.latin] = { sitat, ...(av.length && { av }), url: a.url, ...(!art.navn && { navn: tittel.toLowerCase() }) };
   }
 }));
 
 const latin = Object.keys(ut).sort();
 writeFileSync(UT, `{"hentet":"${new Date().toISOString().slice(0, 10)}","arter":{\n${latin.map((l) => `${JSON.stringify(l)}:${JSON.stringify(ut[l])}`).join(',\n')}\n}}\n`);
-console.log(`${latin.length} av ${arter.length} planter. Uten artikkel om arten: ${uten.sort().join(', ')}`);
+for (const [g, { med, uten }] of Object.entries(treff)) console.log(`${g}: ${med} av ${med + uten.length}. Uten artikkel om arten: ${uten.sort().join(', ')}`);

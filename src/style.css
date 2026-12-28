@@ -328,6 +328,9 @@ button { font: inherit; color: inherit; }
 .art-bilde { display: grid; place-items: center; flex: none; width: 48px; height: 48px; overflow: hidden; border-radius: 50%; background: var(--pergament-lys); box-shadow: inset 0 0 0 1px var(--strek); }
 .art-bilde.stort { width: 104px; height: 104px; }
 .art-bilde img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; }
+/* Lange norske og latinske navn får ikke alltid plass ved siden av hverandre */
+.artskort .meny-topp small { white-space: normal; text-align: right; }
+@media (max-width: 350px) { .artskort .meny-topp h2 { font-size: 1.15rem; } .artskort .meny-topp small { font-size: 0.8rem; } }
 .artskort { max-height: 62vh; overflow-y: auto; overscroll-behavior: contain; }
 .art-tekst { display: flex; align-items: center; gap: 15px; }
 .art-tekst p { margin: 0; line-height: 1.35; }

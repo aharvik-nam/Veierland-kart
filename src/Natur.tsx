@@ -239,7 +239,7 @@ function Alle({ gruppe, her, apne, tilbake, data }: Props & { gruppe: Artsgruppe
             <summary>Hvor funnene kommer fra</summary>
             <p>
               <Kreditt />. Navnene og rødlista er fra Artsdatabanken. Hentet {new Date(data.hentet).toLocaleDateString('nb-NO', { dateStyle: 'long' })}.
-              {gruppe === 'planter' && ` Sitatene om plantene er fra Store norske leksikon, hentet ${new Date(data.snlHentet).toLocaleDateString('nb-NO', { dateStyle: 'long' })}.`}
+              {' '}Sitatene er fra Store norske leksikon, hentet {new Date(data.snlHentet).toLocaleDateString('nb-NO', { dateStyle: 'long' })}.
             </p>
             <ul>
               {data.kilder.map((k) => (

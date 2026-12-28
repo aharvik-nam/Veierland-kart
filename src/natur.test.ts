@@ -68,14 +68,19 @@ describe('prikkerTil', () => {
 });
 
 describe('sitatene fra Store norske leksikon', () => {
-  it('er korte, og om planter som er funnet på øya', () => {
-    const planter = new Set(arter.filter((a) => a.gruppe === 'planter').map((a) => a.latin));
+  it('er korte, og om arter som er funnet på øya', () => {
+    const funnet = new Set(arter.map((a) => a.latin));
     for (const [latin, { sitat, url }] of Object.entries(snl.arter)) {
-      expect(planter, latin).toContain(latin);
+      expect(funnet, latin).toContain(latin);
       // Leksikonet lar oss sitere utdrag, ikke gjengi artikler
       expect(sitat.length, latin).toBeLessThanOrEqual(260);
-      expect(sitat, latin).toMatch(/^[A-ZÆØÅ]/);
+      expect(sitat, latin).toMatch(/^(\[…\] )?[A-ZÆØÅ]/);
       expect(url).toMatch(/^https:\/\/snl\.no\//);
+    }
+  });
+  it('sier ikke at en sopp kan spises, for forbeholdene får ikke plass', () => {
+    for (const { latin } of arter.filter((a) => a.gruppe === 'sopp')) {
+      expect((snl.arter as Record<string, { sitat: string }>)[latin]?.sitat ?? '', latin).not.toMatch(/matsopp|spiselig|ikke giftig/i);
     }
   });
   it('gir en plante eget kort, i plantenes farge på kartet', () => {
