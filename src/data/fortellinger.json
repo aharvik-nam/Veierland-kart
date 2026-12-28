@@ -485,5 +485,85 @@
     "kilder": [{ "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 30, 36 og kart" }],
     "lat": 59.14731,
     "lng": 10.341895
+  },
+  {
+    "navn": "Da Veierland var to øyer",
+    "tekst": "I bronsealderen, for rundt 3500 år siden, var det sjø her. Havet sto omtrent 15 meter høyere enn i dag. Veierland var to øyer med et sund imellom og mange små holmer rundt.\n\nÅsen vest for jordet var en lang, smal holme i sundet. Gravrøysene der oppe kan være fra den tiden. Om noen bodde på øyene da, vet vi ikke.\n\nLandet steg sakte, og sundet ble grunnere. For rundt 1600 år siden sto havet omtrent fem meter høyere enn i dag, og da var de to øyene blitt til én. Jordene her er gammel sjøbunn.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 20–26" },
+      { "navn": "Nøtterøy – fra istid til nåtid", "url": "https://www.notteroyhistorielag.no/notteroy-fra-istid-til-natid/" },
+      { "navn": "Kulturminner i Tjømeskjærgården, s. 132", "url": "https://faerder.kommune.no/_f/p1/i35e58682-a541-424c-a823-0de229241d7a/rapport-fra-registrering-av-kulturminner-i-tjome-skjargarden-2018-2020.pdf" }
+    ],
+    "lat": 59.16432,
+    "lng": 10.35025
+  },
+  {
+    "navn": "Flintøksa fra steinalderen",
+    "tekst": "For rundt 8000 år siden sto havet omtrent 47 meter høyere enn i dag. Da var Brentås på det meste et skjær, og nesten hele Veierland lå under vann.\n\nLandet steg, og senere i steinalderen kom det folk hit. Noen mistet en flintøks, kanskje på jakt. Den ble funnet igjen mot slutten av 1800-tallet. Hvor på øya den lå, er ikke kjent.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 20" },
+      { "navn": "Nøtterøy – fra istid til nåtid", "url": "https://www.notteroyhistorielag.no/notteroy-fra-istid-til-natid/" },
+      { "navn": "Gravhauger, flintøkser og strandsittere", "url": "https://www.notteroyhistorielag.no/gravhauger-flintokser-og-strandsittere/" }
+    ],
+    "lat": 59.1564,
+    "lng": 10.36106
+  },
+  {
+    "navn": "Smeden fra vikingtiden",
+    "tekst": "I vikingtiden ble en smed gravlagt på øya, trolig her på Vestgården. Da et av gravfunnene ble levert inn, ble det notert at det var flere slike hauger på gården. Noen av dem er nok pløyd bort siden.\n\nVeierland var et bondesamfunn, med både frie folk og slaver. Arkeologen Jan Brendalsmo tror at smeden også arbeidet for folk på begge sider av fjorden.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 22–23" }
+    ],
+    "lat": 59.16124,
+    "lng": 10.34717
+  },
+  {
+    "navn": "Da mennene var på hvalfangst",
+    "tekst": "I 1840-årene begynte selfangsten i Ishavet, og Svend Foyn fikk med seg uvanlig mange fra Veierland. Fra 1868 gikk de over til hvalfangst. Det preget øya i hundre år.\n\nMens mennene var borte, drev kvinnene gårdene sammen med gamle menn og unge gutter. Her på Brekke var mannen på hvalfangst med Foyn i Finnmark da kona kjøpte gården i 1890-årene. Den var nedslitt og gjengrodd. Hun leide inn nabokoner og andre for 20 øre dagen og mat, og de hakket jorda ren for ugress. Sønnen husket latteren og det gode humøret.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 27" },
+      { "navn": "«Søren Prest forteller», Veierlendingen nr. 5 og 6, 1989", "url": "https://www.veierland.org/s/Veierlendingen-198905.pdf" }
+    ],
+    "lat": 59.1508,
+    "lng": 10.36107
+  },
+  {
+    "navn": "Et småbruk i nesten hvert hus",
+    "tekst": "I 1930-årene var de fleste mennene på øya hvalfangere, og skolen hadde rundt 50 elever. Nesten hvert hus var et lite småbruk med poteter, bærbusker, frukttrær og høns. Mange hadde også gris og ei ku eller to.\n\nArbeidet var strengt delt. Kvinnene hadde hus, hage og fjøs. Mennene hadde båt, børse og stall. Folk fisket mye hummer, og det var størje og nise i fjorden.\n\nEn tid hadde øya to butikker, og noen år også egen baker. Med så mange dyr trengtes det også mange grinder.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 28 og 32" }
+    ],
+    "lat": 59.15123,
+    "lng": 10.35254
+  },
+  {
+    "navn": "De første badegjestene",
+    "tekst": "Rundt 1920 kom de første badegjestene til Veierland. De leide rom hos folk på øya, og familien flyttet selv ned i kjelleren eller ut i bryggerhuset. Mange gjester kom tilbake år etter år.\n\nDen første hytta het «Porto Fino» og ble bygd ved Krikakilen litt før 1927. Hyttebyggingen skjøt fart like før andre verdenskrig, og enda mer etterpå. Da hvalfangsten tok slutt i 1960-årene, gjorde tomtesalg og hyttebygging overgangen lettere for noen av dem som mistet arbeidet.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 29" },
+      { "navn": "Liv Andersen, «Jentedo med fire hull»", "url": "https://www.notteroyhistorielag.no/jentedo-med-fire-hull/" }
+    ],
+    "lat": 59.14848,
+    "lng": 10.35253
+  },
+  {
+    "navn": "Rutebåten «Vrengen»",
+    "tekst": "I 1880 begynte rutebåtene å legge til på Alby. Før det måtte folk til Langø. Båtene gikk daglig og hadde servering om bord.\n\nSenere gikk «Vrengen» herfra klokka 8.15 hver morgen. Skipperen sa at han ikke trengte klokke om sommeren. Når kuene ble drevet forbi på vei til skogen, var det tid for å kaste loss.\n\nI 1938 fikk øya fergen «Veierland I», etter tegninger av hvalskytteren Oscar Amundsen fra øya. Under andre verdenskrig ble den beslaglagt, og alle måtte krysse fjorden i åpne snekker.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 18" },
+      { "navn": "Liv Andersen, «Jentedo med fire hull»", "url": "https://www.notteroyhistorielag.no/jentedo-med-fire-hull/" }
+    ],
+    "lat": 59.1649,
+    "lng": 10.34359
+  },
+  {
+    "navn": "Kristine Post",
+    "tekst": "Kristine Isaksen, som folk kalte Kristine Post, bodde i Rønningen. I 1878 ble hun enke med fem barn, og mannen etterlot seg lite annet enn en gammel pram. Da gjorde hun seg selv til postbud. Hun samlet inn brev på øya, rodde dem til Kjøpmannskjær flere ganger i uka og gikk rundt med posten hun fikk med tilbake.\n\nOm vinteren måtte hun noen ganger hogge seg gjennom isen med øks. En dag det ble skutt med skarpt i fjorden, fikk hun ordre om å komme seg vekk. Hun svarte at hun skulle ro bort til blinken, for der var det tryggest.\n\nTil slutt ble hun Veierlands første statsansatte. Hun døde i 1925, og graven på kirkegården er tatt vare på.",
+    "kilder": [
+      { "navn": "Veierlands første statsansatte", "url": "https://www.notteroyhistorielag.no/veierlands-forste-statsansatte/" },
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 19" }
+    ],
+    "lat": 59.1534,
+    "lng": 10.36347
   }
 ]
