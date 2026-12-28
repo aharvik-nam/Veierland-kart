@@ -336,6 +336,8 @@ button { font: inherit; color: inherit; }
 .art-tekst p { margin: 0; line-height: 1.35; }
 .for-i-tiden h3 { margin: 0 0 2px; font-size: 1.15rem; font-weight: 400; font-style: italic; color: var(--sepia); }
 .for-i-tiden p { margin: 0; line-height: 1.35; }
+.for-i-tiden p + p { margin-top: 7px; }
+.obs { color: var(--sinober); }
 /* Året: månedene arten er lettest å se er strøket med blekk, og måneden nå er i sinober */
 .aret { display: flex; gap: 3px; }
 .aret span { flex: 1; padding-top: 4px; border-top: 3px solid var(--strek); text-align: center; font-size: 0.92rem; line-height: 1; color: var(--sepia); }

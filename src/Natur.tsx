@@ -14,6 +14,7 @@ import {
   sammeSted,
   statusTekst,
   tidTekst,
+  utenFunn,
   utgivere,
   utvalgtArt,
   type Art,
@@ -131,7 +132,7 @@ const Soppvarsel = () => <p className="arter-merknad">Appen er ikke en soppbok. 
 
 function Artskort({ latin, tilbake, mnd, data }: Props & { latin: string }) {
   const utvalgt = utvalgtArt(latin);
-  const funn = data?.arter.find((a) => a.latin === latin);
+  const funn = (data?.arter ?? []).concat(utenFunn).find((a) => a.latin === latin);
   const art = utvalgt ?? funn;
   if (!art) return null;
   const status = funn && statusTekst(funn);
@@ -161,11 +162,23 @@ function Artskort({ latin, tilbake, mnd, data }: Props & { latin: string }) {
       )}
       {bruk && (
         <section className="for-i-tiden">
-          <h3>Før i tiden</h3>
-          <p>
-            {bruk.tekst}
-            {bruk.forbehold && <em> Dette er historie, ikke råd.</em>}
-          </p>
+          <h3>{bruk.tittel ?? 'Før i tiden'}</h3>
+          {bruk.tekst.split('\n').map((avsnitt, i, alle) => (
+            <p key={i}>
+              {avsnitt}
+              {bruk.forbehold && !bruk.obs && i === alle.length - 1 && <em> Dette er historie, ikke råd.</em>}
+            </p>
+          ))}
+          {bruk.bruktTil && (
+            <p>
+              <strong>Brukt til:</strong> {bruk.bruktTil}.
+            </p>
+          )}
+          {bruk.obs && (
+            <p>
+              <strong className="obs">Obs:</strong> {bruk.obs}
+            </p>
+          )}
         </section>
       )}
       {art.gruppe === 'sopp' && <Soppvarsel />}
@@ -176,7 +189,9 @@ function Artskort({ latin, tilbake, mnd, data }: Props & { latin: string }) {
               <strong>{status}.</strong>{' '}
             </>
           )}
-          Registrert {funn.antall === 1 ? 'én gang' : `${funn.antall} ganger`} på øya, sist i {funn.siste}. {stedTekst(funn)}
+          {funn.antall > 0
+            ? `Registrert ${funn.antall === 1 ? 'én gang' : `${funn.antall} ganger`} på øya, sist i ${funn.siste}. ${stedTekst(funn)}`
+            : 'Ingen har registrert den på øya.'}
         </p>
       )}
       <p className="kreditt">
@@ -199,9 +214,9 @@ function Artskort({ latin, tilbake, mnd, data }: Props & { latin: string }) {
 const Kilder = ({ kilder }: Pick<Bruk, 'kilder'>) => (
   <>
     Historien bygger på{' '}
-    {utgivere(kilder).map(([utgiver, artikler], i) => (
+    {utgivere(kilder).map(([utgiver, artikler], i, alle) => (
       <Fragment key={utgiver}>
-        {i > 0 && ' og '}
+        {i > 0 && (i < alle.length - 1 ? ', ' : ' og ')}
         {utgiver} (
         {artikler.map((a, n) => (
           <Fragment key={a.url}>
@@ -240,6 +255,7 @@ const Kreditt = (): ReactNode => (
 function Alle({ gruppe, her, bareFor, apne, tilbake, data }: Props & Extract<Naturskjerm, { vis: 'alle' }>) {
   const g = artsgruppe(gruppe);
   const arter = (data?.arter ?? [])
+    .concat(data && bareFor ? utenFunn : [])
     .filter((a) => a.gruppe === gruppe && (!bareFor || forITiden(a.latin)) && (!her || a.steder?.some((s) => sammeSted(s, her))))
     .sort((a, b) => Number(!a.navn) - Number(!b.navn) || (a.navn ?? a.latin).localeCompare(b.navn ?? b.latin, 'nb'));
   return (
@@ -258,9 +274,9 @@ function Alle({ gruppe, her, bareFor, apne, tilbake, data }: Props & Extract<Nat
                   <em>{[a.navn && a.latin, statusTekst(a)].filter(Boolean).join(' · ')}</em>
                 </span>
                 <small>
-                  {a.antall} funn
+                  {a.antall ? `${a.antall} funn` : 'ikke funnet'}
                   <br />
-                  {a.siste ? `sist ${a.siste}` : ''}
+                  {a.antall ? a.siste > 0 && `sist ${a.siste}` : 'på øya'}
                 </small>
               </>
             );

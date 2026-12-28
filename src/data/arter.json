@@ -121,7 +121,7 @@
 {"navn":"takrør","latin":"Phragmites australis","gruppe":"planter","antall":4,"siste":2024,"steder":[[59.146,10.348],[59.165,10.354],[59.165,10.36]]},
 {"navn":"løvmeis","latin":"Poecile palustris","gruppe":"fugler","antall":4,"siste":2023},
 {"navn":"kantkonvall","latin":"Polygonatum odoratum","gruppe":"planter","antall":4,"siste":2025,"steder":[[59.152,10.338],[59.154,10.344],[59.166,10.356]]},
-{"navn":null,"latin":"Quercusia quercus","gruppe":"dyr","antall":4,"siste":1984},
+{"navn":"eikestjertvinge","latin":"Quercusia quercus","gruppe":"dyr","antall":4,"siste":1984},
 {"navn":"rødstilk","latin":"Tringa totanus","gruppe":"fugler","antall":4,"siste":2023,"rodliste":"NT","skjermet":true},
 {"navn":"blåbær","latin":"Vaccinium myrtillus","gruppe":"planter","antall":4,"siste":2023,"steder":[[59.154,10.342],[59.15,10.356]]},
 {"navn":"mørkkongslys","latin":"Verbascum nigrum","gruppe":"planter","antall":4,"siste":2025,"steder":[[59.158,10.354],[59.153,10.348],[59.154,10.338]]},

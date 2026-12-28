@@ -69,23 +69,23 @@ describe('prikkerTil', () => {
 
 describe('hva artene ble brukt til før i tiden', () => {
   const tekster = Object.entries(bruk as Record<string, Bruk>);
-  it('er korte tekster om arter som er funnet på øya, med norsk navn', () => {
+  it('er korte tekster om arter med norsk navn, og bare de som ikke er funnet på øya har navnet her', () => {
     const funnet = new Map(arter.map((a) => [a.latin, a.navn]));
-    for (const [latin, { tekst, kilder }] of tekster) {
-      expect(funnet.get(latin), latin).toBeTruthy();
-      expect(tekst.length, latin).toBeLessThanOrEqual(260);
-      for (const { url } of kilder) expect(url, latin).toMatch(/^https:\/\/(snl\.no|www\.notteroyhistorielag\.no)\//);
+    for (const [latin, { navn, tittel, tekst, kilder }] of tekster) {
+      expect(Boolean(funnet.get(latin)), latin).toBe(!navn);
+      expect(tekst.length, latin).toBeLessThanOrEqual(tittel ? 600 : 260);
+      for (const { url } of kilder) expect(url, latin).toMatch(/^https:\/\/(snl\.no|www\.(notteroyhistorielag|nibio)\.no)\//);
     }
   });
   it('sier at det ikke er råd når det handler om mat eller medisin', () => {
-    for (const [latin, { tekst, forbehold }] of tekster) {
-      if (arter.find((a) => a.latin === latin)!.gruppe !== 'planter') continue;
-      if (/medisin|husråd|brukt mot|\bte\b|på sår|krydder|feber|gikt/.test(tekst)) expect(forbehold, latin).toBe(true);
+    for (const [latin, { tekst, forbehold, obs }] of tekster) {
+      if (arter.find((a) => a.latin === latin)?.gruppe !== 'planter') continue;
+      if (/medisin|husråd|brukt mot|\bte\b|på sår|krydder|feber|gikt/.test(tekst)) expect(forbehold || obs, latin).toBeTruthy();
     }
   });
   it('advarer mot de giftige', () => {
     for (const latin of ['Taxus baccata', 'Prunus padus', 'Frangula alnus', 'Convallaria majalis', 'Digitalis purpurea', 'Chelidonium majus', 'Tanacetum vulgare', 'Sedum acre', 'Anemone nemorosa', 'Ranunculus sceleratus', 'Ficaria verna', 'Pteridium aquilinum'])
-      expect(`${forITiden(latin)?.tekst} ${utvalgtArt(latin)?.tekst}`, latin).toMatch(/giftig/i);
+      expect(`${forITiden(latin)?.tekst} ${forITiden(latin)?.obs} ${utvalgtArt(latin)?.tekst}`, latin).toMatch(/giftig/i);
   });
   it('sier ikke at en sopp kan spises', () => {
     for (const { latin } of arter.filter((a) => a.gruppe === 'sopp')) expect(forITiden(latin)?.tekst ?? '', latin).not.toMatch(/mat|spis|giftig/i);
@@ -104,6 +104,7 @@ describe('hva artene ble brukt til før i tiden', () => {
   it('samler kildene etter utgiver', () => {
     expect(utgivere(forITiden('Quercus robur')!.kilder).map(([u, k]) => [u, k.map((a) => a.navn)])).toEqual([
       ['Nøtterøy Historielag', ['Skutene fra Veierland']],
+      ['NIBIO', ['eik']],
       ['Store norske leksikon', ['eik']],
     ]);
   });

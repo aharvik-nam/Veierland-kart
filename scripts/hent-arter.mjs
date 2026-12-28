@@ -23,7 +23,7 @@ const veier = Object.values(JSON.parse(readFileSync(new URL('../src/data/veinett
 const paOya = (lat, lng) =>
   veier.some(([a, b]) => Math.hypot((a - lat) * 111320, (b - lng) * 111320 * Math.cos((lat * Math.PI) / 180)) <= MAKS_FRA_VEI);
 /** Norske navn Artsdatabanken mangler, fra Store norske leksikon */
-const NAVN = { 'Cuphophyllus pratensis': 'engvokssopp', 'Fomitopsis betulina': 'knivkjuke', 'Skeletocutis nivea': 'småporekjuke' };
+const NAVN = { 'Cuphophyllus pratensis': 'engvokssopp', 'Fomitopsis betulina': 'knivkjuke', 'Skeletocutis nivea': 'småporekjuke', 'Quercusia quercus': 'eikestjertvinge' };
 const IKKE_VILLE = new Set(['Felis catus', 'Canis lupus', 'Homo sapiens']);
 // Steder vises aldri for disse, heller ikke når de ikke er rødlistet: krypdyr, amfibier, flaggermus,
 // ugler, rovfugl og orkideer

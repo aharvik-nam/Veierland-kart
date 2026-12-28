@@ -37,12 +37,24 @@ export type Art = {
   steder?: LatLng[];
 };
 
-/** Hva arten ble brukt til, eller hva folk trodde om den, med lenker til det teksten bygger på.
- *  `forbehold` er satt når det handler om mat eller medisin: da sier kortet at det ikke er råd */
-export type Bruk = { tekst: string; kilder: { navn: string; url: string }[]; forbehold?: boolean };
+/** Hva arten ble brukt til, eller hva folk trodde om den, med lenker til det teksten bygger på */
+export type Bruk = {
+  tittel?: string;
+  /** Avsnittene er delt med linjeskift */
+  tekst: string;
+  bruktTil?: string;
+  /** Handler om mat eller medisin: da sier kortet at det ikke er råd */
+  forbehold?: boolean;
+  /** Advarsel om noe som er farlig. Står i stedet for forbeholdet */
+  obs?: string;
+  kilder: { navn: string; url: string }[];
+  /** Bare for arter ingen har registrert på øya */
+  navn?: string;
+  gruppe?: ArtsgruppeId;
+};
 /** Kildene etter hvem som gir dem ut */
 export const utgivere = (kilder: Bruk['kilder']): [string, Bruk['kilder']][] =>
-  [['Nøtterøy Historielag', 'notteroyhistorielag.no'] as const, ['Store norske leksikon', 'snl.no'] as const]
+  [['Nøtterøy Historielag', 'notteroyhistorielag.no'] as const, ['NIBIO', 'nibio.no'] as const, ['Store norske leksikon', 'snl.no'] as const]
     .map(([navn, sted]): [string, Bruk['kilder']] => [navn, kilder.filter((k) => new URL(k.url).hostname.endsWith(sted))])
     .filter(([, k]) => k.length);
 export const forITiden = (latin: string): Bruk | undefined => (brukData as Record<string, Bruk>)[latin];
@@ -61,6 +73,10 @@ export type UtvalgtArt = {
 };
 export const utvalg = utvalgData as UtvalgtArt[];
 export const utvalgtArt = (latin: string): UtvalgtArt | undefined => utvalg.find((a) => a.latin === latin);
+/** Arter med en historie, men uten funn på øya. De står i lista om før i tiden, uten prikker i kartet */
+export const utenFunn: Art[] = Object.entries(brukData as Record<string, Bruk>).flatMap(([latin, { navn, gruppe }]) =>
+  navn && gruppe ? [{ navn, latin, gruppe, antall: 0, siste: 0 }] : [],
+);
 /** Arter vi kan si noe om, har sitt eget kort */
 export const harKort = (a: Pick<Art, 'latin'>) => Boolean(utvalgtArt(a.latin) ?? forITiden(a.latin));
 
