@@ -6,6 +6,7 @@ import type { Rute } from './rute';
 import type { Underveis } from './fortellinger';
 import { avstand, type LatLng } from './veinett';
 import { posisjonsfeil } from './posisjon';
+import { holdVaken } from './vaken';
 
 export type PaTur = {
   pos: LatLng | null;
@@ -18,15 +19,16 @@ export type PaTur = {
 export function brukPaTur(rute: Rute | null, underveis: Underveis[]) {
   const [paTur, setPaTur] = useState<PaTur | null>(null);
   const vaktRef = useRef<number | null>(null);
-  const vakenRef = useRef<{ release: () => Promise<void> } | null>(null);
+  /** Lar skjermen sovne igjen */
+  const slippSkjermenRef = useRef<() => void>(() => {});
   const meterRef = useRef(0);
   const vistRef = useRef(new Set<number>());
 
   const avslutt = useCallback(() => {
     if (vaktRef.current !== null) navigator.geolocation.clearWatch(vaktRef.current);
     vaktRef.current = null;
-    vakenRef.current?.release().catch(() => {});
-    vakenRef.current = null;
+    slippSkjermenRef.current();
+    slippSkjermenRef.current = () => {};
     setPaTur(null);
   }, []);
 
@@ -42,10 +44,7 @@ export function brukPaTur(rute: Rute | null, underveis: Underveis[]) {
     vistRef.current = new Set(alleredeVist);
     setPaTur({ pos: null, status: null, fortelling: null, feil: '' });
 
-    // Hold skjermen våken mens man går, der nettleseren støtter det
-    const wakeLock = (navigator as Navigator & { wakeLock?: { request: (t: 'screen') => Promise<{ release: () => Promise<void> }> } }).wakeLock;
-    wakeLock?.request('screen').then((l) => (vakenRef.current = l)).catch(() => {});
-
+    slippSkjermenRef.current = holdVaken();
     vaktRef.current = navigator.geolocation.watchPosition(
       ({ coords }) => {
         const pos: LatLng = [coords.latitude, coords.longitude];
