@@ -60,7 +60,7 @@ npm run build    # lager ferdig versjon i dist/
 | `src/data/fortellinger.json` | **Alle fortellinger** (stedsnavn og lokalhistorie). Legg til nye her |
 | `src/data/veinett.json` | Veier og stier fra OpenStreetMap |
 | `src/data/utvalg.json` | **Artene med egen tekst**, og månedene de er lettest å se. Legg til nye her |
-| `public/arter/`, `verktoy/arter/lag_bilder.py` | Bildene av artene, og skriptet som lager dem av gamle plansjer |
+| `public/arter/`, `verktoy/arter/` | Fotoene av artene, og skriptet som lager dem av listen i `bilder.json` |
 | `src/data/arter.json` | Alle artene som er funnet på øya. Lages av skriptet under |
 | `src/data/bruk.json` | Tekstene «Før i tiden» om hva artene ble brukt til, med kilder. Skrives for hånd |
 | `scripts/hent-arter.mjs` | Henter artsfunnene på nytt fra GBIF, og navn og rødliste fra Artsdatabanken |
@@ -103,4 +103,4 @@ Funnene kommer fra [GBIF](https://www.gbif.org/), mest fra Artsobservasjoner og 
 
 «Før i tiden» på artskortene er egne tekster om hva planter, trær, dyr og sopp ble brukt til, i `src/data/bruk.json`. De bygger på artikler hos [Nøtterøy Historielag](https://www.notteroyhistorielag.no/), [NIBIO](https://www.nibio.no/) og i [Store norske leksikon](https://snl.no/), og på stedshistoriene i appen, og hver tekst lenker til kildene sine. Skriv «på øya» bare om det som er kjent fra Veierland, og nevn stedet når det gjelder Nøtterøy eller øyene rundt. En tekst kan også ha `tittel`, `bruktTil` og `obs` (en advarsel i rødt), og linjeskift i `tekst` gir nytt avsnitt. Arter som ikke er registrert på øya (bøk og rognasal), må ha `navn` og `gruppe`; de står i lista «før i tiden», men ikke på kartet. Sett `forbehold` når teksten handler om mat eller medisin, si fra om giftige arter, og skriv aldri at en sopp kan spises.
 
-Bildene er utsnitt av C. A. M. Lindmans plansjer i «Bilder ur Nordens Flora» (1917–1926), som er fri til bruk. Arter uten bilde får ikonet til gruppen sin.
+Alle artene i utvalget har et foto å kjenne dem igjen på. Fotoene er delt i [Artsobservasjoner](https://www.artsobservasjoner.no/), som Artsdatabanken driver (ett er fra iNaturalist), og funnet via GBIF. Lisensen gjelder ett og ett bilde, og mange er ikke frie: bruk bare bilder merket CC BY eller CC0, og sjekk at bildet viser kjennetegnet i teksten. Velg helst funn som er bekreftet (`identificationVerificationStatus: validated` hos GBIF), særlig for sopp. Nytt bilde: legg adressen og utsnittet i `verktoy/arter/bilder.json`, fotograf, lisens og kilde under `bilde` i `src/data/utvalg.json`, og kjør `python3 verktoy/arter/lag_bilder.py <mappe>`. Arter uten bilde får ikonet til gruppen sin.

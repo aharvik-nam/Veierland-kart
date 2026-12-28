@@ -334,7 +334,12 @@ button { font: inherit; color: inherit; }
 .arter.alle .kilder li > * { display: inline; min-height: 0; padding: 0; border: none; }
 .art-bilde { display: grid; place-items: center; flex: none; width: 48px; height: 48px; overflow: hidden; border-radius: 50%; background: var(--pergament-lys); box-shadow: inset 0 0 0 1px var(--strek); }
 .art-bilde.stort { width: 104px; height: 104px; }
-.art-bilde img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; }
+.art-bilde img { width: 100%; height: 100%; object-fit: cover; }
+/* Fotoene er i farger, for det er dem man kjenner igjen arten på. Bare kanten er dempet, så de hører til på papiret */
+.art-foto { margin: 0; }
+.art-foto img { display: block; width: 100%; height: auto; max-height: 30vh; object-fit: cover; border-radius: 5px 9px 6px 10px; background: #e8d7b0; box-shadow: 0 0 0 1px var(--strek); }
+.art-foto figcaption { margin-top: 4px; font-size: 0.84rem; font-style: italic; line-height: 1.25; color: var(--sepia); }
+.art-foto a { color: inherit; text-underline-offset: 3px; white-space: nowrap; }
 /* Lange norske og latinske navn får ikke alltid plass ved siden av hverandre */
 .artskort .meny-topp small { white-space: normal; text-align: right; }
 @media (max-width: 350px) { .artskort .meny-topp h2 { font-size: 1.15rem; } .artskort .meny-topp small { font-size: 0.8rem; } }

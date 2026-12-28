@@ -1,38 +1,53 @@
-"""Lager de runde artsbildene i appen av plansjene i «Bilder ur Nordens Flora».
+"""Lager artsbildene i appen av fotoene i bilder.json.
 
-Bruk: python3 verktoy/arter/lag_bilder.py <mappe med plansjer>
+Bruk: python3 verktoy/arter/lag_bilder.py <mappe for nedlastede foto>
 
-Plansjene ligger på Wikimedia Commons og er fri til bruk (C. A. M. Lindman, 1917–1926).
-Legg plansjen i mappa som <latinsk navn med bindestrek>.jpg, 500 px bred, og et utsnitt under.
+Fotoene er delt i Artsobservasjoner (Artsdatabanken) og iNaturalist, og funnet via GBIF. Lisensen
+gjelder ett og ett bilde, så sjekk den før du legger til et nytt: bare CC BY og CC0 kan brukes.
+Fotograf, lisens og kilde skrives under «bilde» i src/data/utvalg.json.
+
+bilder.json, alt som andeler av fotoet (0–1):
+  utsnitt  venstre, topp og bredde for bildet på kortet, i formatet 3:2
+  sirkel   midten (x, y) og bredden for det runde bildet i lista
 """
+import json
 import sys
+import urllib.request
 from pathlib import Path
 
-from PIL import Image, ImageFilter
+from PIL import Image, ImageOps
 
-# Kvadratisk utsnitt i plansjen: venstre, topp, side. Blomsten skal stå midt i sirkelen.
-UTSNITT = {
-    'hepatica-nobilis': (100, 85, 330),
-    'gagea-lutea': (0, 20, 288),
-    'anemone-nemorosa': (0, -30, 330),
-}
-SIDE = 312  # 104 px i appen, på skjermer med tre ganger så tette punkter
+ROT = Path(__file__).parents[2]
+KORT, LITEN = (720, 480), 144  # Det runde bildet er 48 px, på skjermer med tre ganger så tette punkter
 
 
-def lag(plansje: Path, ut: Path, venstre: int, topp: int, side: int) -> None:
-    bilde = Image.open(plansje).convert('RGB')
-    # Papiret i plansjen blir hvitt, så appens eget papir skinner gjennom
-    lyst = [sorted(k.tobytes())[int(50 * 80 * 0.6)] for k in bilde.resize((50, 80)).split()]
-    kurver = [min(255, round(v * 255 / (lyst[k] - 6))) for k in range(3) for v in range(256)]
-    hvitt = bilde.point(kurver)
-    flate = Image.new('RGB', (side, side), 'white')
-    flate.paste(hvitt, (-venstre, -topp))
-    liten = flate.resize((SIDE, SIDE), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1, 40, 2))
-    liten.save(ut, quality=82, method=6)
+def hent(url: str, fil: Path) -> Image.Image:
+    if not fil.exists():
+        svar = urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'veierland-tur/1.0'}), timeout=60)
+        fil.write_bytes(svar.read())
+    return ImageOps.exif_transpose(Image.open(fil)).convert('RGB')
+
+
+def rute(foto: Image.Image, x: float, y: float, b: float, h: float) -> tuple[float, float, float, float]:
+    """Ruten i punkter, flyttet innenfor fotoet hvis den stikker utenfor"""
+    if b > foto.width + 1 or h > foto.height + 1:
+        raise ValueError(f'utsnittet er større enn fotoet ({b:.0f} × {h:.0f})')
+    x, y = max(0, min(x, foto.width - b)), max(0, min(y, foto.height - h))
+    return x, y, min(foto.width, x + b), min(foto.height, y + h)
 
 
 if __name__ == '__main__':
-    kilde, mal = Path(sys.argv[1]), Path(__file__).parents[2] / 'public' / 'arter'
-    for navn, utsnitt in UTSNITT.items():
-        if (kilde / f'{navn}.jpg').exists():
-            lag(kilde / f'{navn}.jpg', mal / f'{navn}.webp', *utsnitt)
+    mappe, ut = Path(sys.argv[1]), ROT / 'public' / 'arter'
+    mappe.mkdir(parents=True, exist_ok=True)
+    (ut / 'smaa').mkdir(parents=True, exist_ok=True)
+    for latin, b in json.loads((Path(__file__).parent / 'bilder.json').read_text()).items():
+        navn = latin.lower().replace(' ', '-')
+        foto = hent(b['url'], mappe / f'{navn}.jpg')
+        (x, y, bredde), (mx, my, side) = b['utsnitt'], b['sirkel']
+        try:
+            px = bredde * foto.width
+            foto.crop(tuple(map(round, rute(foto, x * foto.width, y * foto.height, px, px * 2 / 3)))).resize(KORT, Image.LANCZOS).save(ut / f'{navn}.webp', quality=78, method=6)
+            s = side * foto.width
+            foto.crop(tuple(map(round, rute(foto, mx * foto.width - s / 2, my * foto.height - s / 2, s, s)))).resize((LITEN, LITEN), Image.LANCZOS).save(ut / 'smaa' / f'{navn}.webp', quality=78, method=6)
+        except ValueError as feil:
+            sys.exit(f'{latin}: {feil}')

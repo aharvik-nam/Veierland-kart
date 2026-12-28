@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import data from './data/arter.json';
 import bruk from './data/bruk.json';
-import { forITiden, harKort, naaOgSenere, prikkerTil, statusTekst, tidTekst, utgivere, utvalg, utvalgtArt, ventetid, type Art, type Artsdata, type Bruk } from './natur';
+import { forITiden, harKort, lisensUrl, naaOgSenere, prikkerTil, statusTekst, tidTekst, utgivere, utvalg, utvalgtArt, ventetid, type Art, type Artsdata, type Bruk } from './natur';
 
 const { arter } = data as unknown as Artsdata;
 
@@ -122,8 +122,19 @@ describe('statusTekst', () => {
 describe('utvalget', () => {
   it('har bildefilen til alle arter som viser til et bilde', () => {
     const filer = Object.keys(import.meta.glob('../public/arter/*.webp')).map((f) => f.split('/').pop());
+    const smaa = Object.keys(import.meta.glob('../public/arter/smaa/*.webp')).map((f) => f.split('/').pop());
     const iBruk = utvalg.flatMap((a) => (a.bilde ? [a.bilde.fil] : []));
     expect([...iBruk].sort()).toEqual([...filer].sort());
+    expect([...smaa].sort()).toEqual([...filer].sort());
     expect(iBruk.length).toBeGreaterThan(0);
+  });
+
+  it('sier hvem som tok hvert bilde, og viser bare bilder med åpen lisens', () => {
+    for (const { navn, bilde } of utvalg) {
+      if (!bilde) continue;
+      expect(bilde.foto, navn).toMatch(/\S/);
+      expect(Object.keys(lisensUrl), navn).toContain(bilde.lisens);
+      expect(bilde.kilde, navn).toMatch(/^https:\/\/www\.gbif\.org\/occurrence\/\d+$/);
+    }
   });
 });

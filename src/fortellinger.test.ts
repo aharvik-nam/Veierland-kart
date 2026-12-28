@@ -33,6 +33,13 @@ describe('fortellingerLangs', () => {
     expect(new Set(fortellinger.map((x) => x.navn)).size).toBe(fortellinger.length);
   });
 
+  it('forteller om telefonkiosken og Lokalet ved Vellet, og gjestgiveriet på Oslebakke', () => {
+    const [kai] = apneKaier(new Date('2027-07-03'));
+    const navnTil = (navn: string) => fortellingerLangs(ruteTil(kai, steder.find((s) => s.navn === navn)!)).map((u) => u.fortelling.navn);
+    expect(navnTil('Veierland vel (grendehus)')).toEqual(expect.arrayContaining(['Telefonkiosken ved Vellet', 'Lokalet på Skolebakken']));
+    expect(navnTil('Skipsverftet på Oslebakke')).toContain('Gjestgiveriet på Oslebakke');
+  });
+
   it('forteller om Bjørneboes hus på vei til kirken, men sender ingen til huset', () => {
     const vestgarden = apneKaier(new Date('2027-07-03')).find((k) => k.navn.startsWith('Vestgården'))!;
     const tilKirken = ruteTil(vestgarden, steder.find((s) => s.navn === 'Veierland kirke')!);

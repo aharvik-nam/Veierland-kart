@@ -59,7 +59,20 @@ export const utgivere = (kilder: Bruk['kilder']): [string, Bruk['kilder']][] =>
     .filter(([, k]) => k.length);
 export const forITiden = (latin: string): Bruk | undefined => (brukData as Record<string, Bruk>)[latin];
 
-export type Artsbilde = { fil: string; kreditt: string; kilde: string };
+/** Foto av arten. Filene ligger i public/arter/ (til kortet) og public/arter/smaa/ (til lista) */
+export type Artsbilde = {
+  fil: string;
+  /** Hvem som tok bildet, og tjenesten det er delt i */
+  foto: string;
+  via: 'Artsobservasjoner' | 'iNaturalist';
+  lisens: 'CC BY 4.0' | 'CC0';
+  /** Funnet bildet hører til, hos GBIF */
+  kilde: string;
+};
+export const lisensUrl: Record<Artsbilde['lisens'], string> = {
+  'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/deed.no',
+  CC0: 'https://creativecommons.org/publicdomain/zero/1.0/deed.no',
+};
 
 /** En art i utvalget, med tekst og månedene (1–12) den er lettest å se */
 export type UtvalgtArt = {

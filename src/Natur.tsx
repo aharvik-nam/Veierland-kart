@@ -10,6 +10,7 @@ import {
   artsgrupper,
   forITiden,
   harKort,
+  lisensUrl,
   naaOgSenere,
   sammeSted,
   statusTekst,
@@ -18,6 +19,7 @@ import {
   utgivere,
   utvalgtArt,
   type Art,
+  type Artsbilde,
   type Artsdata,
   type ArtsgruppeId,
   type Bruk,
@@ -62,15 +64,33 @@ export default function Natur(p: Props) {
   return <Alle key={`${skjerm.gruppe}${skjerm.her ?? ''}${skjerm.bareFor ?? ''}`} {...p} {...skjerm} />;
 }
 
-/** Bildet av arten, eller gruppens ikon til vi har et bilde */
+/** Rundt bilde av arten, eller gruppens ikon når vi ikke har et bilde */
 function Bilde({ art, stort = false }: { art: Pick<UtvalgtArt, 'gruppe' | 'bilde'>; stort?: boolean }) {
   const g = artsgruppe(art.gruppe);
   return (
     <span className={stort ? 'art-bilde stort' : 'art-bilde'} style={{ color: g.farge }}>
-      {art.bilde ? <img src={`${import.meta.env.BASE_URL}arter/${art.bilde.fil}`} alt="" loading="lazy" /> : <Ikon id={g.ikon} storrelse={stort ? 56 : 26} />}
+      {art.bilde ? <img src={`${import.meta.env.BASE_URL}arter/smaa/${art.bilde.fil}`} alt="" loading="lazy" /> : <Ikon id={g.ikon} storrelse={stort ? 56 : 26} />}
     </span>
   );
 }
+
+/** Fotoet på kortet, stort nok til å kjenne igjen arten på, med det lisensen krever under */
+const Foto = ({ bilde, navn }: { bilde: Artsbilde; navn: string }) => (
+  <figure className="art-foto">
+    <img src={`${import.meta.env.BASE_URL}arter/${bilde.fil}`} alt={`Foto av ${navn}`} width={720} height={480} />
+    <figcaption>
+      Foto: {bilde.foto},{' '}
+      <a href={bilde.kilde} target="_blank" rel="noreferrer">
+        {bilde.via}
+      </a>
+      ,{' '}
+      <a href={lisensUrl[bilde.lisens]} target="_blank" rel="noreferrer">
+        {bilde.lisens}
+      </a>
+      . Beskåret.
+    </figcaption>
+  </figure>
+);
 
 /** Lenka til artene med tekst om før i tiden */
 const FORTID: Record<ArtsgruppeId, string> = {
@@ -145,8 +165,9 @@ function Artskort({ latin, tilbake, mnd, data }: Props & { latin: string }) {
       </Topp>
       {utvalgt && (
         <>
+          {bilde && <Foto bilde={bilde} navn={utvalgt.navn} />}
           <div className="art-tekst">
-            <Bilde art={utvalgt} stort />
+            {!bilde && <Bilde art={utvalgt} stort />}
             <p>
               <strong>{utvalgt.kjennetegn}.</strong> {utvalgt.tekst}
             </p>
@@ -195,14 +216,6 @@ function Artskort({ latin, tilbake, mnd, data }: Props & { latin: string }) {
         </p>
       )}
       <p className="kreditt">
-        {bilde && (
-          <>
-            <a href={bilde.kilde} target="_blank" rel="noreferrer">
-              {bilde.kreditt}
-            </a>
-            {' · '}
-          </>
-        )}
         {bruk && bruk.kilder.length > 0 && <Kilder kilder={bruk.kilder} />}
         <Kreditt />
       </p>

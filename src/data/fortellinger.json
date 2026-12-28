@@ -329,16 +329,21 @@
     "lng": 10.344217
   },
   {
-    "navn": "Skolebakken",
-    "tekst": "Etter skolen som holdt til på dagens posthus inntil 1918. Her foregikk også 17. mai-feiringene.",
+    "navn": "Lokalet på Skolebakken",
+    "tekst": "Dette huset var øyas skole fra 1863 til 1918. Når barna skrev, tok lærer Nils Undset seg en middagshvil med en bok i kroken. Rett som det var, sovnet han, og boken falt i gulvet.\n\nSiden ble huset kalt Lokalet. Her lå telefonsentralen, postkontoret og biblioteket. Biblioteket var et brunmalt skap på veggen, og læreren åpnet det én gang i uken. Folk samlet seg her til møter, og 17. mai ble feiret på bakken.\n\nHuset er privat, men ligger tett inntil veien, så du ser det når du går forbi.",
+    "kilder": [
+      { "navn": "Liv Andersen, «Jentedo med fire hull»", "url": "https://www.notteroyhistorielag.no/jentedo-med-fire-hull/" },
+      { "navn": "«Da Pontius Pilatus kom til Bogen»", "url": "https://www.notteroyhistorielag.no/da-pontius-pilatus-kom-til-bogen/" },
+      { "navn": "Veierland Velforening", "url": "https://www.veierland.org/velforeningen-2" }
+    ],
     "bilde": {
       "fil": "posthuset.jpg",
       "fotograf": "Peter Fiskerstrand",
       "lisens": "CC BY-SA 4.0",
       "kilde": "https://commons.wikimedia.org/wiki/File:Veierland_postkontor.jpg"
     },
-    "lat": 59.154346,
-    "lng": 10.352564
+    "lat": 59.154403,
+    "lng": 10.3525
   },
   {
     "navn": "Skytterbanen",
@@ -429,5 +434,37 @@
     "tekst": "Ute i sjøen her er det funnet en vinkrukke av en type som var vanlig rundt Middelhavet – 21 cm høy, med smal hals og to vulster rundt. Den forteller om skip som seilte langt, og om last som aldri kom fram.",
     "lat": 59.1678,
     "lng": 10.3527
+  },
+  {
+    "navn": "Telefonkiosken ved Vellet",
+    "tekst": "Den røde telefonkiosken er en av de 100 i Norge som er vernet. En gang var det over 6000. Arkitekten Georg Fredrik Fasting tegnet dem, og den første ble satt opp i Oslo i 1933.\n\nI telefonkatalogen fra 1911 har landhandler Anna Jacobsen på Vestgården nummer 2, og åtte hvalskyttere hadde fått telefon. Telefonsentralen lå i Lokalet på Skolebakken, like ved. Den ble betjent for hånd helt til 2. desember 1980.",
+    "kilder": [
+      { "navn": "Telenor Kulturarv", "url": "https://telenorkulturarv.no/telefonkioskene/adresser" },
+      { "navn": "Nøtterøy Historielag", "url": "https://www.notteroyhistorielag.no/ingen-avstand-ingen-breddegrad-kan-skille-deg-og-meg/" }
+    ],
+    "lat": 59.155127,
+    "lng": 10.352016
+  },
+  {
+    "navn": "Gjestgiveriet på Oslebakke",
+    "tekst": "To av de gamle, hvite husene ved sundet er trolig fra slutten av 1600-tallet. Det største var gjestgiveri for sjøfolk, og der ble det også holdt bryllup og fester.\n\nPå 1800-tallet kunne titalls skuter ligge i Oslebakksundet samtidig. Utenfor gjestgiveriet er det gamle bolter som skutene ble fortøyd i. De ble også brukt når en skute skulle legges over på siden så man kom til bunnen.\n\nLike ved ligger et steinfjøs fra omkring 1700, som man begynte å bygge opp igjen i 2018. Husene er private, så se dem fra veien.",
+    "kilder": [
+      { "navn": "Riksantikvaren (SEFRAK)" },
+      { "navn": "Steinfjøset i Oslebakke", "url": "https://steinfjosveierland.com/" },
+      { "navn": "Fortidsminneforeningen", "url": "https://fortidsminneforeningen.no/bygningsvern-old/prosjekter/steinlave-pa-veierland/" },
+      { "navn": "«Mange mindre beboede Øen»", "url": "https://www.notteroyhistorielag.no/a-jan-brendalsmo-mange-mindre-beboede-oen/" }
+    ],
+    "lat": 59.145405,
+    "lng": 10.366101
+  },
+  {
+    "navn": "Veierland skole",
+    "tekst": "Skolen flyttet hit i 1918. Før det holdt den til i Lokalet på Skolebakken. Det var skole på Veierland i 150 år, helt til den ble lagt ned i 2013. Siden er bygget blitt kystledhytte og atelier for kunstnere.\n\nPå skoletomten står også Rispestua, et av øyas eldste hus. Den ble flyttet hit og er nå grendemuseum.",
+    "kilder": [
+      { "navn": "Veierland Velforening", "url": "https://www.veierland.org/velforeningen-2" },
+      { "navn": "Færder kommunes kulturminneplan", "url": "https://faerder.kommune.no/_f/p1/ic018912b-7e54-40f2-a014-0ae78b952616/kulturminneplan_131120.pdf" }
+    ],
+    "lat": 59.15748,
+    "lng": 10.35361
   }
 ]
