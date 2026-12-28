@@ -1,31 +1,47 @@
 [
   {
     "navn": "Alby",
-    "tekst": "Aðalbýr – Hovedgården. Øyas eldste gård, eide opprinnelig hele øya. Rundt år 800 ble øya delt i to, og Alby beholdt halve øya.\n\nGården hadde tydelige internasjonale kontakter: en kvinnegrav fra tidlig vikingtid (første halvdel av 800-tallet) inneholdt en spenne med elefant-ornamenter fra handelsbyen Hedeby i Danmark, skjelettet av en hest, rester av et spyd og muligens en ringbrynje. I 1897 ble det også funnet en armring i bronse under pløying.",
+    "tekst": "Alby het Aðalbýr på norrønt. Det betyr hovedgården, og en gang hørte trolig hele øya til her. Rundt år 800 ble øya delt i to, og Vestgården ble skilt ut.\n\nEn kvinne fra tidlig i vikingtiden kan være gravlagt på gården. Hun fikk med seg en spenne med elefanter på, laget i Hedeby, sør i datidens Danmark. I graven lå også skjelettet av en hest, rester av et spyd og kanskje en ringbrynje. I 1897 ble det meldt om en armring i bronse som var pløyd opp av et jorde.",
+    "kilder": [
+      { "navn": "Jogeir Stokland, «Gamle stedsnavn: Alby»", "url": "https://www.veierland.org/veierland-historie/2021/3/31/gamle-stedsnavn-alby" },
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 30 og 35" }
+    ],
     "lat": 59.163406,
     "lng": 10.352505
   },
   {
     "navn": "Anund-diket",
-    "tekst": "Vannhull (høl) hvor Anund vannet dyra.",
+    "tekst": "Et vannhull der Anund lot dyra sine drikke.",
+    "kilder": [
+      { "navn": "Veierlandsminner, Veierland Vel 1998, s. 108–110", "url": "http://urn.nb.no/URN:NBN:no-nb_digibok_2013091008016" }
+    ],
     "lat": 59.149848,
     "lng": 10.341712
   },
   {
     "navn": "Bangbakken",
-    "tekst": "Bakken forbi Alf Bang (før Davidsen).",
+    "tekst": "Bakken har navn etter Alf Bang, som bodde her. Før det bodde Davidsen her.",
+    "kilder": [
+      { "navn": "Veierlandsminner, Veierland Vel 1998, s. 108–110", "url": "http://urn.nb.no/URN:NBN:no-nb_digibok_2013091008016" }
+    ],
     "lat": 59.163695,
     "lng": 10.34468
   },
   {
     "navn": "Bestemoråsen",
-    "tekst": "Åsen oppkalt etter en «bestemor» i området.",
+    "tekst": "Åsen har navn etter en bestemor. Hvem hun var, har vi ikke funnet ut.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 35" }
+    ],
     "lat": 59.153053,
     "lng": 10.353435
   },
   {
     "navn": "Bestemorskjær",
-    "tekst": "Skjær i sjøen ved sørøstsiden av øya.",
+    "tekst": "Et skjær på sørsiden av øya. Hvem bestemoren var, har vi ikke funnet ut.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 35" }
+    ],
     "lat": 59.142407,
     "lng": 10.349088
   },
@@ -46,97 +62,148 @@
   },
   {
     "navn": "Brekke",
-    "tekst": "Bakke. Gårdsområde mellom Krika og Oslebakke.",
+    "tekst": "Brekke betyr bakke. Gården ligger mellom Krika og Oslebakke.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 35" }
+    ],
     "lat": 59.151292,
     "lng": 10.361383
   },
   {
     "navn": "Brentås",
-    "tekst": "Sannsynligvis oppkalt etter en brann. Et utkikkspunkt med vidt utsyn i alle retninger.",
+    "tekst": "Navnet kommer trolig av en brann. Fra toppen ser du langt i alle retninger.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 35 og 63" }
+    ],
     "lat": 59.155731,
     "lng": 10.361225
   },
   {
     "navn": "Bringebæråsen",
-    "tekst": "Åsen med bringebær.",
+    "tekst": "Navnet sier det meste: Her vokste det nok bringebær.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 35" }
+    ],
     "lat": 59.154008,
     "lng": 10.34375
   },
   {
     "navn": "Båsløkka",
-    "tekst": "Nevnt som «Båsen» i bygdeboka. Gårdsområde på vestkysten.",
+    "tekst": "Båsløkka ble skilt ut som egen eiendom i 1846. Navnet kommer av Båsen, det gamle navnet på området sørover fra Tangenbrygga.\n\nBåsen var trolig en lun plass der båtene kunne trekkes på land, som en bås i et fjøs.",
+    "kilder": [
+      { "navn": "Jogeir Stokland, «Gamle stedsnavn: Båsen»", "url": "https://www.veierland.org/veierland-historie/2021/4/4/gamle-stedsnavn-bsen" },
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 35" }
+    ],
     "lat": 59.153508,
     "lng": 10.33892
   },
   {
     "navn": "Bygg-glova",
-    "tekst": "Her ble det dyrket bygg under andre verdenskrig.",
+    "tekst": "Under andre verdenskrig dyrket de bygg her.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 35" }
+    ],
     "lat": 59.146172,
     "lng": 10.364242
   },
   {
     "navn": "Den svarte grinda",
-    "tekst": "Spøkeri som tok form av at hestene skydde stedet.",
+    "tekst": "Folk sa at det spøkte her. De merket det på hestene, som ikke ville i nærheten.\n\nPå et kart over grindene i 1930-årene er det merket av en grind akkurat her.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 35 og 64" }
+    ],
     "lat": 59.14837,
     "lng": 10.344088
   },
   {
     "navn": "Det brente",
-    "tekst": "Her var det brann, som militæret på Håøya kom og slukket.",
+    "tekst": "Her brant det en gang. Soldatene på Håøya kom over og slukket.",
+    "kilder": [
+      { "navn": "Veierlandsminner, Veierland Vel 1998, s. 108–110", "url": "http://urn.nb.no/URN:NBN:no-nb_digibok_2013091008016" }
+    ],
     "lat": 59.138717,
     "lng": 10.364085
   },
   {
     "navn": "Dorabakken",
-    "tekst": "Etter Dora Berns.",
+    "tekst": "Bakken har navn etter Dora Berns.",
+    "kilder": [
+      { "navn": "Veierlandsminner, Veierland Vel 1998, s. 108–110", "url": "http://urn.nb.no/URN:NBN:no-nb_digibok_2013091008016" }
+    ],
     "lat": 59.158076,
     "lng": 10.343803
   },
   {
     "navn": "Driversgrenda",
-    "tekst": "Langs her ble kyrne på Vestgården sluppet og kunne gå rett på skogsbeite.",
+    "tekst": "Kuene på Vestgården ble drevet gjennom her når de skulle på beite i skogen.\n\nLiv Andersen, som vokste opp på øya, kaller stedet «Driværgrinda». Det var grinda kuene gikk gjennom, som ga det navnet.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 35" },
+      { "navn": "Liv Andersen, «Jentedo med fire hull»", "url": "https://www.notteroyhistorielag.no/jentedo-med-fire-hull/" }
+    ],
     "lat": 59.164038,
     "lng": 10.343698
   },
   {
     "navn": "Dynås",
-    "tekst": "En folkelig forklaring på formasjonene i terrenget.",
+    "tekst": "Like ved ligger Putås. Folk syntes nok at åsene lignet ei dyne og ei pute.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 35" }
+    ],
     "lat": 59.158875,
     "lng": 10.36079
   },
   {
     "navn": "Flyndrehøl",
-    "tekst": "God fiskeplass for flyndre.",
+    "tekst": "En god plass å fiske flyndre.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 35" }
+    ],
     "lat": 59.135582,
     "lng": 10.351649
   },
   {
     "navn": "Fritzebakken",
-    "tekst": "Bakken oppkalt etter Fritze.",
+    "tekst": "Bakken har navn etter Fritze. Mer vet vi ikke.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 35" }
+    ],
     "lat": 59.147987,
     "lng": 10.349872
   },
   {
     "navn": "Gata",
-    "tekst": "Driftsgate – veien der dyra ble drevet mellom inn- og utmark.",
+    "tekst": "Når dyra skulle på beite, ble de drevet langs Gata, mellom gården og utmarka.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 35" }
+    ],
     "lat": 59.152294,
     "lng": 10.34386
   },
   {
     "navn": "Godthøl",
-    "tekst": "God ly, nødhavn. Lun bukt for båter.",
+    "tekst": "Her lå båtene godt i ly, og stedet ble brukt som nødhavn.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 35" }
+    ],
     "lat": 59.13452,
     "lng": 10.344232
   },
   {
     "navn": "Gregerskilen",
-    "tekst": "Etter Hans Gregers.",
+    "tekst": "Kilen har navn etter Hans Gregers.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 35" }
+    ],
     "lat": 59.144492,
     "lng": 10.340299
   },
   {
     "navn": "Gråten",
-    "tekst": "Jordet mot skauen, øst for Aslak Kaasa.",
+    "tekst": "Et jorde inn mot skogen, like nord for Krikakilen.",
+    "kilder": [
+      { "navn": "Veierlandsminner, Veierland Vel 1998, s. 108–110", "url": "http://urn.nb.no/URN:NBN:no-nb_digibok_2013091008016" },
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 35" }
+    ],
     "lat": 59.150561,
     "lng": 10.35525
   },
@@ -149,182 +216,275 @@
   },
   {
     "navn": "Himbær",
-    "tekst": "Herfra måtte Antoni Jacobsen bære høyet hjem.",
+    "tekst": "Antoni Jacobsen måtte bære høyet hjem herfra. Trolig er det derfor stedet heter Himbær, «hjembære».",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 35" }
+    ],
     "lat": 59.151116,
     "lng": 10.349931
   },
   {
     "navn": "Verven",
-    "tekst": "Her ble det bygget skuter. Skutebygging var en viktig næring på Veierland. Navnet skrives også Hverven.",
+    "tekst": "Her ble det bygd skuter. Navnet skrives også Hverven.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 35" }
+    ],
     "lat": 59.142946,
     "lng": 10.342787
   },
   {
     "navn": "Iversolla",
-    "tekst": "Olla til mor Iversen – en liten dam/vannkilde.",
+    "tekst": "Ei olle er en vannkilde. Denne hørte til mor Iversen.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 35" }
+    ],
     "lat": 59.158146,
     "lng": 10.347862
   },
   {
     "navn": "Jesperløkka",
-    "tekst": "Gitt av Lars Christensen til fotballplass. Her var det også dans i lyse sommernetter, med dansegulv i det sørøstre hjørnet.",
+    "tekst": "Lars Christensen ga bort løkka til fotballplass. I lyse sommernetter ble det også danset her, på et dansegulv i det sørøstre hjørnet.",
+    "kilder": [
+      { "navn": "Veierlandsminner, Veierland Vel 1998, s. 108–110", "url": "http://urn.nb.no/URN:NBN:no-nb_digibok_2013091008016" }
+    ],
     "lat": 59.149877,
     "lng": 10.347438
   },
   {
     "navn": "Jonseløkka",
-    "tekst": "Løkka etter Jonse.",
+    "tekst": "Ei løkke er et jorde med gjerde rundt. Denne har navn etter Jonse.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 35" }
+    ],
     "lat": 59.152211,
     "lng": 10.348346
   },
   {
     "navn": "Jordbærskjær",
-    "tekst": "Liten holme med jordbær.",
+    "tekst": "En liten holme med navn etter jordbærene.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 35" }
+    ],
     "lat": 59.143495,
     "lng": 10.348245
   },
   {
     "navn": "Jutodden",
-    "tekst": "Et dansk skip skal ha gått ned utenfor her.",
+    "tekst": "Et dansk skip skal ha forlist utenfor odden. En jute er en danske fra Jylland, så navnet kan komme derfra.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 35" }
+    ],
     "lat": 59.168866,
     "lng": 10.347387
   },
   {
     "navn": "Karen-brygga",
-    "tekst": "Etter Karen Pers (Karen til Per).",
+    "tekst": "Brygga har navn etter Karen Pers, altså Karen til Per.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 36" }
+    ],
     "lat": 59.14426,
     "lng": 10.348444
   },
   {
     "navn": "Kjelane",
-    "tekst": "Her er det jettegryter skapt av bølger under istiden. Flott geologisk severdighet på sørvest-spissen.",
+    "tekst": "Kjelane er jettegryter, runde hull i berget. De ble trolig laget mot slutten av istiden, da smeltevannet virvlet stein og grus rundt og rundt.\n\nI Liv Andersens barndom dro familiene på tur til bukta her. Barna lekte i «kjelæne» mens de voksne kokte kaffe.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 36" },
+      { "navn": "Store norske leksikon, «jettegryte»", "url": "https://snl.no/jettegryte" },
+      { "navn": "Liv Andersen, «Jentedo med fire hull»", "url": "https://www.notteroyhistorielag.no/jentedo-med-fire-hull/" }
+    ],
     "lat": 59.141759,
     "lng": 10.334592
   },
   {
     "navn": "Kjøia",
-    "tekst": "Myrlendt område.",
+    "tekst": "Et vått område med myr.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 36" }
+    ],
     "lat": 59.148476,
     "lng": 10.346242
   },
   {
     "navn": "Kjølholmen",
-    "tekst": "Antagelig av ordet kjølhaling – her ble båter kjølhalt for vedlikehold.",
+    "tekst": "Navnet kommer trolig av kjølhaling. Da la man skuta over på siden for å komme til bunnen og stelle den.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 36" }
+    ],
     "lat": 59.164907,
     "lng": 10.360179
   },
   {
     "navn": "Krika",
-    "tekst": "Vrå, vinkel – en avkrok eller vinkel i terrenget. Krika nevnes første gang skriftlig mot slutten av 1500-tallet.",
+    "tekst": "Krika betyr krok. På norrønt var kriki den innerste kroken i ei bukt. I vikingtiden sto havet høyere, og Krikakilen gikk omtrent opp til veien mot Oslebakke.\n\nGården ble skilt ut fra Vestgården i middelalderen.",
+    "kilder": [
+      { "navn": "Jogeir Stokland, «Gamle stedsnavn: Krika»", "url": "https://www.veierland.org/veierland-historie/2021/4/4/gamle-stedsnavn-krika" },
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 30 og 36" }
+    ],
     "lat": 59.155612,
     "lng": 10.353498
   },
   {
     "navn": "Kvie",
-    "tekst": "Trang innhegning hvor kyrne ble melket. I dag heter stykket Kviget.",
+    "tekst": "Ei kvie var en trang innhegning der kuene ble melket. I dag kalles stykket Kviget.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 36" }
+    ],
     "lat": 59.159937,
     "lng": 10.352838
   },
   {
     "navn": "Løkka",
-    "tekst": "Jorde opprinnelig inngjerdet for seg selv i utmarka. Her skal Edvard Munch ha malt «Blomstereng på Veierland» sommeren 1887 – beskrevet som «et lite mesterverk, et fargemettet nattlandskap». To år senere viste han det på sin første separatutstilling. Nå henger det i Nasjonalmuseet i Oslo.",
-    "kilder": [{ "navn": "Nasjonalmuseet, Blomstereng på Veierland", "url": "https://www.nasjonalmuseet.no/samlingen/objekt/NG.M.01235b" }],
+    "tekst": "Ei løkke var et jorde med gjerde rundt, for seg selv i utmarka. Her skal Edvard Munch ha malt «Blomstereng på Veierland» sommeren 1887 – beskrevet som «et lite mesterverk, et fargemettet nattlandskap». To år senere viste han det på sin første separatutstilling. Nå henger det i Nasjonalmuseet i Oslo.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 36" },
+      { "navn": "Nasjonalmuseet, Blomstereng på Veierland", "url": "https://www.nasjonalmuseet.no/samlingen/objekt/NG.M.01235b" }],
     "lat": 59.161122,
     "lng": 10.34271
   },
   {
     "navn": "Makrellberget",
-    "tekst": "Her tørket Kristian Nilsen sine tjærebredde makrellgarn i terrenget.",
+    "tekst": "Kristian Nilsen tjæret makrellgarna sine og tørket dem her.",
+    "kilder": [
+      { "navn": "Veierlandsminner, Veierland Vel 1998, s. 108–110", "url": "http://urn.nb.no/URN:NBN:no-nb_digibok_2013091008016" }
+    ],
     "lat": 59.145763,
     "lng": 10.352494
   },
   {
     "navn": "Meglova",
-    "tekst": "Av «med» – siktemerke til å orientere seg etter i terrenget.",
+    "tekst": "Navnet kommer av «med». Et med er et siktemerke i terrenget, som man brukte for å finne fram.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 36" }
+    ],
     "lat": 59.161079,
     "lng": 10.340433
   },
   {
     "navn": "Mekkelhagan",
-    "tekst": "Mikkel bodde her. Her var også mye havrekål.",
+    "tekst": "Her bodde Mikkel, og her vokste det mye havrekål.",
+    "kilder": [
+      { "navn": "Veierlandsminner, Veierland Vel 1998, s. 108–110", "url": "http://urn.nb.no/URN:NBN:no-nb_digibok_2013091008016" }
+    ],
     "lat": 59.149325,
     "lng": 10.35286
   },
   {
     "navn": "Mor Weiers løkke",
-    "tekst": "Løkken etter Mor Weier – inunder bratt fjellvegg ved østkysten.",
+    "tekst": "Løkka hørte til Mor Weier og ligger under en bratt fjellvegg.",
+    "kilder": [
+      { "navn": "Veierlandsminner, Veierland Vel 1998, s. 108–110", "url": "http://urn.nb.no/URN:NBN:no-nb_digibok_2013091008016" }
+    ],
     "lat": 59.148558,
     "lng": 10.361366
   },
   {
     "navn": "Myra",
-    "tekst": "Myrlendte jorder. Ofte er det rene innsjøen her.",
+    "tekst": "Jordene her er så våte at de ofte ligner en innsjø.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 36" }
+    ],
     "lat": 59.158853,
     "lng": 10.350537
   },
   {
     "navn": "Neperoa",
-    "tekst": "Jordet øst for «Revegår'n» der de dyrket neper.",
+    "tekst": "Her dyrket de neper. Jordet ligger øst for «Revegår'n».",
+    "kilder": [
+      { "navn": "Veierlandsminner, Veierland Vel 1998, s. 108–110", "url": "http://urn.nb.no/URN:NBN:no-nb_digibok_2013091008016" }
+    ],
     "lat": 59.160273,
     "lng": 10.355964
   },
   {
     "navn": "Nøttaberget",
-    "tekst": "Her var det mye hasselnøtter.",
+    "tekst": "Her vokste det mye hasselnøtter.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 36" }
+    ],
     "lat": 59.156978,
     "lng": 10.352494
   },
   {
     "navn": "Oslebakke",
-    "tekst": "Muligens av Aslaug. Opprinnelig Hamna/Höfn (havn) – Oslebakke nevnes 1593 som Haffuenn.",
+    "tekst": "Gården het først Hamna, og i 1593 ble navnet skrevet «Haffuenn». I løpet av 1700-tallet ble den hetende Oslebakke. Det kan komme av navnet Aslaug.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 30 og 36" },
+      { "navn": "Jogeir Stokland, «Gamle stedsnavn: Hamna»", "url": "https://www.veierland.org/veierland-historie/2021/4/2/gamle-stedsnavn-hamna" }
+    ],
     "lat": 59.145341,
     "lng": 10.364128
   },
   {
     "navn": "Pershage",
-    "tekst": "Etter David Pedersen.",
+    "tekst": "Hagen har navn etter David Pedersen.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 36" }
+    ],
     "lat": 59.16029,
     "lng": 10.344672
   },
   {
     "navn": "Praten",
-    "tekst": "Der veier og folk møttes. Veiene nord-syd og øst-vest krysset her, og det ble et naturlig samlingssted.",
+    "tekst": "Veiene nord–sør og øst–vest møtes her. Da møttes folk også, og så ble det gjerne en prat.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 36" }
+    ],
     "lat": 59.155705,
     "lng": 10.352838
   },
   {
     "navn": "Putås",
-    "tekst": "En folkelig forklaring på formasjonene i terrenget.",
+    "tekst": "Like ved ligger Dynås. Folk syntes nok at åsene lignet ei pute og ei dyne.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 35" }
+    ],
     "lat": 59.156,
     "lng": 10.3565
   },
   {
     "navn": "Rispa",
-    "tekst": "Smalt jorde mellom to åser, ei rispe. Lars Kristensens drengstue lå her – seinere kalt Rispestua, nå grendemuseum.",
+    "tekst": "Et smalt jorde mellom to åser, som ei rispe i landskapet.\n\nDrengestua til Lars Kristensen lå her. Nå heter den Rispestua og er grendemuseum.",
+    "kilder": [
+      { "navn": "Veierlandsminner, Veierland Vel 1998, s. 108–110", "url": "http://urn.nb.no/URN:NBN:no-nb_digibok_2013091008016" }
+    ],
     "lat": 59.152193,
     "lng": 10.340879
   },
   {
     "navn": "Rønningen",
-    "tekst": "Gårdsområde mellom Krika og Brekke langs østkysten.",
+    "tekst": "En rønning er et sted der skogen er ryddet. I 1930-årene var det to småbruk her.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 32 og 36" }
+    ],
     "lat": 59.152862,
     "lng": 10.363461
   },
   {
     "navn": "Salteriodden",
-    "tekst": "Her drev man med salting under sildeinsiget i 1890-årene.",
+    "tekst": "I 1890-årene kom silda inn hit i store mengder. Den ble saltet ute på odden.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 36" }
+    ],
     "lat": 59.139266,
     "lng": 10.346644
   },
   {
     "navn": "Seilersberget",
-    "tekst": "Her speidet de hjemmeværende etter hjemvendende skuter.",
+    "tekst": "Her sto de som var hjemme, og så etter skutene som skulle komme tilbake.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 36" }
+    ],
     "lat": 59.154381,
     "lng": 10.361691
   },
   {
     "navn": "Sibylleskjær",
     "tekst": "Sibylla ble en gang rodd over fra Stokke og satt i land her.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 36" }
+    ],
     "lat": 59.166349,
     "lng": 10.344217
   },
@@ -347,25 +507,37 @@
   },
   {
     "navn": "Skytterbanen",
-    "tekst": "Øvelsesskytebane for soldatene på Håøya, brukt før, under og etter 1. verdenskrig.",
+    "tekst": "Soldatene på Håøya øvde seg på å skyte her, både før, under og etter første verdenskrig.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 36" }
+    ],
     "lat": 59.144788,
     "lng": 10.337084
   },
   {
     "navn": "Sommerfjøset",
-    "tekst": "Hvor kuene sto natta over om sommeren. Sommerfjøset sto helst i skillet mellom inn- og utmark.",
+    "tekst": "Om sommeren sto kuene her om natta. Slike fjøs lå helst på grensa mellom innmark og utmark.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 36" }
+    ],
     "lat": 59.161896,
     "lng": 10.344437
   },
   {
     "navn": "Sommersbakken",
-    "tekst": "Her samlet ungdommene seg til dans om sommeren.",
+    "tekst": "Om sommeren møttes ungdommen her for å danse.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 36" }
+    ],
     "lat": 59.152368,
     "lng": 10.351453
   },
   {
     "navn": "Sperrabakken",
-    "tekst": "Etter forpakter Hans Sperre på Alby.",
+    "tekst": "Bakken har navn etter Hans Sperre, som var forpakter på Alby.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 36" }
+    ],
     "lat": 59.164674,
     "lng": 10.348989
   },
@@ -377,49 +549,78 @@
   },
   {
     "navn": "Svenskeglova",
-    "tekst": "Et svensk ektepar slo seg ned her for en kortere tid, antagelig rundt århundreskiftet – våre tidligere fremmedarbeidere.",
+    "tekst": "Et svensk ektepar bodde her en kort tid, trolig rundt 1900.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 36" }
+    ],
     "lat": 59.162416,
     "lng": 10.36133
   },
   {
     "navn": "Tangen",
-    "tekst": "Rent naturbeskrivende – odden/tangen. Skriftlig belegg fra 1315.",
+    "tekst": "Dette er den første gården på øya vi har skriftlig spor etter. I 1315 ble det bekreftet at ridder Bjarne Audunsson hadde gitt deler av den til tre kirker i Tønsberg.\n\nNavnet kommer av de tre tangene som stikker ut i sjøen sør for gården.",
+    "kilder": [
+      { "navn": "Jogeir Stokland, «Gamle stedsnavn: Tangen»", "url": "https://www.veierland.org/veierland-historie/2021/4/4/gamle-stedsnavn-tangen" },
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 30" }
+    ],
     "lat": 59.151096,
     "lng": 10.345974
   },
   {
     "navn": "Tillas tomt",
-    "tekst": "Etter Tilla Båsen.",
+    "tekst": "Tomta har navn etter Tilla Båsen. Hun het egentlig Mathilde Martinsdatter og bodde på Båsen til hun døde i 1909.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 37" },
+      { "navn": "Jogeir Stokland, «Gamle stedsnavn: Båsen»", "url": "https://www.veierland.org/veierland-historie/2021/4/4/gamle-stedsnavn-bsen" }
+    ],
     "lat": 59.152069,
     "lng": 10.338254
   },
   {
     "navn": "Thorseløkka",
-    "tekst": "Etter Markus Thorsen.",
+    "tekst": "Løkka har navn etter Markus Thorsen.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 37" }
+    ],
     "lat": 59.153851,
     "lng": 10.34764
   },
   {
     "navn": "Torskesprekka",
-    "tekst": "God torskeplass utenfor her.",
+    "tekst": "Like utenfor her er det godt torskefiske.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 37" }
+    ],
     "lat": 59.168443,
     "lng": 10.344413
   },
   {
     "navn": "Trinaberget",
-    "tekst": "Berget oppkalt etter Trina.",
+    "tekst": "Berget har navn etter Trina. Mer vet vi ikke.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 37" }
+    ],
     "lat": 59.153038,
     "lng": 10.348989
   },
   {
     "navn": "Vatninga",
-    "tekst": "Drikkeplass for dyrene – en olle med årssikkert vann der kuene fikk drikke.",
+    "tekst": "Her drakk dyra. Vannet kom fra ei olle, en vannkilde som ikke gikk tørr.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 37" },
+      { "navn": "Veierlandsminner, Veierland Vel 1998, s. 108–110", "url": "http://urn.nb.no/URN:NBN:no-nb_digibok_2013091008016" }
+    ],
     "lat": 59.15531,
     "lng": 10.356634
   },
   {
     "navn": "Vestgården",
-    "tekst": "Den vestre gården – navnsatt i forhold til Alby. Skriftlig belegg fra 1398.",
+    "tekst": "Vestgården ligger vest for Alby og har fått navn etter det. Den ble trolig skilt ut derfra rundt år 800.\n\nI 1398 ble gården gitt til kirken i Tjølling, og den var kirkens eiendom helt til 1800-tallet.",
+    "kilder": [
+      { "navn": "Jogeir Stokland, «Gamle stedsnavn: Vestgården»", "url": "https://www.veierland.org/veierland-historie/2021/4/1/gamle-stedsnavn-vestgrden" },
+      { "navn": "Jogeir Stokland, «Gamle stedsnavn: Krika»", "url": "https://www.veierland.org/veierland-historie/2021/4/4/gamle-stedsnavn-krika" },
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 30" }
+    ],
     "lat": 59.164497,
     "lng": 10.344303
   },
@@ -510,9 +711,10 @@
   },
   {
     "navn": "Smeden fra vikingtiden",
-    "tekst": "I vikingtiden ble en smed gravlagt på øya, trolig her på Vestgården. Da et av gravfunnene ble levert inn, ble det notert at det var flere slike hauger på gården. Noen av dem er nok pløyd bort siden.\n\nVeierland var et bondesamfunn, med både frie folk og slaver. Arkeologen Jan Brendalsmo tror at smeden også arbeidet for folk på begge sider av fjorden.",
+    "tekst": "I vikingtiden ble en smed gravlagt på øya, trolig her på Vestgården. I graven lå hammer, ambolt, tang og sverdet hans. Da et av gravfunnene fra gården ble levert inn, ble det notert at det var flere slike hauger der. Noen av dem er nok pløyd bort siden.\n\nVeierland var et bondesamfunn, med både frie folk og slaver. Arkeologen Jan Brendalsmo tror at smeden også arbeidet for folk på begge sider av fjorden.",
     "kilder": [
-      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 22–23" }
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 22–23" },
+      { "navn": "Jogeir Stokland, «Gamle stedsnavn: Vestgården»", "url": "https://www.veierland.org/veierland-historie/2021/4/1/gamle-stedsnavn-vestgrden" }
     ],
     "lat": 59.16124,
     "lng": 10.34717
@@ -529,9 +731,9 @@
   },
   {
     "navn": "Et småbruk i nesten hvert hus",
-    "tekst": "I 1930-årene var de fleste mennene på øya hvalfangere, og skolen hadde rundt 50 elever. Nesten hvert hus var et lite småbruk med poteter, bærbusker, frukttrær og høns. Mange hadde også gris og ei ku eller to.\n\nArbeidet var strengt delt. Kvinnene hadde hus, hage og fjøs. Mennene hadde båt, børse og stall. Folk fisket mye hummer, og det var størje og nise i fjorden.\n\nEn tid hadde øya to butikker, og noen år også egen baker. Med så mange dyr trengtes det også mange grinder.",
+    "tekst": "I 1930-årene var de fleste mennene på øya hvalfangere, og skolen hadde rundt 50 elever. Nesten hvert hus var et lite småbruk med poteter, bærbusker, frukttrær og høns. Mange hadde også gris og ei ku eller to.\n\nArbeidet var strengt delt. Kvinnene hadde hus, hage og fjøs. Mennene hadde båt, børse og stall. Folk fisket mye hummer, og det var størje og nise i fjorden.\n\nEn tid hadde øya to butikker, og noen år også egen baker. Alle dyrene gjorde at det sto grinder over veiene mange steder.",
     "kilder": [
-      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 28 og 32" }
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 28, 32 og 64" }
     ],
     "lat": 59.15123,
     "lng": 10.35254
@@ -565,5 +767,42 @@
     ],
     "lat": 59.1534,
     "lng": 10.36347
+  },
+  {
+    "navn": "Læreren som kom med pram",
+    "tekst": "I 1861 samlet folk på Veierland inn penger og bygde sin egen skole, på Skolebakken like nord for her. Sognepresten i Stokke roste dem for det.\n\nMen øya hadde ikke egen lærer. Holhjem ble ansatt på Haugan skole i Stokke i 1863 og måtte dele seg mellom fastlandet og øya. Kommunen hjalp til med penger til en pram. Senere fikk læreren faste «overfartspenger», 2 spesidaler og 96 skilling i året.\n\nFørst i 1876 fikk øya sin egen lærer.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 16" }
+    ],
+    "lat": 59.15357,
+    "lng": 10.35206
+  },
+  {
+    "navn": "Grindene over veiene",
+    "tekst": "I 1930-årene var det 30 gårder og småbruk på Veierland, og nesten alle hadde dyr. Da måtte det være grinder. Et kart viser over 20 av dem, de fleste tvers over veiene. En av dem sto omtrent her.\n\nDen som skulle fra Vestgården til Tangen, hadde mange grinder å åpne og lukke. To av grindene lever videre i navnene Den svarte grinda og Driversgrenda.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 32 og 64" },
+      { "navn": "Liv Andersen, «Jentedo med fire hull»", "url": "https://www.notteroyhistorielag.no/jentedo-med-fire-hull/" }
+    ],
+    "lat": 59.1609,
+    "lng": 10.35262
+  },
+  {
+    "navn": "Et lite Vestfold",
+    "tekst": "Arkitekten Roar L. Tollnes så på husene på øya i 1983 og kalte Veierland et «mini-Vestfold». Her finnes byggeskikk fra to hundre år.\n\nPå Tangen ligger to gamle gårdshus slik at de ser over til hverandre over jordene. Det sørligste er fra rundt 1830. På Alby er to av husene fra omtrent 1820 og 1838. Øst for kirken står et funkishus fra rundt 1932. Det er tegnet av en arkitekt som var født på øya og tok etternavnet Weire etter den.\n\nHusene er private, så se dem fra veien.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 39–40" }
+    ],
+    "lat": 59.14909,
+    "lng": 10.34674
+  },
+  {
+    "navn": "Den gamle havna i Albykilen",
+    "tekst": "For rundt 1600 til 2000 år siden sto havet omtrent fem meter høyere enn i dag. Kjølholmen var en egen øy, og kilen lå godt i ly bak den.\n\nArkitekten Roar L. Tollnes så for seg at dette var den beste havna på Veierland. Alby kunne ha brygga si nesten oppe ved tunet, og de minste båtene ble bare dratt opp på stranda. Så steg landet, og kilen ble for grunn. Da kan Alby ha flyttet havna til Oslebakke, som først het Hamna.\n\nIngen vet om det var slik. Tollnes kalte det selv fantasier.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 26 og 30" }
+    ],
+    "lat": 59.16306,
+    "lng": 10.35589
   }
 ]

@@ -58,7 +58,10 @@
   {
     "navn": "Jutodden",
     "interesse": "bading",
-    "beskrivelse": "Badeplass helt nord på øya, ikke langt fra Vestgården fergeleie. Et dansk skip skal ha gått ned utenfor her.",
+    "beskrivelse": "Badeplass helt nord på øya, ikke langt fra Vestgården fergeleie. Et dansk skip skal ha forlist utenfor odden.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 35" }
+    ],
     "lat": 59.168866,
     "lng": 10.347387
   },
@@ -123,7 +126,10 @@
   {
     "navn": "Kviget",
     "interesse": "natur",
-    "beskrivelse": "Et vakkert stykke å gå. Det gamle navnet er Kvie – en trang innhegning der kyrne ble melket.",
+    "beskrivelse": "Et vakkert stykke å gå. Det gamle navnet er Kvie, en trang innhegning der kuene ble melket.",
+    "kilder": [
+      { "navn": "«Veierland – natur og miljø», Veierland Vel 1984, s. 36" }
+    ],
     "lat": 59.159937,
     "lng": 10.352838
   },
@@ -174,6 +180,9 @@
     "navn": "Krika",
     "interesse": "historie",
     "beskrivelse": "Krika (norrønt: kriki, «den innerste kroken i en bukt») ble øyas femte gård, skilt ut fra Vestgården en gang under middelalderen, men før 1398. En engelsk sølvmynt fra kong Edward I (1272–1307) funnet her antyder at folk fra øya deltok i handelen mellom Tønsberg og England. Det er også funnet et spinnehjul i kobberlegering og en liten slaggbit som kan tyde på smedvirksomhet i området.",
+    "kilder": [
+      { "navn": "Jogeir Stokland, «Gamle stedsnavn: Krika»", "url": "https://www.veierland.org/veierland-historie/2021/4/4/gamle-stedsnavn-krika" }
+    ],
     "bilde": {
       "fil": "krikakilen.jpg",
       "fotograf": "PeterFisk",
