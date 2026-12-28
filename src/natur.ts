@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import type { IkonId } from './ikoner';
 import type { LatLng } from './veinett';
+import bildeData from './data/artsbilder.json';
 import brukData from './data/bruk.json';
 import utvalgData from './data/utvalg.json';
 
@@ -59,9 +60,8 @@ export const utgivere = (kilder: Bruk['kilder']): [string, Bruk['kilder']][] =>
     .filter(([, k]) => k.length);
 export const forITiden = (latin: string): Bruk | undefined => (brukData as Record<string, Bruk>)[latin];
 
-/** Foto av arten. Filene ligger i public/arter/ (til kortet) og public/arter/smaa/ (til lista) */
+/** Foto av en art, med det lisensen krever at vi oppgir (src/data/artsbilder.json) */
 export type Artsbilde = {
-  fil: string;
   /** Hvem som tok bildet, og tjenesten det er delt i */
   foto: string;
   via: 'Artsobservasjoner' | 'iNaturalist';
@@ -69,6 +69,9 @@ export type Artsbilde = {
   /** Funnet bildet hører til, hos GBIF */
   kilde: string;
 };
+export const artsbilde = (latin: string): Artsbilde | undefined => (bildeData as Record<string, Artsbilde>)[latin];
+/** Filnavnet i public/arter/ (til kortet) og public/arter/smaa/ (til listene) */
+export const bildefil = (latin: string) => `${latin.toLowerCase().replace(/[ ×]+/g, '-')}.webp`;
 export const lisensUrl: Record<Artsbilde['lisens'], string> = {
   'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/deed.no',
   CC0: 'https://creativecommons.org/publicdomain/zero/1.0/deed.no',
@@ -82,7 +85,6 @@ export type UtvalgtArt = {
   kjennetegn: string;
   tekst: string;
   tid: number[];
-  bilde?: Artsbilde;
 };
 export const utvalg = utvalgData as UtvalgtArt[];
 export const utvalgtArt = (latin: string): UtvalgtArt | undefined => utvalg.find((a) => a.latin === latin);

@@ -6,8 +6,10 @@ import { interesse } from './interesser';
 import { Topp, type Skjerm } from './Meny';
 import {
   MANEDER,
+  artsbilde,
   artsgruppe,
   artsgrupper,
+  bildefil,
   forITiden,
   harKort,
   lisensUrl,
@@ -65,19 +67,19 @@ export default function Natur(p: Props) {
 }
 
 /** Rundt bilde av arten, eller gruppens ikon når vi ikke har et bilde */
-function Bilde({ art, stort = false }: { art: Pick<UtvalgtArt, 'gruppe' | 'bilde'>; stort?: boolean }) {
+function Bilde({ art, stort = false }: { art: Pick<Art, 'latin' | 'gruppe'>; stort?: boolean }) {
   const g = artsgruppe(art.gruppe);
   return (
     <span className={stort ? 'art-bilde stort' : 'art-bilde'} style={{ color: g.farge }}>
-      {art.bilde ? <img src={`${import.meta.env.BASE_URL}arter/smaa/${art.bilde.fil}`} alt="" loading="lazy" /> : <Ikon id={g.ikon} storrelse={stort ? 56 : 26} />}
+      {artsbilde(art.latin) ? <img src={`${import.meta.env.BASE_URL}arter/smaa/${bildefil(art.latin)}`} alt="" loading="lazy" /> : <Ikon id={g.ikon} storrelse={stort ? 56 : 26} />}
     </span>
   );
 }
 
 /** Fotoet på kortet, stort nok til å kjenne igjen arten på, med det lisensen krever under */
-const Foto = ({ bilde, navn }: { bilde: Artsbilde; navn: string }) => (
+const Foto = ({ bilde, latin, navn }: { bilde: Artsbilde; latin: string; navn: string }) => (
   <figure className="art-foto">
-    <img src={`${import.meta.env.BASE_URL}arter/${bilde.fil}`} alt={`Foto av ${navn}`} width={720} height={480} />
+    <img src={`${import.meta.env.BASE_URL}arter/${bildefil(latin)}`} alt={`Foto av ${navn}`} width={720} height={480} />
     <figcaption>
       Foto: {bilde.foto},{' '}
       <a href={bilde.kilde} target="_blank" rel="noreferrer">
@@ -156,16 +158,16 @@ function Artskort({ latin, tilbake, mnd, data }: Props & { latin: string }) {
   const art = utvalgt ?? funn;
   if (!art) return null;
   const status = funn && statusTekst(funn);
-  const bilde = utvalgt?.bilde;
+  const bilde = artsbilde(latin);
   const bruk = forITiden(latin);
   return (
     <div className="meny artskort">
       <Topp tittel={stor(art.navn ?? latin)} tilbake={tilbake}>
         <small lang="la">{latin}</small>
       </Topp>
+      {bilde && <Foto bilde={bilde} latin={latin} navn={art.navn ?? latin} />}
       {utvalgt && (
         <>
-          {bilde && <Foto bilde={bilde} navn={utvalgt.navn} />}
           <div className="art-tekst">
             {!bilde && <Bilde art={utvalgt} stort />}
             <p>
@@ -282,6 +284,7 @@ function Alle({ gruppe, her, bareFor, apne, tilbake, data }: Props & Extract<Nat
           {arter.map((a) => {
             const innhold = (
               <>
+                <Bilde art={a} />
                 <span>
                   <strong>{stor(a.navn ?? a.latin)}</strong>
                   <em>{[a.navn && a.latin, statusTekst(a)].filter(Boolean).join(' · ')}</em>

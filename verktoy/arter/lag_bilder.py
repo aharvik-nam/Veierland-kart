@@ -4,13 +4,14 @@ Bruk: python3 verktoy/arter/lag_bilder.py <mappe for nedlastede foto>
 
 Fotoene er delt i Artsobservasjoner (Artsdatabanken) og iNaturalist, og funnet via GBIF. Lisensen
 gjelder ett og ett bilde, så sjekk den før du legger til et nytt: bare CC BY og CC0 kan brukes.
-Fotograf, lisens og kilde skrives under «bilde» i src/data/utvalg.json.
+Fotograf, lisens og kilde skrives i src/data/artsbilder.json.
 
 bilder.json, alt som andeler av fotoet (0–1):
   utsnitt  venstre, topp og bredde for bildet på kortet, i formatet 3:2
   sirkel   midten (x, y) og bredden for det runde bildet i lista
 """
 import json
+import re
 import sys
 import urllib.request
 from pathlib import Path
@@ -41,7 +42,7 @@ if __name__ == '__main__':
     mappe.mkdir(parents=True, exist_ok=True)
     (ut / 'smaa').mkdir(parents=True, exist_ok=True)
     for latin, b in json.loads((Path(__file__).parent / 'bilder.json').read_text()).items():
-        navn = latin.lower().replace(' ', '-')
+        navn = re.sub('[ ×]+', '-', latin.lower())  # Samme regel som bildefil i src/natur.ts
         foto = hent(b['url'], mappe / f'{navn}.jpg')
         (x, y, bredde), (mx, my, side) = b['utsnitt'], b['sirkel']
         try:
