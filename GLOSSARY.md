@@ -55,8 +55,8 @@ Artene som har egen tekst og en tid på året de er lettest å se.
 _Unngå_: Favoritter, topp 50
 
 **Artsfunn**:
-Én registrering av en **Art** på øya, fra Artsobservasjoner eller et museum. Ikke det samme som **Funn**.
-_Unngå_: Observasjon, treff
+Én registrering av en **Art** på øya, fra Artsobservasjoner eller et museum. Ikke det samme som **Funn**. I appen heter det «observasjon» som er «meldt inn», så ingen tror tallet er hvor mange som finnes. Få er bekreftet av andre, så vi kaller dem ikke «sikre».
+_Unngå_: Registrert, sikker observasjon, treff
 
 **Fergekai**:
 Et **Sted** på øya der ferga legger til: Vestgården, Tangen eller Albykilen. Bare kaiene ferga går til den dagen, står i kartet.

@@ -320,12 +320,14 @@ button { font: inherit; color: inherit; }
 .stedsliste ul { list-style: none; margin: 0; padding: 0; }
 .stedsliste .art-rad { grid-template-columns: 48px 1fr auto; gap: 11px; min-height: 64px; }
 .arter strong { display: block; }
+/* De lengste artsnavnene («hvitbåndet humleblomsterflue») deles heller enn å skyve raden ut av en smal telefon */
+.arter.alle strong, .arter.alle em { hyphens: auto; overflow-wrap: break-word; }
 .arter em { display: block; font-size: 0.98rem; font-style: italic; line-height: 1.2; color: var(--sepia); }
 .arter .art-rad small { max-width: 5rem; }
 .arter h3 { margin: 14px 0 2px; font-size: 1.15rem; font-weight: 400; font-style: italic; color: var(--sepia); }
 .arter .meny-lenke { display: block; width: 100%; min-height: 48px; text-align: center; }
 .arter-merknad, .arter-tom { margin: 0; padding: 8px 0; font-size: 1rem; line-height: 1.3; font-style: italic; color: var(--sepia); }
-.arter.alle li > * { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 10px; min-height: 52px; padding: 5px 0; border-bottom: 1px solid var(--strek); }
+.arter.alle li > * { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 52px; padding: 5px 0; border-bottom: 1px solid var(--strek); }
 .arter.alle .art-bilde { width: 40px; height: 40px; }
 .arter.alle li > div strong { font-weight: 400; }
 .kilder { padding: 6px 0 10px; font-size: 0.98rem; line-height: 1.35; }

@@ -25,7 +25,7 @@ export type Art = {
   navn: string | null;
   latin: string;
   gruppe: ArtsgruppeId;
-  /** Antall funn på øya, og året for det siste */
+  /** Antall observasjoner meldt inn fra øya (ikke hvor mange som finnes), og året for den siste */
   antall: number;
   siste: number;
   /** Kategori på Norsk rødliste, når arten er nær truet eller truet */
@@ -166,6 +166,12 @@ export function statusTekst(a: Art): string | null {
   if (a.fremmed) return 'Fremmed art';
   const t = a.rodliste && RODLISTE[a.rodliste];
   return t ? `${t[0].toUpperCase()}${t.slice(1)} i Norge` : null;
+}
+
+/** «2 observasjoner er meldt inn fra øya, den siste i 2018.» Tallet er meldinger, ikke hvor mange som finnes */
+export function observasjonsTekst({ antall, siste }: Pick<Art, 'antall' | 'siste'>): string {
+  if (antall === 1) return `Én observasjon er meldt inn fra øya${siste ? `, i ${siste}` : ''}.`;
+  return `${antall} observasjoner er meldt inn fra øya${siste ? `, den siste i ${siste}` : ''}.`;
 }
 
 export const sammeSted = (a: LatLng, b: LatLng) => a[0] === b[0] && a[1] === b[1];

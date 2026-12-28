@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import data from './data/arter.json';
 import bruk from './data/bruk.json';
 import bilder from './data/artsbilder.json';
-import { forITiden, harKort, bildefil, lisensUrl, naaOgSenere, prikkerTil, statusTekst, tidTekst, utgivere, utvalg, utvalgtArt, ventetid, type Art, type Artsdata, type Bruk } from './natur';
+import { forITiden, harKort, bildefil, lisensUrl, naaOgSenere, observasjonsTekst, prikkerTil, statusTekst, tidTekst, utgivere, utvalg, utvalgtArt, ventetid, type Art, type Artsdata, type Bruk } from './natur';
 
 const { arter } = data as unknown as Artsdata;
 
@@ -15,6 +15,14 @@ describe('tidTekst', () => {
   it('skriver flere perioder, og kort', () => {
     expect(tidTekst([2, 3, 9])).toBe('februar–mars og september');
     expect(tidTekst([2, 3, 9], true)).toBe('feb–mar og sep');
+  });
+});
+
+describe('observasjonsTekst', () => {
+  it('sier at tallet er observasjoner folk har meldt inn, ikke hvor mange som finnes', () => {
+    expect(observasjonsTekst({ antall: 2, siste: 2018 })).toBe('2 observasjoner er meldt inn fra øya, den siste i 2018.');
+    expect(observasjonsTekst({ antall: 1, siste: 2023 })).toBe('Én observasjon er meldt inn fra øya, i 2023.');
+    expect(observasjonsTekst({ antall: 1, siste: 0 })).toBe('Én observasjon er meldt inn fra øya.');
   });
 });
 

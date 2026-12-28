@@ -14,6 +14,7 @@ import {
   harKort,
   lisensUrl,
   naaOgSenere,
+  observasjonsTekst,
   sammeSted,
   statusTekst,
   tidTekst,
@@ -212,9 +213,7 @@ function Artskort({ latin, tilbake, mnd, data }: Props & { latin: string }) {
               <strong>{status}.</strong>{' '}
             </>
           )}
-          {funn.antall > 0
-            ? `Registrert ${funn.antall === 1 ? 'én gang' : `${funn.antall} ganger`} på øya, sist i ${funn.siste}. ${stedTekst(funn)}`
-            : 'Ingen har registrert den på øya.'}
+          {funn.antall > 0 ? `${observasjonsTekst(funn)} ${stedTekst(funn)}` : 'Ingen observasjoner er meldt inn fra øya.'}
         </p>
       )}
       <p className="kreditt">
@@ -290,9 +289,9 @@ function Alle({ gruppe, her, bareFor, apne, tilbake, data }: Props & Extract<Nat
                   <em>{[a.navn && a.latin, statusTekst(a)].filter(Boolean).join(' · ')}</em>
                 </span>
                 <small>
-                  {a.antall ? `${a.antall} funn` : 'ikke funnet'}
+                  {a.antall ? `${a.antall} ${a.antall === 1 ? 'observasjon' : 'observasjoner'}` : 'ikke meldt inn'}
                   <br />
-                  {a.antall ? a.siste > 0 && `sist ${a.siste}` : 'på øya'}
+                  {a.antall ? a.siste > 0 && `${a.antall === 1 ? 'i' : 'sist'} ${a.siste}` : 'fra øya'}
                 </small>
               </>
             );
