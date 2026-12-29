@@ -13,7 +13,8 @@ import { leggTilHav } from './hav';
 import { lagGardsgrenser } from './gardsgrenser';
 import { leggTilKartnavn } from './kartnavnLag';
 import { lagHoydekurver } from './hoydekurver';
-import { visBareOmriss, type Kartlagvalg } from './kartlag';
+import { lagGrunnkart } from './grunnkart';
+import { kanViseNavn, visBareOmriss, type Kartlagvalg } from './kartlag';
 import type { Naturprikker } from './natur';
 import { lagForhold, type Forhold, type Forholdsinfo } from './forhold/forhold';
 import type { Fortelling, Underveis } from './fortellinger';
@@ -217,6 +218,7 @@ export default function Kart(props: Props) {
     leggTilHav(kart);
     const grunnkart = fliser('eventyrkart', 1, kreditt);
     const omriss = fliser('eventyrkart-omriss', 1, kreditt);
+    const andreKart = lagGrunnkart(1);
     kart.attributionControl.setPrefix(false).setPosition('bottomleft');
     const navnerute = leggTilKartnavn(kart);
     kart.createPane('gardsnavn').style.zIndex = '451';
@@ -231,16 +233,18 @@ export default function Kart(props: Props) {
     const bruk = (v: Kartlagvalg) => {
       // Med sol eller vind på viser kartet bare omrisset, så skygge og vindstreker er lette å lese
       const bareOmriss = visBareOmriss(v);
-      // Høydekurvene tar plassen til de tegnede åsene, så de ligger også på omrisset
-      const utenAser = bareOmriss || v.kurver;
-      (utenAser ? omriss : grunnkart).addTo(kart);
-      (utenAser ? grunnkart : omriss).remove();
-      const pa = { kurver: !bareOmriss && v.kurver, traer: !bareOmriss && v.skog === 'traer', gronn: !bareOmriss && v.skog === 'gronn', hus: !bareOmriss && v.hus, garder: !bareOmriss && v.garder };
+      // Høydekurvene tar plassen til de tegnede åsene, så de ligger også på omrisset.
+      // Friluft, flyfoto og historisk kart legges i stedet for eventyrkartet og alt som er tegnet på det
+      const tegnet = !bareOmriss && v.grunn === 'tegnet';
+      const bunn = bareOmriss || (tegnet && v.kurver) ? omriss : v.grunn === 'tegnet' ? grunnkart : andreKart[v.grunn];
+      for (const l of [grunnkart, omriss, ...Object.values(andreKart)]) if (l !== bunn) l.remove();
+      bunn.addTo(kart);
+      const pa = { kurver: tegnet && v.kurver, traer: tegnet && v.skog === 'traer', gronn: tegnet && v.skog === 'gronn', hus: tegnet && v.hus, garder: !bareOmriss && v.garder };
       for (const id of ['kurver', 'gronn', 'traer', 'hus', 'garder'] as const) {
         if (pa[id]) lagFliser[id].addTo(kart);
         else lagFliser[id].remove();
       }
-      navnerute.style.display = v.navn ? '' : 'none';
+      navnerute.style.display = v.navn && kanViseNavn(v) ? '' : 'none';
       kart.getContainer().classList.toggle('viser-garder', pa.garder);
       forhold.settSol(v.sol);
       forhold.settVind(v.vind);
