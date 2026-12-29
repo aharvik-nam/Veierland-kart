@@ -56,7 +56,7 @@ export default function Kartbrytere({ lag, endre }: { lag: Kartlagvalg; endre: (
         )
       )}
       {!visBareOmriss(lag) && lag.grunn === 'historisk' && (
-        <p className="blad-merknad">Et gammelt oversiktskart. Det passer best når du ser hele øya.</p>
+        <p className="blad-merknad">Gammelt oversiktskart, best når du ser hele øya</p>
       )}
     </div>
   );

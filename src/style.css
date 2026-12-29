@@ -59,6 +59,11 @@ button { font: inherit; color: inherit; }
 .kartnavn-gard { font-size: 18px; font-weight: 700; letter-spacing: 0.14em; text-indent: 0.14em; text-transform: uppercase; }
 .langt-ute .kartnavn-gard { font-size: 13px; letter-spacing: 0.1em; text-indent: 0.1em; }
 .viser-garder .gardstun { display: none; }
+/* Flyfotoet er mørkt: lyse navn med mørk kant */
+.viser-flyfoto .kartnavn, .viser-flyfoto .kartnavn small {
+  color: var(--pergament-lys);
+  text-shadow: 0 0 2px var(--blekk), 0 0 2px var(--blekk), 0 0 4px var(--blekk), 0 0 7px var(--blekk);
+}
 .kartnavn-tun { font-size: 15px; font-weight: 600; }
 .kartnavn-sted { font-size: 15px; font-style: italic; font-weight: 500; }
 .kartnavn-topp { font-size: 17px; font-weight: 600; }
@@ -171,6 +176,9 @@ button { font: inherit; color: inherit; }
   font-size: 0.72rem;
   line-height: 1.2;
 }
+/* Oppå Friluft, Flyfoto og Historisk trenger kildene og målestokken tettere papir bak seg */
+.annet-kart .leaflet-control-attribution { background: rgba(250, 243, 225, 0.92) !important; }
+.annet-kart .leaflet-control-scale-line { background: radial-gradient(closest-side, rgba(250, 243, 225, 0.95) 60%, rgba(250, 243, 225, 0)); }
 .leaflet-control-attribution a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .leaflet-control-zoom a { background: var(--pergament-lys); color: var(--blekk); border-color: var(--strek) !important; }
 .leaflet-bar { border: 1.5px solid var(--blekk) !important; box-shadow: var(--skygge) !important; }

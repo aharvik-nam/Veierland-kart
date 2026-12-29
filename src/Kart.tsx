@@ -246,6 +246,8 @@ export default function Kart(props: Props) {
       }
       navnerute.style.display = v.navn && kanViseNavn(v) ? '' : 'none';
       kart.getContainer().classList.toggle('viser-garder', pa.garder);
+      kart.getContainer().classList.toggle('annet-kart', !bareOmriss && !tegnet);
+      kart.getContainer().classList.toggle('viser-flyfoto', bunn === andreKart.flyfoto);
       forhold.settSol(v.sol);
       forhold.settVind(v.vind);
     };
