@@ -1,5 +1,5 @@
 // Kartene som kan vises i stedet for eventyrkartet. De hentes fra Kartverket og Esri mens man ser på
-// dem, så de trenger nett. maxNativeZoom er der kartet slutter å bli skarpere; etter det forstørres det.
+// dem, så de trenger nett; uten nett vises eventyrkartet (se Kart.tsx). maxNativeZoom er der kartet slutter å bli skarpere; etter det forstørres det.
 import L from 'leaflet';
 import type { Grunnkart } from './kartlag';
 

@@ -100,6 +100,7 @@ function kaiAnker(id: string, radius: number): [number, number] {
 
 const OYA = L.latLngBounds(VEIERLAND);
 for (const s of steder) OYA.extend([s.lat, s.lng]);
+const UTEN_NETT = 'Får ikke hentet kartet uten nett. Du ser det tegnede så lenge.';
 /** Plass til halve ikonet og kartrammen, ytterst til hver side ved siden av panelet */
 const IKONLUFT = 26;
 const paKartet = (pos: LatLng) => L.latLngBounds(EVENTYRKART).contains(pos);
@@ -243,7 +244,19 @@ export default function Kart(props: Props) {
     leggTilHav(kart);
     const grunnkart = fliser('eventyrkart', 1, kreditt);
     const omriss = fliser('eventyrkart-omriss', 1, kreditt);
-    const andreKart = lagGrunnkart(1);
+    // De andre kartene ligger over eventyrkartet, som kommer fram under dem når kartbitene ikke kan hentes
+    const andreKart = lagGrunnkart(2);
+    for (const l of Object.values(andreKart)) {
+      // Si fra én gang for hvert kart man velger, og bare når ingen av bitene kom fram
+      let ferdig = false;
+      l.on('add', () => (ferdig = false));
+      l.on('tileload', () => (ferdig = true));
+      l.on('tileerror', () => kart.hasLayer(l) && grunnkart.addTo(kart));
+      l.on('load', () => {
+        if (!ferdig && kart.hasLayer(l)) setMelding(UTEN_NETT);
+        ferdig = true;
+      });
+    }
     kart.attributionControl.setPrefix(false).setPosition('bottomleft');
     const navnerute = leggTilKartnavn(kart);
     kart.createPane('gardsnavn').style.zIndex = '451';
@@ -609,7 +622,10 @@ export default function Kart(props: Props) {
 
   // Lagene og tidspunktet for sol og vind
   const { lag, tid } = props;
-  useEffect(() => brukLagRef.current?.(lag), [lag]);
+  useEffect(() => {
+    setMelding((m) => (m === UTEN_NETT ? '' : m));
+    brukLagRef.current?.(lag);
+  }, [lag]);
   useEffect(() => {
     if (tid) forholdRef.current?.settTid(tid);
     else forholdRef.current?.settTid(new Date());

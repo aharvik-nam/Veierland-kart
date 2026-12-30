@@ -7,7 +7,7 @@ Et tegnet kart over Veierland. Trykk på et sted, og appen viser veien dit til f
 - **Ferge:** de neste avgangene til øya og hjem, siste ferge i dag, og hvilke turer som må bestilles. Fergekaiene ferga går til, står i kartet. Tidene hentes fra fergeappen (`veierland-ferge`), så de oppdateres bare der.
 - **Gå hit:** trykk på et sted i kartet for å se bilde og beskrivelse, og trykk «Gå hit». Er du på øya, går ruten fra der du står og turmodus starter av seg selv; ellers går den fra fergekaien nærmest deg, og du trykker «Start» når du er der. Stripa nederst viser lengde og gangtid.
 - **Fortellinger underveis:** stedsnavn og lokalhistorie langs ruten vises som små bøker i kartet.
-- **Kart og vær:** på bladet «Kart» slår du skog, hus og stedsnavn av og på, og «Høyder» bytter de tegnede åsene med høydekurver. På «Vær» ser du været nå, og kan tegne sol og skygge eller vind og le på kartet for klokkeslettet du velger.
+- **Kart og vær:** på bladet «Kart» slår du skog, hus og stedsnavn av og på, og «Høyder» bytter de tegnede åsene med høydekurver. Der kan du også bytte til friluftskart, flyfoto eller et historisk kart; uten nett vises det tegnede kartet i stedet for dem. På «Vær» ser du været nå, og kan tegne sol og skygge eller vind og le på kartet for klokkeslettet du velger.
 - **På tur:** appen følger posisjonen din (GPS), viser hvor langt det er igjen, sier fra om du er kommet bort fra ruten, og viser fortellingene når du går forbi (med en kort vibrering) og leser dem høyt. Opplesningen kan slås av med høyttaler-knappen. Skjermen holdes våken mens du går.
 - **Avhuking:** målet hukes av i kartet når dere kommer fram, og haken huskes resten av dagen.
 - **Funn:** fortellingene dere går forbi på tur, telles som funn («Funn 3 av 14»). Funne fortellinger blir røde i kartet, og huskes resten av dagen.
@@ -43,6 +43,7 @@ npm run build    # lager ferdig versjon i dist/
 | `src/Meny.tsx`, `src/forsidevalg.ts` | Velkomsten, ferga, listene over steder og bladet «Turer» |
 | `src/Natur.tsx`, `src/natur.ts` | Bladet «Natur», artslistene og artskortene |
 | `src/Kartbrytere.tsx`, `src/Vaer.tsx` | Bladene «Kart» og «Vær» |
+| `src/kartlag.ts`, `src/grunnkart.ts` | Valgene på bladet «Kart», og friluftskartet, flyfotoet og det historiske kartet |
 | `src/navnelapper.ts` | Hvor navnene får plass når bare én type steder vises |
 | `src/ferge/ferge.ts` | Fergekaiene, og neste avganger til øya og hjem |
 | `src/ferge/ruter.ts` | Regner ut avganger fra rutetidene. Samme regler som i fergeappen |
