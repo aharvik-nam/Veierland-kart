@@ -1,10 +1,11 @@
 // Kortet nederst over kartet: et sted med «Gå hit», eller en fortelling. Det ligger i stripa og
 // kommer lite opp, med bare navnet og knappen, så kartet er synlig. Teksten får man ved å dra
 // kortet opp (eller trykke på det); dras det ned, blir det lite igjen, og så lukkes det.
-// Kortene viser ikke bilder foreløpig.
+// Kortene viser ikke bilder foreløpig. I panelet på iPad og PC er det plass til hele teksten med en gang.
 import { Fragment, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import LesOppKnapp from './LesOppKnapp';
 import { Ikon } from './ikoner';
+import { brukBredSkjerm } from './bredSkjerm';
 import { interesse } from './interesser';
 import { kanNas } from './rute';
 import { KAINAVN, hjem, omTekst, type Fastland, type Naa } from './ferge/ferge';
@@ -28,6 +29,7 @@ type ArkProps = {
 };
 
 function Ark({ hode, mer, fot, lukk, hva }: ArkProps) {
+  const iPanelet = brukBredSkjerm();
   const [apen, setApen] = useState(false);
   /** Høyden på teksten mens man drar, ellers null */
   const [dra, setDra] = useState<number | null>(null);
@@ -60,6 +62,23 @@ function Ark({ hode, mer, fot, lukk, hva }: ArkProps) {
     setApen(fart < -0.3 || (fart <= 0.3 && hoyde > grense() * 0.35));
   };
 
+  const lukkeknapp = (
+    <button className="lukk" onClick={lukk} title="Lukk" aria-label={`Lukk ${hva}`}>
+      <Ikon id="lukk" storrelse={20} />
+    </button>
+  );
+  if (iPanelet)
+    return (
+      <article className="info-kort">
+        <div className="ark-hode">
+          {lukkeknapp}
+          {hode}
+        </div>
+        <div className="ark-mer apen">{mer}</div>
+        <div className="info-fot">{fot}</div>
+      </article>
+    );
+
   return (
     <article className="info-kort">
       <div
@@ -82,9 +101,7 @@ function Ark({ hode, mer, fot, lukk, hva }: ArkProps) {
           }
         }}
       >
-        <button className="lukk" onClick={lukk} title="Lukk" aria-label={`Lukk ${hva}`}>
-          <Ikon id="lukk" storrelse={20} />
-        </button>
+        {lukkeknapp}
         {hode}
       </div>
       <div

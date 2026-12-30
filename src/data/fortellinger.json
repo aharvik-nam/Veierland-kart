@@ -543,7 +543,12 @@
   },
   {
     "navn": "Spinnehjul og bly",
-    "tekst": "Her har Kim Eilertsen funnet et lite spinnehjul i bly og en bit sammenbrettet bly med metalldetektor. Spinnehjulet satt nederst på en håndtein og ble brukt til å spinne ull til garn.",
+    "tekst": "Her er det funnet et lite spinnehjul i bly. Like ved lå en bit bly som var brettet sammen. Begge er fra før reformasjonen i 1537.\n\nSpinnehjulet er formet som en kjegle og litt over to centimeter bredt. Det satt på en håndtein, en tynn pinne som ble snurret rundt for å spinne ull til garn. Hjulet ga tyngde, så pinnen holdt farten.",
+    "kilder": [
+      { "navn": "Riksantikvaren, Kulturminnesøk nr. 238144", "url": "https://kulturminnesok.no/ra/lokalitet/238144" },
+      { "navn": "Riksantikvaren, Kulturminnesøk nr. 238146", "url": "https://kulturminnesok.no/ra/lokalitet/238146" },
+      { "navn": "Store norske leksikon, «håndtein»", "url": "https://snl.no/h%C3%A5ndtein" }
+    ],
     "lat": 59.1517,
     "lng": 10.3443
   },
@@ -626,13 +631,21 @@
   },
   {
     "navn": "Vikinggraven på Vestgården",
-    "tekst": "Her lå det en rund gravhaug. Den er helt borte nå, men rundt 1885 ble det gjort et mannsgravfunn fra vikingtiden her – regnet som det viktigste arkeologiske funnet på Veierland.",
+    "tekst": "Her lå det en gravhaug av jord og stein. Nå er den helt borte, men rundt 1885 ble det funnet en grav fra vikingtiden her.\n\nMannen i graven hadde med seg både sverd, spyd, øks og skjold. Sverdet lå i en slire av tre. Han hadde også tre bryner til å holde våpnene skarpe, og en flintbit til å slå ild med.\n\nSkipsfører A. S. Paulsen ga funnet til museet. I dag er det på Kulturhistorisk museum i Oslo.",
+    "kilder": [
+      { "navn": "Kulturhistorisk museum, C12076–C12083", "url": "https://www.unimus.no/portal/#/things/0f103f1d-272b-4fa8-adb3-c5873278088e" },
+      { "navn": "Riksantikvaren, Kulturminnesøk nr. 58470", "url": "https://kulturminnesok.no/ra/lokalitet/58470" },
+      { "navn": "Jogeir Stokland, «Gamle stedsnavn: Vestgården»", "url": "https://www.veierland.org/veierland-historie/2021/4/1/gamle-stedsnavn-vestgrden" }
+    ],
     "lat": 59.16254,
     "lng": 10.347945
   },
   {
     "navn": "Vinkrukka på havbunnen",
-    "tekst": "Ute i sjøen her er det funnet en vinkrukke av en type som var vanlig rundt Middelhavet – 21 cm høy, med smal hals og to vulster rundt. Den forteller om skip som seilte langt, og om last som aldri kom fram.",
+    "tekst": "Ute i sjøen, omtrent her, er det funnet en vinkrukke fra 1800-tallet. Slike krukker var vanlige rundt Middelhavet. Den er 21 cm høy, med en smal hals og to ringer rundt halsen.\n\nHvordan den havnet i sjøen, vet vi ikke. Kanskje falt den over bord fra en av skutene som seilte langt.",
+    "kilder": [
+      { "navn": "Riksantikvaren, Kulturminnesøk nr. 133205", "url": "https://kulturminnesok.no/ra/lokalitet/133205" }
+    ],
     "lat": 59.1678,
     "lng": 10.3527
   },

@@ -55,6 +55,8 @@ type Props = {
   folger: Folger | null;
   /** Piksler nederst i kartet som dekkes av stripa */
   bunn: number;
+  /** iPad og PC: menyen, kortene og tittelen står i panelet ved siden av kartet */
+  iPanel: boolean;
   /** Trykk på et sted eller en fortelling, eller på kartet (null) */
   velg: (valgt: Valgt | null) => void;
   /** Punktet som skal stå synlig over kortet nederst */
@@ -98,6 +100,8 @@ function kaiAnker(id: string, radius: number): [number, number] {
 
 const OYA = L.latLngBounds(VEIERLAND);
 for (const s of steder) OYA.extend([s.lat, s.lng]);
+/** Plass til halve ikonet og kartrammen, ytterst til hver side ved siden av panelet */
+const IKONLUFT = 26;
 const paKartet = (pos: LatLng) => L.latLngBounds(EVENTYRKART).contains(pos);
 
 export default function Kart(props: Props) {
@@ -155,10 +159,12 @@ export default function Kart(props: Props) {
     const kart = kartRef.current!;
     selvFlyttetRef.current = false;
     // Nok luft øverst til at stedene lengst nord går klar av tittelen, når den vises
-    const topp = ['rad', 'velkommen'].includes(sist.current.oversikt ?? 'rad') ? 60 : 40;
+    const topp = !sist.current.iPanel && ['rad', 'velkommen'].includes(sist.current.oversikt ?? 'rad') ? 60 : 40;
     const bunn = sist.current.bunn + 10;
-    const { y } = kart.getSize();
-    const zoom = kart.getBoundsZoom(VEIERLAND, false, L.point(20, topp + bunn));
+    const { x, y } = kart.getSize();
+    // Ved siden av panelet er kartet smalt på en stående iPad, og da skal også havna lengst øst få plass
+    const { iPanel } = sist.current;
+    const zoom = kart.getBoundsZoom(iPanel ? OYA : VEIERLAND, false, L.point(iPanel ? 2 * IKONLUFT : 20, topp + bunn));
     const oya = L.latLngBounds(VEIERLAND);
     const nv = kart.project(oya.getNorthWest(), zoom);
     const so = kart.project(oya.getSouthEast(), zoom);
@@ -166,7 +172,10 @@ export default function Kart(props: Props) {
     const luft = Math.max(0, (y - bunn - topp - (so.y - nv.y)) / 2);
     // Under tittelen får øya litt mer av lufta øverst, så nordspissen går klar av den
     const overst = topp > 40 ? Math.min(2 * luft, luft + 20) : luft;
-    const midten = L.point((nv.x + so.x) / 2, nv.y - topp - overst + y / 2);
+    // Øya midt i kartet, eller så langt mot vest som havna i øst trenger for å gå klar av kanten
+    const midtOya = (nv.x + so.x) / 2;
+    const midtX = iPanel ? Math.max(midtOya, kart.project(OYA.getNorthEast(), zoom).x + IKONLUFT - x / 2) : midtOya;
+    const midten = L.point(midtX, nv.y - topp - overst + y / 2);
     kart.setView(kart.unproject(midten, zoom), zoom, { animate });
   };
 
@@ -187,6 +196,22 @@ export default function Kart(props: Props) {
     const zoom = Math.max(16, kartRef.current!.getZoom());
     kartRef.current!.setView(midtForMeg(pos, zoom), zoom);
   };
+
+  /** Vis hele øya eller ruten på nytt når plassen til kartet er endret, om du ikke har flyttet det selv */
+  const passInnRef = useRef(() => {});
+  passInnRef.current = () => {
+    if (selvFlyttetRef.current || props.folger) return;
+    if (props.oversikt) visOya(false);
+    else if (ruteRef.current) vis(ruteRef.current.getBounds(), { animate: false });
+  };
+  // Vinduet på en PC kan dras så smalt at panelet blir til stripa, og omvendt
+  const { iPanel } = props;
+  const varIPanelRef = useRef(iPanel);
+  useEffect(() => {
+    if (varIPanelRef.current === iPanel) return;
+    varIPanelRef.current = iPanel;
+    return narStripaErTegnet(() => passInnRef.current());
+  }, [iPanel]);
 
   /** Kort beskjed over stripa, når posisjonen ikke kan vises */
   const [melding, setMelding] = useState('');
@@ -311,6 +336,7 @@ export default function Kart(props: Props) {
     kart.on('resize', () => {
       const forrige = kart.getMinZoom();
       settMinZoom();
+      if (sist.current.iPanel) passInnRef.current();
       if (kart.getMinZoom() === forrige) return;
       const klynge = klyngeRef.current!;
       const markorer = klynge.getLayers() as L.Marker[];
@@ -668,7 +694,7 @@ export default function Kart(props: Props) {
   return (
     <div className="kart-wrap">
       <div ref={elRef} className="kart" />
-      <div className={folger ? 'kartusj skjult' : 'kartusj'} aria-hidden="true">
+      <div className={folger || iPanel ? 'kartusj skjult' : 'kartusj'} aria-hidden="true">
         <strong>Veierland</strong>
         <span>Turer på øya</span>
       </div>

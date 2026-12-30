@@ -1,11 +1,13 @@
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type CSSProperties } from 'react';
 import Kart, { type Folger, type Valgt } from './Kart';
 import { FortellingKort, KaiKort, StedKort } from './InfoKort';
-import Meny, { type Skjerm } from './Meny';
-import Blader, { type BladId } from './Blader';
+import Meny, { Panelforside, type MenyProps, type Skjerm } from './Meny';
+import Blader, { type Blad, type BladId } from './Blader';
 import Natur, { NaturRad } from './Natur';
 import Kartbrytere from './Kartbrytere';
 import Vaer, { tidFraSteg } from './Vaer';
+import Fortellingsliste from './Fortellingsliste';
+import { brukBredSkjerm } from './bredSkjerm';
 import { brukArter, erNaturskjerm, prikkerTil } from './natur';
 import { lagreKartlag, lesKartlag, type Kartlagvalg } from './kartlag';
 import type { Forholdsinfo } from './forhold/forhold';
@@ -33,6 +35,9 @@ import {
   vekkTalen,
 } from './opplesning';
 
+/** Luft under øya og ruten når kartet har hele høyden for seg selv */
+const LUFT_NEDERST = 24;
+
 /** Ruten man går: hvor den starter, og selve ruten til målet */
 type Gatur = {
   fra: Startpunkt;
@@ -42,6 +47,8 @@ type Gatur = {
 };
 
 export default function App() {
+  /** iPad og PC: menyen og kortene står i et fast panel til venstre, ikke i stripa nederst */
+  const iPanel = brukBredSkjerm();
   // Ruten fra tidligere i dag, om siden ble lukket underveis
   const [lagret] = useState(lesRute);
   const [gatur, setGatur] = useState<Gatur | null>(() => lagret && { fra: lagret.fra, rute: ruteTil(lagret.fra, lagret.mal) });
@@ -64,6 +71,11 @@ export default function App() {
   const [skjermer, setSkjermer] = useState<Skjerm[]>([{ vis: valg || lagret ? 'rad' : 'velkommen' }]);
   const skjerm = skjermer[skjermer.length - 1];
   const apneSkjerm = (s: Skjerm) => {
+    // I panelet står både valgene og fergetidene på bladet «Turer»
+    if (iPanel && (s.vis === 'hva' || s.vis === 'ferge' || s.vis === 'hjem')) {
+      setBladvalg('turer');
+      return setSkjermer([{ vis: 'rad' }]);
+    }
     if (s.vis === 'rad') {
       if (s.blad) setBladvalg(s.blad);
       // «Bare vis kartet» er også et svar
@@ -117,7 +129,8 @@ export default function App() {
 
   // Bladene i stripa: på øya åpner appen på naturen, ellers på turene, der ferga er. Etterpå gjelder det man har valgt
   const [bladvalg, setBladvalg] = useState<BladId | null>(null);
-  const blad = bladvalg ?? (paOya ? 'natur' : 'turer');
+  // I panelet blir «Turer» til «Fortellinger» når man har en rute, og de vises først
+  const blad = bladvalg ?? (paOya && !(iPanel && gatur) ? 'natur' : 'turer');
   /** Med en rute ligger bladene sammenlagt til man åpner ett */
   const [bladApent, setBladApent] = useState(false);
   const natur = erNaturskjerm(skjerm) ? skjerm : null;
@@ -163,6 +176,7 @@ export default function App() {
     setValgt(null);
     setSkjermer([{ vis: 'rad' }]);
     setBladApent(false);
+    if (iPanel) setBladvalg('turer');
     if (!valg) endreValg({});
     avsluttPaTur();
     setFinner(sted.navn);
@@ -275,14 +289,35 @@ export default function App() {
     };
   }
 
+  const menyvalg: MenyProps = {
+    skjerm,
+    apne: apneSkjerm,
+    tilbake,
+    naa,
+    fastland,
+    settFastland: (f) => endreValg({ fastland: f }),
+    pos,
+    paOya,
+    velgPlass: (her) => {
+      endreValg({ paOya: her });
+      if (her) finnPos().catch(() => {});
+    },
+    velg: (sted) => setValgt({ sted }),
+    gaaHit,
+  };
+
   return (
-    <div className={skjerm.vis === 'rad' || skjerm.vis === 'velkommen' ? 'app' : 'app uten-tittel'} style={{ '--ark': `${stripe}px` } as CSSProperties}>
+    <div
+      className={['app', iPanel && 'i-panel', skjerm.vis !== 'rad' && skjerm.vis !== 'velkommen' && 'uten-tittel'].filter(Boolean).join(' ')}
+      style={{ '--ark': `${iPanel ? 0 : stripe}px` } as CSSProperties}
+    >
       <Kart
         rute={rute}
         underveis={underveis}
         start={gatur?.fra ?? null}
         folger={folger}
-        bunn={stripe}
+        bunn={iPanel ? LUFT_NEDERST : stripe}
+        iPanel={iPanel}
         velg={(v) => {
           setValgt(v);
           // Et trykk på kartet legger bort spørsmålene, men ikke lista man velger fra
@@ -304,27 +339,70 @@ export default function App() {
         forholdsinfo={setForholdsinfo}
       />
       <aside className="stripe" ref={stripeRef}>
-        {valgt && 'sted' in valgt && valgt.sted.interesse === 'ferge' ? (
-          <KaiKort kai={valgt.sted} merknad={valgt.merknad} naa={naa} fastland={fastland} gaaHit={() => gaaHit(valgt.sted)} lukk={() => setValgt(null)} />
-        ) : valgt && 'sted' in valgt ? (
-          <StedKort sted={valgt.sted} gaaHit={() => gaaHit(valgt.sted)} lukk={() => setValgt(null)} />
-        ) : valgt ? (
-          <FortellingKort fortelling={valgt.fortelling} lukk={() => setValgt(null)} />
-        ) : turFortelling ? (
-          <FortellingKort
-            fortelling={turFortelling}
-            lukk={lukkFortelling}
-            funn={underveis.length ? `Funn ${antallFunn} av ${underveis.length}` : undefined}
-            leserOpp={leserOpp}
-          />
-        ) : natur ? (
-          <Natur skjerm={natur} apne={apneSkjerm} tilbake={tilbake} mnd={Number(naa.dato.slice(5, 7))} data={artsdata} />
-        ) : (
-          stripeInnhold()
-        )}
+        {iPanel ? panelet() : kortet() ?? stripeInnhold()}
       </aside>
     </div>
   );
+
+  /** Kortet eller naturskjermen som er åpen, ellers null */
+  function kortet() {
+    if (valgt && 'fortelling' in valgt) return <FortellingKort fortelling={valgt.fortelling} lukk={() => setValgt(null)} />;
+    if (valgt) {
+      const { sted, merknad } = valgt;
+      const kort = { gaaHit: () => gaaHit(sted), lukk: () => setValgt(null) };
+      return sted.interesse === 'ferge' ? <KaiKort kai={sted} merknad={merknad} naa={naa} fastland={fastland} {...kort} /> : <StedKort sted={sted} {...kort} />;
+    }
+    if (turFortelling)
+      return (
+        <FortellingKort
+          fortelling={turFortelling}
+          lukk={lukkFortelling}
+          funn={underveis.length ? `Funn ${antallFunn} av ${underveis.length}` : undefined}
+          leserOpp={leserOpp}
+        />
+      );
+    if (natur) return <Natur skjerm={natur} apne={apneSkjerm} tilbake={tilbake} mnd={Number(naa.dato.slice(5, 7))} data={artsdata} />;
+    return null;
+  }
+
+  /** Panelet på iPad og PC: øyas navn, målet når man har en rute, og bladene, som alltid står der */
+  function panelet() {
+    const over = kortet() ?? (!gatur && skjerm.vis !== 'rad' && skjerm.vis !== 'velkommen' ? forside() : null);
+    /** Bladet det åpne kortet eller lista hører til */
+    const erNatur = natur || (skjerm.vis === 'liste' && skjerm.interesse === 'natur');
+    const apnet = turFortelling || (valgt && 'fortelling' in valgt) ? 'turer' : erNatur ? 'natur' : skjerm.vis === 'liste' ? 'turer' : blad;
+    return (
+      <>
+        <header className="panel-tittel">
+          <strong>Veierland</strong>
+          <span>Turer på øya</span>
+        </header>
+        {skjerm.vis === 'velkommen' && !over && !gatur && !finner ? (
+          forside()
+        ) : (
+          <>
+            {finner ? finnerVeien() : maalet()}
+            <Blader
+              valgt={apnet}
+              velg={(id) => {
+                // Et trykk på et blad legger bort kortet som er åpent
+                setValgt(null);
+                if (turFortelling) lukkFortelling();
+                apneSkjerm({ vis: 'rad', blad: id });
+              }}
+              fast={{ over }}
+              blader={[
+                gatur
+                  ? { id: 'turer', navn: 'Fortellinger', innhold: <Fortellingsliste underveis={underveis} funn={funn} velg={(fortelling) => setValgt({ fortelling })} /> }
+                  : { id: 'turer', navn: 'Turer', innhold: <Panelforside {...menyvalg} /> },
+                ...fellesBlader(!gatur),
+              ]}
+            />
+          </>
+        )}
+      </>
+    );
+  }
 
   /** Bladene. Med en rute er de lagt sammen under målet, og turene er borte */
   function bladene(medRute: boolean) {
@@ -336,78 +414,72 @@ export default function App() {
         velg={setBladvalg}
         blader={[
           ...(medRute ? [] : [{ id: 'turer' as const, navn: 'Turer', innhold: forside() }]),
-          { id: 'natur', navn: 'Natur', innhold: <NaturRad apne={apneSkjerm} medSteder={!medRute} /> },
-          { id: 'kart', navn: 'Kart', innhold: <Kartbrytere lag={lag} endre={endreLag} /> },
-          {
-            id: 'vaer',
-            navn: 'Vær',
-            innhold: <Vaer aktiv={blad === 'vaer'} lag={lag} endre={endreLag} info={forholdsinfo} steg={tidSteg} settSteg={setTidSteg} />,
-          },
+          ...fellesBlader(!medRute),
         ]}
       />
     );
   }
 
+  function fellesBlader(medSteder: boolean): Blad[] {
+    return [
+      { id: 'natur', navn: 'Natur', innhold: <NaturRad apne={apneSkjerm} medSteder={medSteder} /> },
+      { id: 'kart', navn: 'Kart', innhold: <Kartbrytere lag={lag} endre={endreLag} /> },
+      {
+        id: 'vaer',
+        navn: 'Vær',
+        innhold: <Vaer aktiv={blad === 'vaer'} lag={lag} endre={endreLag} info={forholdsinfo} steg={tidSteg} settSteg={setTidSteg} />,
+      },
+    ];
+  }
+
   function forside() {
+    return <Meny {...menyvalg} />;
+  }
+
+  function finnerVeien() {
     return (
-      <Meny
-        skjerm={skjerm}
-        apne={apneSkjerm}
-        tilbake={tilbake}
-        naa={naa}
-        fastland={fastland}
-        settFastland={(f) => endreValg({ fastland: f })}
-        pos={pos}
-        paOya={paOya}
-        velgPlass={(her) => {
-          endreValg({ paOya: her });
-          if (her) finnPos().catch(() => {});
-        }}
-        velg={(sted) => setValgt({ sted })}
-        gaaHit={gaaHit}
-      />
+      <p className="stripe-tips" role="status">
+        Finner veien til {finner} …
+      </p>
     );
   }
 
-  // Stripa uten kort: forsiden, eller målet med lengde og tid og bladene under
-  function stripeInnhold() {
+  /** Målet med lengde og tid, og knappen som starter turen */
+  function maalet() {
+    if (!gatur || !mal) return null;
     return (
-      <>
-        {finner ? (
-          <p className="stripe-tips" role="status">
-            Finner veien til {finner} …
-          </p>
-        ) : gatur && mal ? (
-          <>
-          <div className="turlinje">
-            <div className="turlinje-tekst">
-              <strong>{mal.navn}</strong>
-              <span>
-                {km(gatur.rute.meter)} · ca. {varighet(gatur.rute.minutter)}
-                {gatur.fra.id !== 'her' && ` fra ${gatur.fra.navn}`}
-              </span>
-            </div>
-            {!paTur && (
-              <button className="start" onClick={startTuren}>
-                <Ikon id="gaende" storrelse={20} />
-                Start
-              </button>
-            )}
-            <button className="fjern-rute" onClick={fjernRuten} title="Fjern ruten" aria-label="Fjern ruten">
-              <Ikon id="lukk" storrelse={20} />
-            </button>
-            {gatur.utenPosisjon && !paTur && (
-              <p className="turlinje-merknad">Fant ikke posisjonen din, så ruten starter ved fergekaien.</p>
-            )}
-          </div>
-          {bladene(true)}
-          </>
-        ) : skjerm.vis === 'rad' ? (
-          bladene(false)
-        ) : (
-          forside()
+      <div className="turlinje">
+        <div className="turlinje-tekst">
+          <strong>{mal.navn}</strong>
+          <span>
+            {km(gatur.rute.meter)} · ca. {varighet(gatur.rute.minutter)}
+            {gatur.fra.id !== 'her' && ` fra ${gatur.fra.navn}`}
+          </span>
+        </div>
+        {!paTur && (
+          <button className="start" onClick={startTuren}>
+            <Ikon id="gaende" storrelse={20} />
+            Start
+          </button>
         )}
-      </>
+        <button className="fjern-rute" onClick={fjernRuten} title="Fjern ruten" aria-label="Fjern ruten">
+          <Ikon id="lukk" storrelse={20} />
+        </button>
+        {gatur.utenPosisjon && !paTur && <p className="turlinje-merknad">Fant ikke posisjonen din, så ruten starter ved fergekaien.</p>}
+      </div>
     );
+  }
+
+  // Stripa uten kort: forsiden, eller målet med bladene under
+  function stripeInnhold() {
+    if (finner) return finnerVeien();
+    if (gatur && mal)
+      return (
+        <>
+          {maalet()}
+          {bladene(true)}
+        </>
+      );
+    return skjerm.vis === 'rad' ? bladene(false) : forside();
   }
 }

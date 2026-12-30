@@ -12,6 +12,7 @@ Et tegnet kart over Veierland. Trykk på et sted, og appen viser veien dit til f
 - **Avhuking:** målet hukes av i kartet når dere kommer fram, og haken huskes resten av dagen.
 - **Funn:** fortellingene dere går forbi på tur, telles som funn («Funn 3 av 14»). Funne fortellinger blir røde i kartet, og huskes resten av dagen.
 - **Les opp:** hver fortelling har en «Les opp»-knapp i kortet. Stemmen er telefonens egen; norsk stemme brukes når telefonen har en.
+- **iPad og PC:** menyen, stedene og fortellingene står i et fast panel til venstre, og kartet har hele høyden ved siden av. Når du har en rute, viser panelet alle fortellingene langs veien.
 - **Hjemskjerm:** appen kan legges på hjemskjermen og åpnes da i fullskjerm som en vanlig app.
 - Hold fingeren på kartet (eller høyreklikk) for å se koordinatene til et punkt.
 
@@ -36,7 +37,9 @@ npm run build    # lager ferdig versjon i dist/
 | `src/veinett.ts` | Veinettet og korteste vei mellom to punkter |
 | `src/interesser.ts` | Typene steder, med farge og ikon |
 | `src/steder.ts` | Stedene |
-| `src/Blader.tsx` | Bladene i stripa nederst som man sveiper mellom |
+| `src/Blader.tsx` | Bladene i stripa nederst som man sveiper mellom; i panelet på iPad og PC står de fast |
+| `src/bredSkjerm.ts` | Når skjermen er stor nok til panelet |
+| `src/Fortellingsliste.tsx` | Fortellingene langs ruten, i panelet |
 | `src/Meny.tsx`, `src/forsidevalg.ts` | Velkomsten, ferga, listene over steder og bladet «Turer» |
 | `src/Natur.tsx`, `src/natur.ts` | Bladet «Natur», artslistene og artskortene |
 | `src/Kartbrytere.tsx`, `src/Vaer.tsx` | Bladene «Kart» og «Vær» |

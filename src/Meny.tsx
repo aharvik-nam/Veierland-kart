@@ -1,5 +1,7 @@
 // Forsiden i stripa nederst, under kartet. Første gang spør den om man skal til øya eller er der.
-// Etterpå er den bladet «Turer»: en smal rad med det man kan gjøre, og ferga.
+// Etterpå er den bladet «Turer»: en smal rad med det man kan gjøre, og ferga. I panelet på iPad og
+// PC er det plass til både valgene og fergetidene på bladet.
+import { useState } from 'react';
 import type { BladId } from './Blader';
 import { Ikon, type IkonId } from './ikoner';
 import { interesse, type InteresseId } from './interesser';
@@ -41,7 +43,7 @@ const INTERESSER: { id: MenyInteresse; navn: string; kort: string; under: string
   { id: 'historie', navn: 'Finne gamle spor', kort: 'Historie', under: 'Kirke og gravhauger' },
 ];
 
-type Props = {
+export type MenyProps = {
   skjerm: Skjerm;
   /** Åpne en skjerm; tilbake går dit man kom fra */
   apne: (s: Skjerm) => void;
@@ -58,7 +60,7 @@ type Props = {
   gaaHit: (s: Sted) => void;
 };
 
-export default function Meny(p: Props) {
+export default function Meny(p: MenyProps) {
   const { skjerm } = p;
   if (skjerm.vis === 'velkommen') return <Velkommen {...p} />;
   if (skjerm.vis === 'ferge' || skjerm.vis === 'hjem') return <Ferge {...p} hjemover={skjerm.vis === 'hjem'} />;
@@ -78,19 +80,21 @@ function gangtid(a: Avgang, her: Startpunkt | null): number | null {
 }
 const rekker = (a: Avgang, her: Startpunkt | null) => (gangtid(a, her) ?? 0) <= a.om;
 
-export function Topp({ tittel, tilbake, children }: { tittel: string; tilbake: () => void; children?: React.ReactNode }) {
+export function Topp({ tittel, tilbake, children }: { tittel: string; tilbake?: () => void; children?: React.ReactNode }) {
   return (
     <div className="meny-topp">
-      <button className="meny-tilbake" onClick={tilbake} aria-label="Tilbake">
-        <Ikon id="tilbake" storrelse={20} />
-      </button>
+      {tilbake && (
+        <button className="meny-tilbake" onClick={tilbake} aria-label="Tilbake">
+          <Ikon id="tilbake" storrelse={20} />
+        </button>
+      )}
       <h2>{tittel}</h2>
       {children}
     </div>
   );
 }
 
-function Velkommen({ apne, velgPlass, naa, fastland }: Props) {
+function Velkommen({ apne, velgPlass, naa, fastland }: MenyProps) {
   const neste = tilOya(fastland, naa, 1)[0];
   return (
     <div className="meny velkomst">
@@ -128,7 +132,8 @@ function Velkommen({ apne, velgPlass, naa, fastland }: Props) {
   );
 }
 
-function Ferge({ hjemover, apne, tilbake, naa, fastland, settFastland, pos, velg, gaaHit }: Props & { hjemover: boolean }) {
+/** «bytt» er satt på bladet i panelet: der snur fergetidene på stedet, og det er ikke noe å gå tilbake til */
+function Ferge({ hjemover, bytt, apne, tilbake, naa, fastland, settFastland, pos, velg, gaaHit }: MenyProps & { hjemover: boolean; bytt?: () => void }) {
   const engo = gaarTilEngo(naa);
   const land = engo ? fastland : 'tenvik';
   const her = herFra(pos);
@@ -145,8 +150,8 @@ function Ferge({ hjemover, apne, tilbake, naa, fastland, settFastland, pos, velg
 
   return (
     <div className="meny">
-      <Topp tittel={hjemover ? 'Ferge hjem' : 'Ferge til øya'} tilbake={tilbake}>
-        <button className="meny-bytt" onClick={() => apne({ vis: hjemover ? 'ferge' : 'hjem' })}>
+      <Topp tittel={hjemover ? 'Ferge hjem' : 'Ferge til øya'} tilbake={bytt ? undefined : tilbake}>
+        <button className="meny-bytt" onClick={bytt ?? (() => apne({ vis: hjemover ? 'ferge' : 'hjem' }))}>
           {hjemover ? 'Til øya' : 'Hjem igjen'}
         </button>
       </Topp>
@@ -218,7 +223,7 @@ function Ferge({ hjemover, apne, tilbake, naa, fastland, settFastland, pos, velg
               <Ikon id="gaende" storrelse={18} /> Gå til {KAINAVN[gaaTil.fra]}
             </button>
           )
-        : (
+        : !bytt && (
             <button className="ga-hit" onClick={() => apne({ vis: 'hva' })}>
               Hva kan jeg gjøre der?
             </button>
@@ -227,13 +232,44 @@ function Ferge({ hjemover, apne, tilbake, naa, fastland, settFastland, pos, velg
   );
 }
 
-function Hva({ apne, tilbake }: Props) {
+/** Bladet «Turer» i panelet: det man kan gjøre, og de neste fergene under */
+export function Panelforside(p: MenyProps) {
+  const [snudd, setSnudd] = useState(false);
+  return (
+    <>
+      <nav className="meny" aria-labelledby="hva-tittel">
+        <h2 id="hva-tittel">Hva har du lyst til?</h2>
+        <ul className="stedsliste">
+          {INTERESSER.map((t) => (
+            <li key={t.id}>
+              <button className="rad-med-ikon" onClick={() => p.apne(velgInteresse(t.id))}>
+                <span style={{ color: interesse(t.id).farge }}>
+                  <Ikon id={t.id as IkonId} storrelse={28} />
+                </span>
+                <span>
+                  <strong>{t.navn}</strong>
+                  <em>{t.under}</em>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <Ferge {...p} hjemover={p.paOya !== snudd} bytt={() => setSnudd(!snudd)} />
+    </>
+  );
+}
+
+/** Naturen har sitt eget blad; de andre har en liste over stedene */
+const velgInteresse = (id: MenyInteresse): Skjerm => (id === 'natur' ? { vis: 'rad', blad: 'natur' } : { vis: 'liste', interesse: id });
+
+function Hva({ apne, tilbake }: MenyProps) {
   return (
     <div className="meny">
       <Topp tittel="Hva har du lyst til?" tilbake={tilbake} />
       <div className="meny-rutenett">
         {INTERESSER.map((t) => (
-          <button key={t.id} className="meny-interesse" style={{ color: interesse(t.id).farge }} onClick={() => apne(t.id === 'natur' ? { vis: 'rad', blad: 'natur' } : { vis: 'liste', interesse: t.id })}>
+          <button key={t.id} className="meny-interesse" style={{ color: interesse(t.id).farge }} onClick={() => apne(velgInteresse(t.id))}>
             <Ikon id={t.id as IkonId} storrelse={30} />
             <strong>{t.navn}</strong>
             <small>{t.under}</small>
@@ -247,7 +283,7 @@ function Hva({ apne, tilbake }: Props) {
   );
 }
 
-function Liste({ valgt, tilbake, pos, velg }: Props & { valgt: MenyInteresse }) {
+function Liste({ valgt, tilbake, pos, velg }: MenyProps & { valgt: MenyInteresse }) {
   const her = herFra(pos);
   // Fra der du står, ellers fra den nærmeste kaien ferga går til
   const rader = steder
@@ -280,7 +316,7 @@ function Liste({ valgt, tilbake, pos, velg }: Props & { valgt: MenyInteresse }) 
   );
 }
 
-function Rad({ apne, naa, fastland, pos, paOya }: Props) {
+function Rad({ apne, naa, fastland, pos, paOya }: MenyProps) {
   const land = gaarTilEngo(naa) ? fastland : 'tenvik';
   const neste = paOya ? hjem(land, naa, 6).find((a) => rekker(a, herFra(pos))) : tilOya(land, naa, 1)[0];
   return (

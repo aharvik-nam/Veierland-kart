@@ -1,18 +1,22 @@
 // Bladene i stripa nederst: Turer, Natur, Kart og Vær. Man sveiper mellom dem eller trykker på
 // navnet. Mens man har en rute, er de lagt sammen til bare navnene, så kartet får plassen;
-// et trykk åpner bladet, og et trykk til legger det sammen.
+// et trykk åpner bladet, og et trykk til legger det sammen. I panelet på iPad og PC står de fast,
+// og et kort eller en liste åpnes under navnene.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 export type BladId = 'turer' | 'natur' | 'kart' | 'vaer';
+export type Blad = { id: BladId; navn: string; innhold: ReactNode };
 type Props = {
   valgt: BladId;
   velg: (id: BladId) => void;
-  blader: { id: BladId; navn: string; innhold: ReactNode }[];
+  blader: Blad[];
   /** Satt når bladene kan legges sammen til bare navnene */
   sammen?: { apen: boolean; settApen: (apen: boolean) => void };
+  /** Satt i panelet: «over» er kortet eller lista som er åpen, og dekker bladet så lenge */
+  fast?: { over: ReactNode };
 };
 
-export default function Blader({ valgt, velg, blader, sammen }: Props) {
+export default function Blader({ valgt, velg, blader, sammen, fast }: Props) {
   const apen = sammen?.apen ?? true;
   const spor = useRef<HTMLDivElement>(null);
   const nr = Math.max(0, blader.findIndex((b) => b.id === valgt));
@@ -77,7 +81,17 @@ export default function Blader({ valgt, velg, blader, sammen }: Props) {
           </button>
         ))}
       </div>
-      {apen && (
+      {fast ? (
+        <>
+          {/* Bladene blir liggende under kortet, så lista står der man var når det lukkes */}
+          {blader.map((b, i) => (
+            <section key={b.id} className="blad-flate" role="tabpanel" id={`blad-${b.id}-innhold`} aria-labelledby={`blad-${b.id}`} hidden={!!fast.over || i !== nr}>
+              {b.innhold}
+            </section>
+          ))}
+          {fast.over && <section className="blad-flate">{fast.over}</section>}
+        </>
+      ) : apen && (
         <div
           className="blad-spor"
           ref={spor}

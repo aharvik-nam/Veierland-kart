@@ -689,6 +689,83 @@ button { font: inherit; color: inherit; }
   .kartusj { top: 22px; left: 24px; }
 }
 
+/* ---------- iPad og PC: menyen og kortene står fast til venstre ----------
+   Som tegnforklaringen ved siden av et trykt kart: det samme arket, og rammen rundt kartet er skillet.
+   Klassen settes av bredSkjerm.ts, og «--ark» er 0, for ingenting dekker kartet nederst. */
+.i-panel { --panel: clamp(330px, 34vw, 400px); }
+.i-panel .kart-wrap { left: var(--panel); }
+.i-panel .stripe {
+  inset: 0 auto 0 0;
+  width: var(--panel);
+  transform: none;
+  display: flex;
+  flex-direction: column;
+  padding-left: env(safe-area-inset-left);
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+.panel-tittel { flex: none; padding: 20px 18px 10px; text-align: center; }
+.panel-tittel strong { display: block; font-size: 2.05rem; font-weight: 600; line-height: 1; letter-spacing: 0.06em; }
+.panel-tittel strong::after { content: ''; display: block; width: 150px; height: 17px; margin: 3px auto 1px; background: url('/ramme/sving.svg') center / contain no-repeat; }
+.panel-tittel span { font-size: 0.95rem; font-style: italic; letter-spacing: 0.03em; color: var(--sepia); }
+
+@media (max-height: 700px) {
+  .panel-tittel { padding: 12px 18px 4px; }
+  .panel-tittel span { display: none; }
+}
+
+/* Navnene står fast, og det under ruller når det ikke får plass */
+.i-panel .blader { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.i-panel .blad-navn { flex: none; }
+.i-panel .blad-navn button { flex: 1 1 auto; }
+.blad-flate { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.blad-flate[hidden] { display: none; }
+.blad-flate > * { flex: none; }
+.i-panel .blad-flate, .i-panel .ark-mer, .i-panel .stedsliste { scrollbar-width: thin; scrollbar-color: rgba(102, 73, 44, 0.45) transparent; }
+
+/* Lista og teksten fyller panelet; tittelen og knappen blir stående */
+.i-panel .stedsliste { max-height: none; }
+.i-panel .arter-merknad + .stedsliste { margin-top: -8px; }
+.i-panel .anlop { display: block; margin-right: 0; }
+
+.blad-flate > .meny:has(> .meny-topp + .stedsliste), .blad-flate > .info-kort { flex: 0 1 auto; min-height: 0; }
+.blad-flate > .meny > .meny-topp { flex: none; }
+.blad-flate > .meny > .meny-topp + .stedsliste { min-height: 0; }
+.i-panel .artskort { max-height: none; overflow: visible; }
+.i-panel .art-foto img { max-height: none; }
+.i-panel .ark-hode { flex: none; padding-top: 16px; cursor: auto; touch-action: auto; user-select: text; -webkit-user-select: text; }
+.i-panel .ark-hode::before { content: none; }
+.i-panel .ark-mer.apen { max-height: none; min-height: 0; }
+.i-panel .info-kort { animation-name: kort-fram; }
+.i-panel .info-kort h2 { font-size: 1.7rem; text-wrap: balance; }
+@keyframes kort-fram { from { opacity: 0; } to { opacity: 1; } }
+
+/* Rader med ikon foran: det man kan gjøre, artsgruppene og fortellingene langs ruten */
+.stedsliste .rad-med-ikon { grid-template-columns: 34px 1fr auto; gap: 12px; }
+.rad-med-ikon > span:first-child { display: grid; place-items: center; }
+.rad-med-ikon strong { display: block; }
+.rad-med-ikon em { display: block; font-size: 1rem; font-style: normal; line-height: 1.25; color: var(--sepia); }
+.rad-med-ikon .fortelling-ikon { width: 28px; height: 28px; }
+.i-panel nav.meny-rad { flex-direction: column; padding: 8px 18px; }
+.i-panel nav.meny-rad button { flex-direction: row; justify-content: flex-start; gap: 16px; min-height: 60px; padding: 5px 4px; border-bottom: 1px solid var(--strek); }
+.i-panel nav.meny-rad button:last-child { border-bottom: none; }
+.i-panel nav.meny-rad .skilt-ut { border-left: none; }
+.i-panel nav.meny-rad small { font-size: 1.15rem; }
+.i-panel .blad-kart .meny-rad { flex-wrap: wrap; justify-content: center; gap: 12px 0; padding: 18px 10px 14px; }
+.i-panel .blad-kart .meny-rad > button { flex: 0 0 33.33%; }
+.i-panel .blad-vaer .meny-rad { padding: 14px 8px 10px; }
+
+/* Kartet: ingenting ligger over det nederst */
+.i-panel .leaflet-bottom.leaflet-left { bottom: 16px; }
+.i-panel .posisjon-knapp { right: 24px; bottom: 26px; }
+.i-panel .folg-meg { right: 24px; bottom: 96px; }
+.i-panel .statuslinje { left: 20px; right: 100px; bottom: 38px; width: auto; max-width: 440px; }
+
+@media (hover: hover) {
+  .i-panel .stedsliste button:hover, .i-panel nav.meny-rad button:hover, .i-panel .avganger button:hover, .i-panel .blad-navn button:hover { background: rgba(232, 215, 176, 0.55); }
+}
+
 /* På de smaleste telefonene må kildene gå klar av kompasset */
 @media (max-width: 350px) {
   .leaflet-control-attribution { font-size: 0.64rem; }
