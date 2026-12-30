@@ -4,10 +4,11 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
-import { interesse, type InteresseId } from './interesser';
+import type { InteresseId } from './interesser';
 import { steder, type Sted, type Startpunkt } from './steder';
 import type { Rute } from './rute';
-import { Ikon, ikonHtml } from './ikoner';
+import { Ikon } from './ikoner';
+import { fortellingform, klyngeform, malform, startform, stedform, type Merkeform } from './markorer';
 import Kompass from './Kompass';
 import { leggTilHav } from './hav';
 import { lagGardsgrenser } from './gardsgrenser';
@@ -23,7 +24,6 @@ import type { Skjerm } from './Meny';
 import { plasserLapper, type Boks } from './navnelapper';
 
 /** Farger i kartet, samme som i style.css */
-const BLEKK = '#2a1f16';
 const SINOBER = '#a8321c';
 const PERGAMENT = '#faf3e1';
 /** Prikkene i ruten når den er tegnet inn: fotspor */
@@ -57,6 +57,8 @@ type Props = {
   bunn: number;
   /** iPad og PC: menyen, kortene og tittelen står i panelet ved siden av kartet */
   iPanel: boolean;
+  /** 3D-visningen ligger over kartet, så det kan ikke brukes */
+  dekket: boolean;
   /** Trykk på et sted eller en fortelling, eller på kartet (null) */
   velg: (valgt: Valgt | null) => void;
   /** Punktet som skal stå synlig over kortet nederst */
@@ -421,19 +423,12 @@ export default function Kart(props: Props) {
       if (!erMal && !erKai && bareInteresse && sted.interesse !== bareInteresse) continue;
       // Ruten har alt et flagg der den starter
       if (!erMal && erKai && sted.id === start?.id) continue;
-      const farge = interesse(sted.interesse).farge;
       // Med en rute blir de andre stedene små og bleke, men kan fortsatt trykkes på
-      const klasse = ['sted-ikon', erKai && 'kai', harTur && 'bleik', sist.current.besokt.has(sted.id) && 'besokt'].filter(Boolean).join(' ');
+      const form = stedform(sted, harTur, sist.current.besokt.has(sted.id));
+      if (bareInteresse && !erKai) form.html += `<b class="navnelapp">${sted.navn}</b>`;
       const icon = erMal
         ? malIkon(sted, sist.current.besokt.has(sted.id))
-        : L.divIcon({
-            className: klasse,
-            html:
-              `<span style="--farge:${farge}">${ikonHtml(sted.interesse, harTur ? 13 : erKai ? 19 : 16)}</span>` +
-              (bareInteresse && !erKai ? `<b class="navnelapp">${sted.navn}</b>` : ''),
-            iconSize: harTur ? [26, 26] : erKai ? [36, 36] : [32, 32],
-            iconAnchor: erKai ? kaiAnker(sted.id, harTur ? 13 : 18) : undefined,
-          });
+        : tilIkon(form, erKai ? kaiAnker(sted.id, form.storrelse / 2) : undefined);
       const markor = L.marker([sted.lat, sted.lng], {
         icon,
         title: sted.navn,
@@ -585,7 +580,7 @@ export default function Kart(props: Props) {
 
     if (!rute || !start || rute.linje.length < 2) return;
     L.marker([start.lat, start.lng], {
-      icon: L.divIcon({ className: 'start-ikon', html: `<span>${ikonHtml('flagg', 16)}</span>`, iconSize: [32, 32] }),
+      icon: tilIkon(startform()),
     })
       .bindTooltip(`Start: ${start.navn}`)
       .addTo(lag);
@@ -708,7 +703,7 @@ export default function Kart(props: Props) {
   };
 
   return (
-    <div className="kart-wrap">
+    <div className="kart-wrap" inert={props.dekket}>
       <div ref={elRef} className="kart" />
       <div className={folger || iPanel ? 'kartusj skjult' : 'kartusj'} aria-hidden="true">
         <strong>Veierland</strong>
@@ -753,38 +748,13 @@ export default function Kart(props: Props) {
  *  Fargen er typens hvis alle stedene er like, ellers havblått. */
 function lagKlyngeIkon(klynge: L.MarkerCluster) {
   const valg = klynge.getAllChildMarkers().map((m) => m.options as L.MarkerOptions & { interesse: InteresseId; bleik: boolean });
-  const typer = new Set(valg.map((o) => o.interesse));
-  const enType = typer.size === 1 ? valg[0].interesse : null;
-  const farge = enType ? interesse(enType).farge : BLEKK;
-  const bleik = valg.every((o) => o.bleik);
-  const antall = klynge.getChildCount();
-  return L.divIcon({
-    className: bleik ? 'klynge-ikon bleik' : 'klynge-ikon',
-    html: `<span style="--farge:${farge}">${enType ? ikonHtml(enType, 13) : ''}<b>${antall}</b></span>`,
-    iconSize: bleik ? [30, 30] : [36, 36],
-  });
+  return tilIkon(klyngeform(valg.map((o) => o.interesse), valg.every((o) => o.bleik)));
 }
 
-/** Målet: stedets ikon i typens farge, eller sinoberstempel med hake når man er fremme */
-function malIkon(sted: Sted, besokt: boolean) {
-  const farge = interesse(sted.interesse).farge;
-  return L.divIcon({
-    className: besokt ? 'stopp-ikon besokt' : 'stopp-ikon',
-    html: besokt
-      ? `<span>${ikonHtml('hake', 16)}</span>`
-      : `<span style="background:${farge}">${ikonHtml(sted.interesse, 16)}</span>`,
-    iconSize: [32, 32],
-  });
-}
-
-/** Fortelling langs ruten: blyantstrek til den er funnet, så sinober */
-function fortellingIkon(funnet: boolean) {
-  return L.divIcon({
-    className: funnet ? 'fortelling-ikon funnet' : 'fortelling-ikon',
-    html: `<span>${ikonHtml('fortelling', 12)}</span>`,
-    iconSize: [22, 22],
-  });
-}
+const tilIkon = ({ className, html, storrelse }: Merkeform, iconAnchor?: [number, number]) =>
+  L.divIcon({ className, html, iconSize: [storrelse, storrelse], iconAnchor });
+const malIkon = (sted: Sted, besokt: boolean) => tilIkon(malform(sted, besokt));
+const fortellingIkon = (funnet: boolean) => tilIkon(fortellingform(funnet));
 
 /** Ruten blekkes inn fra start til mål, og står deretter som fotspor */
 function tegnInn(linje: L.Polyline) {

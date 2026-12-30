@@ -2,8 +2,8 @@
 // navn i kartet. Den prøver under, over, til høyre og til venstre; får den ikke plass, vises den ikke.
 export type Boks = { x1: number; y1: number; x2: number; y2: number };
 export type Side = 'under' | 'over' | 'hoyre' | 'venstre';
-/** Midten av en markør, radien, og størrelsen på lappen */
-export type Punkt = { x: number; y: number; r: number; b: number; h: number };
+/** Midten av en markør, radien, og størrelsen på lappen. Helst: siden som prøves først */
+export type Punkt = { x: number; y: number; r: number; b: number; h: number; helst?: Side | null };
 
 const SIDER: Side[] = ['under', 'over', 'hoyre', 'venstre'];
 /** Luft mellom markøren og lappen; samme som i style.css */
@@ -24,7 +24,7 @@ export function plasserLapper(punkter: Punkt[], hindre: Boks[], ramme: Boks): (S
   const markorer = punkter.map((p) => ({ x1: p.x - p.r, x2: p.x + p.r, y1: p.y - p.r, y2: p.y + p.r }));
   const opptatt = [...hindre, ...markorer];
   return punkter.map((p) => {
-    const side = SIDER.find((s) => {
+    const side = (p.helst ? [p.helst, ...SIDER] : SIDER).find((s) => {
       const boks = lapp(p, s);
       return inni(boks, ramme) && !opptatt.some((o) => krysser(boks, o));
     });

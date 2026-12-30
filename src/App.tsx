@@ -5,6 +5,7 @@ import Meny, { Panelforside, type MenyProps, type Skjerm } from './Meny';
 import Blader, { type Blad, type BladId } from './Blader';
 import Natur, { NaturRad } from './Natur';
 import Kartbrytere from './Kartbrytere';
+import Tred from './tred/Tred';
 import Vaer, { tidFraSteg } from './Vaer';
 import Fortellingsliste from './Fortellingsliste';
 import { brukBredSkjerm } from './bredSkjerm';
@@ -62,6 +63,14 @@ export default function App() {
   const endreLag = (ny: Kartlagvalg) => {
     setLag(ny);
     lagreKartlag(ny);
+    // Sol og vind tegnes på det flate kartet
+    if (ny.sol || ny.vind) setITred(false);
+  };
+  /** Øya i 3D i stedet for det flate kartet */
+  const [iTred, setITred] = useState(false);
+  const visTred = (pa: boolean) => {
+    if (pa) endreLag({ ...lag, sol: false, vind: false });
+    setITred(pa);
   };
   const [tidSteg, setTidSteg] = useState(0);
   const tid = useMemo(() => tidFraSteg(tidSteg), [tidSteg]);
@@ -210,6 +219,10 @@ export default function App() {
   // Husk ruten til man er fremme, så den er der om telefonen lukker siden
   const erPaTur = paTur !== null;
   useEffect(() => {
+    // På tur følger det flate kartet deg
+    if (erPaTur) setITred(false);
+  }, [erPaTur]);
+  useEffect(() => {
     lagreRute(gatur && mal && !fremme ? { mal, fra: gatur.fra, paTur: erPaTur } : null);
   }, [gatur, mal, erPaTur, fremme]);
   useEffect(() => {
@@ -306,38 +319,48 @@ export default function App() {
     gaaHit,
   };
 
+  const velgIKartet = (v: Valgt | null) => {
+    setValgt(v);
+    // Et trykk på kartet legger bort spørsmålene, men ikke lista man velger fra
+    if (!v && !valgt && skjerm.vis !== 'liste' && !natur) apneSkjerm({ vis: 'rad' });
+  };
+  /** Det både det flate kartet og 3D-visningen viser */
+  const iKartet = {
+    rute,
+    underveis,
+    start: gatur?.fra ?? null,
+    bunn: iPanel ? LUFT_NEDERST : stripe,
+    velg: velgIKartet,
+    kaier: apneKaier(),
+    bareInteresse: skjerm.vis === 'liste' && !gatur ? skjerm.interesse : null,
+    naturprikker,
+    velgPrikk: (her: LatLng) => {
+      if (natur && natur.vis !== 'art') apneSkjerm({ ...natur, vis: 'alle', her });
+    },
+    pos,
+    fokus,
+    fokusId: valgt && 'sted' in valgt ? valgt.sted.id : null,
+    besokt,
+    funn,
+    lag,
+  };
+
   return (
     <div
       className={['app', iPanel && 'i-panel', skjerm.vis !== 'rad' && skjerm.vis !== 'velkommen' && 'uten-tittel'].filter(Boolean).join(' ')}
       style={{ '--ark': `${iPanel ? 0 : stripe}px` } as CSSProperties}
     >
       <Kart
-        rute={rute}
-        underveis={underveis}
-        start={gatur?.fra ?? null}
+        {...iKartet}
         folger={folger}
-        bunn={iPanel ? LUFT_NEDERST : stripe}
         iPanel={iPanel}
-        velg={(v) => {
-          setValgt(v);
-          // Et trykk på kartet legger bort spørsmålene, men ikke lista man velger fra
-          if (!v && !valgt && skjerm.vis !== 'liste' && !natur) apneSkjerm({ vis: 'rad' });
-        }}
-        kaier={apneKaier()}
-        bareInteresse={skjerm.vis === 'liste' && !gatur ? skjerm.interesse : null}
+        dekket={iTred && !paTur}
         oversikt={paTur || finner || skjerm.vis === 'liste' || (gatur && !natur) ? null : skjerm.vis}
-        naturprikker={naturprikker}
-        velgPrikk={(her) => natur && natur.vis !== 'art' && apneSkjerm({ ...natur, vis: 'alle', her })}
-        pos={pos}
         finnPos={finnPos}
-        fokus={fokus}
-        fokusId={valgt && 'sted' in valgt ? valgt.sted.id : null}
-        besokt={besokt}
-        funn={funn}
-        lag={lag}
         tid={tid}
         forholdsinfo={setForholdsinfo}
       />
+      {iTred && !paTur && <Tred {...iKartet} lukk={() => setITred(false)} />}
       <aside className="stripe" ref={stripeRef}>
         {iPanel ? panelet() : kortet() ?? stripeInnhold()}
       </aside>
@@ -423,7 +446,7 @@ export default function App() {
   function fellesBlader(medSteder: boolean): Blad[] {
     return [
       { id: 'natur', navn: 'Natur', innhold: <NaturRad apne={apneSkjerm} medSteder={medSteder} /> },
-      { id: 'kart', navn: 'Kart', innhold: <Kartbrytere lag={lag} endre={endreLag} /> },
+      { id: 'kart', navn: 'Kart', innhold: <Kartbrytere lag={lag} endre={endreLag} tred={paTur ? undefined : { pa: iTred, vis: visTred }} /> },
       {
         id: 'vaer',
         navn: 'Vær',

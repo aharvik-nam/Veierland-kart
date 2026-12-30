@@ -15,6 +15,11 @@ it('velger en annen side ved en markør, et hinder eller kanten', () => {
   expect(plasserLapper([punkt(200, 200)], rundt, ramme)).toEqual(['hoyre']);
 });
 
+it('beholder siden den hadde når det fortsatt er plass der', () => {
+  expect(plasserLapper([{ ...punkt(200, 200), helst: 'over' }], [], ramme)).toEqual(['over']);
+  expect(plasserLapper([{ ...punkt(200, 20), helst: 'over' }], [], ramme)).toEqual(['under']);
+});
+
 it('viser ikke lappen når ingen side har plass', () => {
   expect(plasserLapper([punkt(20, 200)], [{ x1: 40, x2: 400, y1: 0, y2: 400 }], ramme)).toEqual([null]);
 });
