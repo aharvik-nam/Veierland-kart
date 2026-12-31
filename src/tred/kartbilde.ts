@@ -1,5 +1,5 @@
-// Friluftskartet, flyfotoet og det historiske kartet til 3D-visningen: kartbitene over øya hentes fra de
-// samme stedene som på det flate kartet, og settes sammen til ett bilde i samme utsnitt som det tegnede.
+// Friluftskartet, flyfotoet, det historiske kartet og omrisset til 3D-visningen: kartbitene over øya hentes fra
+// de samme stedene som på det flate kartet, og settes sammen til ett bilde i samme utsnitt som det tegnede.
 import { flisadresse, KARTKILDER, type AnnetKart } from '../kartkilder';
 import { RAMME } from './landskap';
 
@@ -33,7 +33,7 @@ function hentBit(adresse: string): Promise<HTMLImageElement> {
   });
 }
 
-export async function hentKartbilde(kart: AnnetKart): Promise<HTMLCanvasElement> {
+export async function hentKartbilde(kart: AnnetKart | 'omriss'): Promise<HTMLCanvasElement> {
   const z = Math.min(ZOOM, KARTKILDER[kart].skarpestZoom);
   const { bredde, hoyde, biter } = biterOver(z);
   const lerret = document.createElement('canvas');

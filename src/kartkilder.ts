@@ -4,22 +4,27 @@
 import type { Grunnkart } from './kartlag';
 
 export type AnnetKart = Exclude<Grunnkart, 'tegnet'>;
+/** Kartene 3D-visningen kan legge på bakken: omrisset er det tegnede uten åser, skog og hus, for sol og vind */
+export type Bakkekart = Grunnkart | 'omriss';
 
 const lenke = (url: string, navn: string) => `&copy; <a href="${url}" target="_blank" rel="noreferrer">${navn}</a>`;
 const kartverket = lenke('https://www.kartverket.no/', 'Kartverket');
 
+const tegnet = `Tegnet etter ${kartverket} · veier ${lenke('https://www.openstreetmap.org/copyright', 'OpenStreetMap')}`;
 /** Kildene som alltid står på kartet, som HTML */
-export const KREDITT: Record<Grunnkart, string> = {
-  tegnet: `Tegnet etter ${kartverket} · veier ${lenke('https://www.openstreetmap.org/copyright', 'OpenStreetMap')}`,
+export const KREDITT: Record<Bakkekart, string> = {
+  tegnet,
+  omriss: tegnet,
   friluft: kartverket,
   flyfoto: `Flyfoto ${lenke('https://www.esri.com/', 'Esri')}, Maxar, Earthstar Geographics`,
   historisk: kartverket,
 };
 
 /** skarpestZoom er der kartet slutter å bli skarpere; etter det forstørres det. wms: laget i en karttjeneste uten faste biter */
-export const KARTKILDER: Record<AnnetKart, { adresse: string; wms?: string; skarpestZoom: number }> = {
+export const KARTKILDER: Record<AnnetKart | 'omriss', { adresse: string; wms?: string; skarpestZoom: number }> = {
   friluft: { adresse: 'https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/{z}/{y}/{x}.png', skarpestZoom: 18 },
   flyfoto: { adresse: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', skarpestZoom: 18 },
+  omriss: { adresse: '/eventyrkart-omriss/{z}/{x}/{y}.webp', skarpestZoom: 18 },
   // Et gammelt oversiktskart i liten målestokk: tydelig for hele øya, grovt når man går nær
   historisk: { adresse: 'https://wms.geonorge.no/skwms1/wms.historiskekart', wms: 'historiskekart', skarpestZoom: 14 },
 };
@@ -28,7 +33,7 @@ export const KARTKILDER: Record<AnnetKart, { adresse: string; wms?: string; skar
 const HALV = Math.PI * 6378137;
 
 /** Adressen til én kartbit, uten Leaflet */
-export function flisadresse(kart: AnnetKart, z: number, x: number, y: number): string {
+export function flisadresse(kart: AnnetKart | 'omriss', z: number, x: number, y: number): string {
   const { adresse, wms } = KARTKILDER[kart];
   if (!wms) return adresse.replace('{z}', String(z)).replace('{x}', String(x)).replace('{y}', String(y));
   const side = (2 * HALV) / 2 ** z;

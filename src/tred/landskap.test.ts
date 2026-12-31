@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TERRENG_RAMME, type Terreng } from '../forhold/terreng';
-import { BREDDE, LENGDE, OVERDREVET, RAMME, lagHoyde, langsBakken, punkterPaOya, samleMerker, tilLatLng, tilMeter } from './landskap';
+import { BREDDE, lagHoyde, langsBakken, LENGDE, OVERDREVET, punkterPaOya, RAMME, samleMerker, TIL_TERRENG, tilLatLng, tilMeter } from './landskap';
 
 const terreng = (hoyde: number): Terreng => {
   const n = TERRENG_RAMME.kol * TERRENG_RAMME.rader;
@@ -47,5 +47,18 @@ describe('samleMerker', () => {
   it('slår sammen merker som dekker hverandre, under det første', () => {
     const merker = [{ id: 'kai', x: 100, y: 100, r: 18 }, { id: 'kirke', x: 110, y: 100, r: 16 }, { id: 'strand', x: 300, y: 100, r: 16 }];
     expect([...samleMerker(merker)]).toEqual([['kai', ['kai', 'kirke']], ['strand', ['strand']]]);
+  });
+});
+
+describe('fargene for sol og vind i 3D', () => {
+  it('ligger på samme sted som på det flate kartet, på noen få meter nær', () => {
+    const { minLng, maxLng, minLat, maxLat } = TERRENG_RAMME;
+    for (const [lat, lng] of [[59.1379, 10.3361], [59.1535, 10.3526], [59.1688, 10.3702]] as const) {
+      const { x, z } = tilMeter([lat, lng]);
+      const u = (x / BREDDE + 0.5) * TIL_TERRENG[0] + TIL_TERRENG[2];
+      const v = (0.5 - z / LENGDE) * TIL_TERRENG[1] + TIL_TERRENG[3];
+      expect(Math.abs(u - (lng - minLng) / (maxLng - minLng)) * 5130).toBeLessThan(5);
+      expect(Math.abs(v - (lat - minLat) / (maxLat - minLat)) * 10020).toBeLessThan(5);
+    }
   });
 });

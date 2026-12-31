@@ -18,15 +18,18 @@ import {
   type Texture,
   TextureLoader,
   TOUCH,
+  Vector2,
   Vector3,
+  Vector4,
   WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { hentTerreng } from '../forhold/terreng';
-import type { Grunnkart } from '../kartlag';
+import type { Solposisjon } from '../forhold/sol';
+import type { Bakkekart } from '../kartkilder';
 import type { LatLng } from '../veinett';
 import { hentKartbilde } from './kartbilde';
-import { BREDDE, LENGDE, OVERDREVET, lagHoyde, punkterPaOya, tilMeter } from './landskap';
+import { BREDDE, LENGDE, OVERDREVET, TIL_TERRENG, lagHoyde, punkterPaOya, tilMeter } from './landskap';
 
 type Ark = { bredde: number; hoyde: number; plass: [number, number, number, number][]; star: [number, number, number, number][] };
 type Scenedata = { meterPerPiksel: number; traer: Ark; hus: Ark };
@@ -69,7 +72,7 @@ export async function lagScene(beholder: HTMLElement): Promise<Scene3D> {
 }
 
 /** Hvor mye lyset i åsene synes. Flyfotoet har egne skygger fra før */
-const LYSSTYRKE: Record<Grunnkart, number> = { tegnet: 1, friluft: 1, flyfoto: 0.55, historisk: 0.8 };
+const LYSSTYRKE: Record<Bakkekart, number> = { tegnet: 1, omriss: 1, friluft: 1, flyfoto: 0.55, historisk: 0.8 };
 
 const laster = new TextureLoader();
 async function hentTegning(navn: string): Promise<Texture> {
@@ -102,14 +105,23 @@ function settOpp(tegner: WebGLRenderer, beholder: HTMLElement, hoydeVed: (x: num
   const scene = new Scene();
   /** 0 er flatt som kartet, 1 er ferdig reist */
   const reist = { value: 0 };
-  const lysstyrke = { value: 1 };
-  const bakke = lagBakke(hoydeVed, lysstyrke);
+  const verdier = {
+    lysstyrke: { value: 1 },
+    /** Fargene for sol, skygge og le, og masken for skyggen som skraveres */
+    farger: { value: null as Texture | null },
+    skygge: { value: null as Texture | null },
+    /** Hvor sterkt fargene og skraveringen vises */
+    styrke: { value: new Vector2() },
+    tilTerreng: { value: new Vector4(...TIL_TERRENG) },
+    punkt: { value: tegner.getPixelRatio() },
+  };
+  const bakke = lagBakke(hoydeVed, verdier);
   bakke.visible = false;
   scene.add(bakke);
 
   /** Kartet som ligger på bakken, og det som skal stå på det */
-  let kartet: Grunnkart | null = null;
-  let onsket: Grunnkart | null = null;
+  let kartet: Bakkekart | null = null;
+  let onsket: Bakkekart | null = null;
   let borte = false;
   let reiste: { traer: Mesh<InstancedBufferGeometry, ShaderMaterial>; hus: Mesh<InstancedBufferGeometry, ShaderMaterial> } | null = null;
   let synlig = { traer: true, hus: true };
@@ -118,8 +130,28 @@ function settOpp(tegner: WebGLRenderer, beholder: HTMLElement, hoydeVed: (x: num
     reiste.traer.visible = kartet === 'tegnet' && synlig.traer;
     reiste.hus.visible = kartet === 'tegnet' && synlig.hus;
   };
+  /** Sol og vind vises på omrisset, som på det flate kartet */
+  let forhold: { farger: HTMLCanvasElement; skygge: HTMLCanvasElement | null; sol: Solposisjon | null } | null = null;
+  const visForhold = () => {
+    const vises = kartet === 'omriss' ? forhold : null;
+    verdier.styrke.value.set(vises ? 1 : 0, vises?.skygge ? 1 : 0);
+    settLys(bakke.geometry, vises?.sol && vises.sol.hoyde > 0 ? vises.sol : null);
+  };
+  function settForhold(nytt: typeof forhold) {
+    forhold = nytt;
+    for (const [verdi, lerret] of [[verdier.farger, nytt?.farger], [verdier.skygge, nytt?.skygge]] as const) {
+      verdi.value?.dispose();
+      verdi.value = null;
+      if (!lerret) continue;
+      verdi.value = new CanvasTexture(lerret);
+      verdi.value.premultiplyAlpha = true;
+    }
+    visForhold();
+    be();
+  }
+
   /** Bytter kartet på bakken når det er hentet. Det forrige ligger der så lenge. Svarer med kartet som ligger der til slutt */
-  async function settKart(nytt: Grunnkart): Promise<Grunnkart | null> {
+  async function settKart(nytt: Bakkekart): Promise<Bakkekart | null> {
     onsket = nytt;
     if (kartet === nytt) return kartet;
     const [bilde, deler] = await Promise.all([
@@ -142,8 +174,9 @@ function settOpp(tegner: WebGLRenderer, beholder: HTMLElement, hoydeVed: (x: num
     bakke.material.map = bilde;
     bakke.material.needsUpdate = true;
     bakke.visible = true;
-    lysstyrke.value = LYSSTYRKE[nytt];
+    verdier.lysstyrke.value = LYSSTYRKE[nytt];
     kartet = nytt;
+    visForhold();
     visReiste();
     be();
     return kartet;
@@ -324,6 +357,19 @@ function settOpp(tegner: WebGLRenderer, beholder: HTMLElement, hoydeVed: (x: num
     /** Punkter spredt over hele øya */
     oya: punkterPaOya(hoydeVed).map(paBakkenMeter),
     blikk,
+    /** Bildet over stripa, i skjermpunkter */
+    plass: () => ({ bredde, hoyde: hoyde - bunnNa }),
+    /** Hvor mange meter et skjermpunkt dekker midt i bildet */
+    meterPerPunkt: () => (2 * Math.tan((SYNSFELT * Math.PI) / 360) * styring.getDistance()) / hoyde,
+    /** Stedet under et skjermpunkt, om bakken var flat */
+    fraSkjerm(x: number, y: number): { x: number; z: number } | null {
+      punkt.set((x / bredde) * 2 - 1, 1 - (y / hoyde) * 2, 0.5).unproject(kamera).sub(kamera.position);
+      if (punkt.y >= 0) return null;
+      const t = -kamera.position.y / punkt.y;
+      return { x: kamera.position.x + punkt.x * t, z: kamera.position.z + punkt.z * t };
+    },
+    /** Om landskapet skal tegnes på nytt straks */
+    skalTegne: () => ramme !== 0,
     /** Kjøres hver gang noe er tegnet */
     vedTegning(l: () => void) {
       lyttere.add(l);
@@ -340,6 +386,7 @@ function settOpp(tegner: WebGLRenderer, beholder: HTMLElement, hoydeVed: (x: num
       be();
     },
     settKart,
+    settForhold,
     settLag(lag: { traer: boolean; hus: boolean }) {
       synlig = lag;
       visReiste();
@@ -379,8 +426,7 @@ function settOpp(tegner: WebGLRenderer, beholder: HTMLElement, hoydeVed: (x: num
     zoom: (ganger: number) => gaaTil({ avstand: Math.min(LENGST, Math.max(NAERMEST, (paVei ?? blikk()).avstand * ganger)) }, 220),
     /** Zoomen det flate kartet ville hatt, så navnene dukker opp på samme sted i begge */
     zoomnivaa() {
-      const meter = (2 * Math.tan((SYNSFELT * Math.PI) / 360) * styring.getDistance()) / hoyde;
-      return Math.log2((156_543 * Math.cos((59.15 * Math.PI) / 180)) / meter);
+      return Math.log2((156_543 * Math.cos((59.15 * Math.PI) / 180)) / this.meterPerPunkt());
     },
     fjern() {
       borte = true;
@@ -388,7 +434,7 @@ function settOpp(tegner: WebGLRenderer, beholder: HTMLElement, hoydeVed: (x: num
       maal.disconnect();
       lyttere.clear();
       styring.dispose();
-      bakke.material.map?.dispose();
+      for (const b of [bakke.material.map, verdier.farger.value, verdier.skygge.value]) b?.dispose();
       for (const o of [bakke, reiste?.traer, reiste?.hus]) {
         o?.geometry.dispose();
         o?.material.dispose();
@@ -403,33 +449,69 @@ function settOpp(tegner: WebGLRenderer, beholder: HTMLElement, hoydeVed: (x: num
 
 const roligBevegelse = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Bakken: kartet over høydene, med mykt lys fra nordvest som i tegningen. Den blekner ut i papiret i kanten */
-function lagBakke(hoydeVed: (x: number, z: number) => number, lysstyrke: { value: number }) {
+/** Lyset i åsene: mykt fra nordvest som i tegningen, eller fra der sola står */
+function settLys(form: PlaneGeometry, sol: Solposisjon | null) {
+  const { normal: n, color } = form.attributes;
+  const rad = Math.PI / 180;
+  const mot = sol
+    ? new Vector3(Math.sin(sol.asimut * rad) * Math.cos(sol.hoyde * rad), Math.sin(sol.hoyde * rad), -Math.cos(sol.asimut * rad) * Math.cos(sol.hoyde * rad))
+    : new Vector3(-0.55, 0.75, -0.35).normalize();
+  // Lav sol skal ikke gjøre flat mark mørk, bare forskjellen på sidene av åsen større
+  const [flatt, bratt] = sol ? [0.95 - 0.6 * mot.y, 0.6] : [0.64, 0.5];
+  const flate = new Vector3();
+  for (let i = 0; i < n.count; i++) {
+    // Lyset faller som på brattere åser, så formene synes også når de ikke er høye
+    flate.set((n.getX(i) * LYSHOYDE) / OVERDREVET, n.getY(i), (n.getZ(i) * LYSHOYDE) / OVERDREVET).normalize();
+    const v = Math.min(1.08, Math.max(0.64, flatt + bratt * flate.dot(mot)));
+    color.setXYZ(i, v, v * 0.985, v * 0.95);
+  }
+  color.needsUpdate = true;
+}
+
+/**
+ * Bakken: kartet over høydene. Den blekner ut i papiret i kanten. Oppå ligger fargene for sol, skygge og le, og
+ * skrå indigostreker der det er skygge. Strekene er like tynne og tette på skjermen uansett hvor nær man er:
+ * annenhver blekner bort når de kommer for tett.
+ */
+function lagBakke(hoydeVed: (x: number, z: number) => number, verdier: Record<string, { value: unknown }>) {
   const form = new PlaneGeometry(BREDDE, LENGDE, 229, 383);
   form.rotateX(-Math.PI / 2);
   const p = form.attributes.position;
   for (let i = 0; i < p.count; i++) p.setY(i, hoydeVed(p.getX(i), p.getZ(i)));
   form.computeVertexNormals();
-  const n = form.attributes.normal;
-  const sol = new Vector3(-0.55, 0.75, -0.35).normalize();
-  const flate = new Vector3();
-  const lys = new Float32Array(p.count * 3);
-  for (let i = 0; i < p.count; i++) {
-    // Lyset faller som på brattere åser, så formene synes også når de ikke er høye
-    flate.set((n.getX(i) * LYSHOYDE) / OVERDREVET, n.getY(i), (n.getZ(i) * LYSHOYDE) / OVERDREVET).normalize();
-    const v = Math.min(1.08, Math.max(0.64, 0.64 + 0.5 * flate.dot(sol)));
-    lys.set([v, v * 0.985, v * 0.95], i * 3);
-  }
-  form.setAttribute('color', new Float32BufferAttribute(lys, 3));
+  form.setAttribute('color', new Float32BufferAttribute(new Float32Array(p.count * 3), 3));
+  settLys(form, null);
   const farge = new MeshBasicMaterial({ vertexColors: true, transparent: true });
   farge.onBeforeCompile = (s) => {
-    s.uniforms.lysstyrke = lysstyrke;
-    s.fragmentShader = `uniform float lysstyrke;\n${s.fragmentShader}`.replace(
-      '#include <color_fragment>',
-      `diffuseColor.rgb *= mix(vec3(1.), vColor, lysstyrke);
+    Object.assign(s.uniforms, verdier);
+    s.fragmentShader = `
+      uniform float lysstyrke, punkt;
+      uniform sampler2D farger, skygge;
+      uniform vec2 styrke;
+      uniform vec4 tilTerreng;
+      float strek(float c, float avstand, float perPunkt) {
+        return 1. - smoothstep(.3, 1.1, abs(fract(c / avstand + .5) - .5) * avstand / perPunkt);
+      }
+      ${s.fragmentShader}`
+      .replace(
+        '#include <color_fragment>',
+        `diffuseColor.rgb *= mix(vec3(1.), vColor, lysstyrke);
       vec2 kant = min(vMapUv, 1. - vMapUv);
       diffuseColor.a *= smoothstep(.02, .12, min(kant.x * .75, kant.y));`,
-    );
+      )
+      .replace(
+        '#include <colorspace_fragment>',
+        `#include <colorspace_fragment>
+      vec2 her = vMapUv * tilTerreng.xy + tilTerreng.zw;
+      vec4 f = texture2D(farger, her) * styrke.x;
+      gl_FragColor.rgb = gl_FragColor.rgb * (1. - f.a) + f.rgb;
+      float c = vMapUv.x * ${BREDDE.toFixed(1)} - vMapUv.y * ${LENGDE.toFixed(1)};
+      float perPunkt = max(length(vec2(dFdx(c), dFdy(c))) * punkt, .0001);
+      float trinn = log2(perPunkt * 3.6);
+      float tett = exp2(floor(trinn) + 1.);
+      float skravur = max(strek(c, tett * 2., perPunkt), strek(c, tett, perPunkt) * (1. - smoothstep(.35, 1., fract(trinn))));
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(.184, .29, .49), skravur * texture2D(skygge, her).a * styrke.y * .5);`,
+      );
   };
   return new Mesh(form, farge);
 }

@@ -25,6 +25,13 @@ export function tilLatLng(x: number, z: number): LatLng {
   return [(Math.atan(Math.sinh(y)) * 180) / Math.PI, RAMME.vest + (((x + BREDDE / 2) / M) * 180) / Math.PI];
 }
 
+/** Fra plassen på kartutsnittet til plassen på høydemodellen, begge fra 0 til 1 mot øst og nord: ganger og pluss for hver */
+export const TIL_TERRENG = (() => {
+  const { minLng, maxLng, minLat, maxLat } = TERRENG_RAMME;
+  const [b, h] = [maxLng - minLng, maxLat - minLat];
+  return [(RAMME.ost - RAMME.vest) / b, (RAMME.nord - RAMME.sor) / h, (RAMME.vest - minLng) / b, (RAMME.sor - minLat) / h] as const;
+})();
+
 const mykt = (fra: number, til: number, v: number) => {
   const t = Math.min(1, Math.max(0, (v - fra) / (til - fra)));
   return t * t * (3 - 2 * t);

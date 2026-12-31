@@ -1,7 +1,7 @@
 // Bladet «Vær»: været nå, og bryterne som tegner sol og skygge eller vind og le på kartet.
 // Er en av dem på, kan man dra til et senere klokkeslett; da gjelder været den tiden.
 import { useEffect, useRef, useState } from 'react';
-import { Bryter } from './Kartbrytere';
+import { Bryter, Bryter3D, type Tredvalg } from './Kartbrytere';
 import type { Forholdsinfo } from './forhold/forhold';
 import { hentSjotemperatur, hentVarsel, naermeste, retningsnavn, vindord, type Vaerpunkt } from './forhold/vaer';
 import type { Kartlagvalg } from './kartlag';
@@ -30,9 +30,10 @@ type Props = {
   info: Forholdsinfo | null;
   steg: number;
   settSteg: (steg: number) => void;
+  tred: Tredvalg;
 };
 
-export default function Vaer({ aktiv, lag, endre, info, steg, settSteg }: Props) {
+export default function Vaer({ aktiv, lag, endre, info, steg, settSteg, tred }: Props) {
   const [varsel, setVarsel] = useState<Vaerpunkt[] | null | undefined>(undefined);
   const [sjo, setSjo] = useState<number | null>(null);
   useEffect(() => {
@@ -82,19 +83,22 @@ export default function Vaer({ aktiv, lag, endre, info, steg, settSteg }: Props)
       </div>
       {viserLag && (
         <div className="vaer-kart">
-          <label className="forhold-tid">
-            <span>{tidstekst(vist)}</span>
-            <input
-              ref={glider}
-              type="range"
-              min={0}
-              max={TID_STEG}
-              step={1}
-              value={vist}
-              aria-label="Klokkeslett for sol og vind"
-              onChange={(e) => setVist(Number(e.target.value))}
-            />
-          </label>
+          <div className="forhold-rad">
+            <label className="forhold-tid">
+              <span>{tidstekst(vist)}</span>
+              <input
+                ref={glider}
+                type="range"
+                min={0}
+                max={TID_STEG}
+                step={1}
+                value={vist}
+                aria-label="Klokkeslett for sol og vind"
+                onChange={(e) => setVist(Number(e.target.value))}
+              />
+            </label>
+            <Bryter3D tred={tred} />
+          </div>
           {info?.feil && <p role="status">{info.feil}</p>}
           {lag.sol && (
             <p>

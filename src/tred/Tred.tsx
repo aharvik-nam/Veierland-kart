@@ -5,13 +5,15 @@ import Kompass from '../Kompass';
 import type { Valgt } from '../Kart';
 import type { Fortelling, Underveis } from '../fortellinger';
 import type { InteresseId } from '../interesser';
-import { KREDITT } from '../kartkilder';
-import { kanViseNavn, type Grunnkart, type Kartlagvalg } from '../kartlag';
+import { lagForhold, type Forhold, type Forholdsinfo } from '../forhold/forhold';
+import { KREDITT, type Bakkekart } from '../kartkilder';
+import { kanViseNavn, visBareOmriss, type Kartlagvalg } from '../kartlag';
 import { fortellingform, malform, startform, stedform } from '../markorer';
 import type { Naturprikker } from '../natur';
 import type { Rute } from '../rute';
 import { steder, type Startpunkt, type Sted } from '../steder';
 import type { LatLng } from '../veinett';
+import { lagForholdstegner } from './forhold3d';
 import { RAMME } from './landskap';
 import { lagMerkelag, MEG, type Merke } from './merkelag';
 import type { Scene3D } from './scene';
@@ -33,17 +35,24 @@ type Props = {
   besokt: Set<string>;
   funn: Set<string>;
   lag: Kartlagvalg;
+  /** Tidspunktet sol og vind vises for; null er nå */
+  tid: Date | null;
+  /** Det sol og vind sier om stedet og tiden, til bladet «Vær» */
+  forholdsinfo: (info: Forholdsinfo) => void;
   /** Tilbake til det flate kartet */
   lukk: () => void;
 };
 
-const KARTET: Record<Grunnkart, string> = { tegnet: 'det tegnede kartet', friluft: 'friluftskartet', flyfoto: 'flyfotoet', historisk: 'det historiske kartet' };
+/** Med sol eller vind på vises bare omrisset, som på det flate kartet */
+const bakkekart = (lag: Kartlagvalg): Bakkekart => (visBareOmriss(lag) ? 'omriss' : lag.grunn);
+const KARTET: Record<Bakkekart, string> = { tegnet: 'det tegnede kartet', omriss: 'kartet', friluft: 'friluftskartet', flyfoto: 'flyfotoet', historisk: 'det historiske kartet' };
 /** Piksler fingeren kan flytte seg og fortsatt være et trykk */
 const TRYKK = 8;
 const paKartet = ([lat, lng]: LatLng) => lat > RAMME.sor && lat < RAMME.nord && lng > RAMME.vest && lng < RAMME.ost;
 
 export default function Tred(props: Props) {
-  const { rute, underveis, start, bunn, kaier, bareInteresse, naturprikker, pos, fokus, fokusId, besokt, funn, lag } = props;
+  const { rute, underveis, start, bunn, kaier, bareInteresse, naturprikker, pos, fokus, fokusId, besokt, funn, lag, tid } = props;
+  const onsket = bakkekart(lag);
   const sist = useRef(props);
   sist.current = props;
   const flateRef = useRef<HTMLDivElement>(null);
@@ -54,10 +63,11 @@ export default function Tred(props: Props) {
   const [tips, setTips] = useState(true);
   const merkelagRef = useRef<ReturnType<typeof lagMerkelag> | null>(null);
   /** Kartet som ligger på bakken nå, det som hentes, og det man sist ba om */
-  const [vist, setVist] = useState<Grunnkart>('tegnet');
-  const [henter, setHenter] = useState<Grunnkart | null>(null);
-  const bedtOm = useRef<Grunnkart | null>(null);
-  const visKart = async (s: Scene3D, grunn: Grunnkart) => {
+  const [vist, setVist] = useState<Bakkekart>('tegnet');
+  const [henter, setHenter] = useState<Bakkekart | null>(null);
+  const bedtOm = useRef<Bakkekart | null>(null);
+  const forholdRef = useRef<Forhold | null>(null);
+  const visKart = async (s: Scene3D, grunn: Bakkekart) => {
     bedtOm.current = grunn;
     setHenter(grunn);
     try {
@@ -75,18 +85,21 @@ export default function Tred(props: Props) {
   useEffect(() => {
     let borte = false;
     let laget: Scene3D | null = null;
+    let tegner: ReturnType<typeof lagForholdstegner> | null = null;
     import('./scene')
       .then(async ({ lagScene, Uten3D }) => {
         if (borte) return;
         try {
           laget = await lagScene(flateRef.current!);
-          await visKart(laget, sist.current.lag.grunn);
+          await visKart(laget, bakkekart(sist.current.lag));
         } catch (e) {
           if (!(e instanceof Uten3D)) throw e;
           return borte || setFeil('Denne enheten får ikke tegnet øya i 3D.');
         }
         if (borte) return laget.fjern();
         laget.settBunn(sist.current.bunn, true);
+        tegner = lagForholdstegner(laget, flateRef.current!);
+        forholdRef.current = lagForhold(tegner, (info) => sist.current.forholdsinfo(info));
         merkelagRef.current = lagMerkelag(laget, flateRef.current!, () => kompassRef.current);
         setScene(laget);
       })
@@ -95,6 +108,9 @@ export default function Tred(props: Props) {
       borte = true;
       merkelagRef.current?.fjern();
       merkelagRef.current = null;
+      forholdRef.current?.fjern();
+      forholdRef.current = null;
+      tegner?.fjern();
       laget?.fjern();
     };
   }, []);
@@ -104,8 +120,11 @@ export default function Tred(props: Props) {
     merkelagRef.current?.settBunn(bunn);
   }, [scene, bunn]);
   useEffect(() => {
-    if (scene && bedtOm.current !== lag.grunn) visKart(scene, lag.grunn).catch(() => {});
-  }, [scene, lag.grunn]);
+    if (scene && bedtOm.current !== onsket) visKart(scene, onsket).catch(() => {});
+  }, [scene, onsket]);
+  useEffect(() => forholdRef.current?.settTid(tid ?? new Date()), [scene, tid]);
+  useEffect(() => forholdRef.current?.settSol(lag.sol), [scene, lag.sol]);
+  useEffect(() => forholdRef.current?.settVind(lag.vind), [scene, lag.vind]);
   useEffect(() => scene?.settLag({ traer: lag.skog === 'traer', hus: lag.hus }), [scene, lag.skog, lag.hus]);
   useEffect(() => merkelagRef.current?.settRute(rute?.linje ?? []), [scene, rute]);
 
@@ -157,7 +176,7 @@ export default function Tred(props: Props) {
 
   useEffect(() => {
     const avType = steder.filter((s) => s.interesse === bareInteresse);
-    merkelagRef.current?.settNavn(avType.length ? avType.map((s) => ({ navn: s.navn, pos: [s.lat, s.lng] })) : lag.navn && kanViseNavn({ ...lag, grunn: vist }) ? 'kart' : 'ingen');
+    merkelagRef.current?.settNavn(avType.length ? avType.map((s) => ({ navn: s.navn, pos: [s.lat, s.lng] })) : lag.navn && (vist === 'omriss' || kanViseNavn({ ...lag, grunn: vist })) ? 'kart' : 'ingen');
   }, [scene, lag.navn, vist, bareInteresse]);
 
   // Kartet reiser seg når det åpnes. Senere går det dit ruten eller lista er
@@ -244,10 +263,10 @@ export default function Tred(props: Props) {
     feil ||
     (!scene && 'Reiser øya i 3D …') ||
     (henter && `Henter ${KARTET[henter]} …`) ||
-    (vist !== lag.grunn && `Får ikke hentet ${KARTET[lag.grunn]} uten nett. Du ser det tegnede så lenge.`) ||
+    (vist !== onsket && `Får ikke hentet ${KARTET[onsket]} uten nett. Du ser det tegnede så lenge.`) ||
     (tips && !rute && !bareInteresse && !naturprikker && !fokus && (matchMedia('(pointer: coarse)').matches ? 'Dra for å snu øya, og knip for å komme nærmere.' : 'Dra for å snu øya, og rull for å komme nærmere.'));
   return (
-    <div className={['kart-wrap tred', scene && 'klar', vist !== 'tegnet' && 'annet-kart', vist === 'flyfoto' && 'viser-flyfoto'].filter(Boolean).join(' ')}>
+    <div className={['kart-wrap tred', scene && 'klar', vist !== 'tegnet' && vist !== 'omriss' && 'annet-kart', vist === 'flyfoto' && 'viser-flyfoto'].filter(Boolean).join(' ')}>
       <div
         ref={flateRef}
         className="tred-flate"

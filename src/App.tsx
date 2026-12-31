@@ -63,15 +63,9 @@ export default function App() {
   const endreLag = (ny: Kartlagvalg) => {
     setLag(ny);
     lagreKartlag(ny);
-    // Sol og vind tegnes på det flate kartet
-    if (ny.sol || ny.vind) setITred(false);
   };
-  /** Øya i 3D i stedet for det flate kartet */
+  /** Kartet i 3D i stedet for flatt */
   const [iTred, setITred] = useState(false);
-  const visTred = (pa: boolean) => {
-    if (pa) endreLag({ ...lag, sol: false, vind: false });
-    setITred(pa);
-  };
   const [tidSteg, setTidSteg] = useState(0);
   const tid = useMemo(() => tidFraSteg(tidSteg), [tidSteg]);
   const [forholdsinfo, setForholdsinfo] = useState<Forholdsinfo | null>(null);
@@ -218,6 +212,7 @@ export default function App() {
   const fremme = paTur?.status?.vedStopp != null;
   // Husk ruten til man er fremme, så den er der om telefonen lukker siden
   const erPaTur = paTur !== null;
+  const tred = erPaTur ? undefined : { pa: iTred, vis: setITred };
   useEffect(() => {
     // På tur følger det flate kartet deg
     if (erPaTur) setITred(false);
@@ -360,7 +355,7 @@ export default function App() {
         tid={tid}
         forholdsinfo={setForholdsinfo}
       />
-      {iTred && !paTur && <Tred {...iKartet} lukk={() => setITred(false)} />}
+      {iTred && !paTur && <Tred {...iKartet} tid={tid} forholdsinfo={setForholdsinfo} lukk={() => setITred(false)} />}
       <aside className="stripe" ref={stripeRef}>
         {iPanel ? panelet() : kortet() ?? stripeInnhold()}
       </aside>
@@ -446,11 +441,11 @@ export default function App() {
   function fellesBlader(medSteder: boolean): Blad[] {
     return [
       { id: 'natur', navn: 'Natur', innhold: <NaturRad apne={apneSkjerm} medSteder={medSteder} /> },
-      { id: 'kart', navn: 'Kart', innhold: <Kartbrytere lag={lag} endre={endreLag} tred={paTur ? undefined : { pa: iTred, vis: visTred }} /> },
+      { id: 'kart', navn: 'Kart', innhold: <Kartbrytere lag={lag} endre={endreLag} tred={tred} /> },
       {
         id: 'vaer',
         navn: 'Vær',
-        innhold: <Vaer aktiv={blad === 'vaer'} lag={lag} endre={endreLag} info={forholdsinfo} steg={tidSteg} settSteg={setTidSteg} />,
+        innhold: <Vaer aktiv={blad === 'vaer'} lag={lag} endre={endreLag} info={forholdsinfo} steg={tidSteg} settSteg={setTidSteg} tred={tred} />,
       },
     ];
   }

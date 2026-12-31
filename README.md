@@ -44,7 +44,7 @@ npm run build    # lager ferdig versjon i dist/
 | `src/Natur.tsx`, `src/natur.ts` | Bladet «Natur», artslistene og artskortene |
 | `src/Kartbrytere.tsx`, `src/Vaer.tsx` | Bladene «Kart» og «Vær» |
 | `src/kartlag.ts` | Valgene på bladet «Kart» |
-| `src/tred/` | Øya i 3D: `scene.ts` tegner den med three.js og lastes først når den åpnes, `merkelag.ts` legger ikonene, navnene og ruten oppå, `kartbilde.ts` setter sammen friluftskartet, flyfotoet og det historiske kartet til bakken, og `landskap.ts` regner |
+| `src/tred/` | Øya i 3D: `scene.ts` tegner den med three.js og lastes først når den åpnes, `merkelag.ts` legger ikonene, navnene og ruten oppå, `kartbilde.ts` setter sammen friluftskartet, flyfotoet og det historiske kartet til bakken, `forhold3d.ts` tegner sol og vind, og `landskap.ts` regner |
 | `public/tred/`, `verktoy/tred/lag_tred.py` | Bakken, trærne og husene til 3D-visningen, klippet ut av eventyrkartet. Kjør skriptet når kartbitene er laget på nytt |
 | `src/kartkilder.ts`, `src/grunnkart.ts` | Hvor friluftskartet, flyfotoet og det historiske kartet hentes fra, og de samme kartene som lag på det flate kartet |
 | `src/markorer.ts` | Hvordan stedene, målet og fortellingene ser ut, likt på det flate kartet og i 3D |

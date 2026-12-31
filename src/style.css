@@ -186,9 +186,11 @@ button { font: inherit; color: inherit; }
 /* Sol og vind tegnes på lerreter over kartbitene, under markørene */
 .forhold-lerret { position: absolute; pointer-events: none; }
 /* Klokkeslettet for sol og vind, på bladet «Vær» */
-.forhold-tid { flex: 1; display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 1rem; }
+.forhold-rad { display: flex; }
+.forhold-rad .bryter-3d { padding-right: 0; }
+.forhold-tid { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 1rem; }
 .forhold-tid span { min-width: 4.4em; font-family: var(--tittel-font); font-size: 1.1rem; font-variant-numeric: tabular-nums; }
-.forhold-tid input { flex: 1; height: 32px; accent-color: var(--blekk); touch-action: none; }
+.forhold-tid input { flex: 1; min-width: 0; height: 32px; accent-color: var(--blekk); touch-action: none; }
 
 /* Kompassrosa er knappen som viser hvor du er */
 .posisjon-knapp {
@@ -653,6 +655,8 @@ button { font: inherit; color: inherit; }
 .tred.viser-flyfoto { background: linear-gradient(#22383a, #14282b 45%, #182a30); }
 .tred:not(.klar)::before, .tred:not(.klar)::after { content: none; }
 .tred-flate, .tred-flate canvas, .tred-lag, .tred-rute { position: absolute; inset: 0; }
+.tred-flate .tred-vind { width: 100%; height: 100%; pointer-events: none; }
+.tred-vind[hidden] { display: none; }
 .tred-flate { cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .tred-flate:active { cursor: grabbing; }
 .tred-flate:focus-visible { outline-offset: -8px; }

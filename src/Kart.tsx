@@ -19,6 +19,7 @@ import { KREDITT } from './kartkilder';
 import { kanViseNavn, visBareOmriss, type Kartlagvalg } from './kartlag';
 import type { Naturprikker } from './natur';
 import { lagForhold, type Forhold, type Forholdsinfo } from './forhold/forhold';
+import { lagKarttegner } from './forhold/kartlag';
 import type { Fortelling, Underveis } from './fortellinger';
 import type { LatLng } from './veinett';
 import type { Skjerm } from './Meny';
@@ -287,10 +288,12 @@ export default function Kart(props: Props) {
       kart.getContainer().classList.toggle('viser-garder', pa.garder);
       kart.getContainer().classList.toggle('annet-kart', !bareOmriss && !tegnet);
       kart.getContainer().classList.toggle('viser-flyfoto', bunn === andreKart.flyfoto);
-      forhold.settSol(v.sol);
-      forhold.settVind(v.vind);
+      // Er 3D-visningen over, er det den som tegner dem
+      const { dekket } = sist.current;
+      forhold.settSol(v.sol && !dekket);
+      forhold.settVind(v.vind && !dekket);
     };
-    const forhold: Forhold = lagForhold(kart, (info) => sist.current.forholdsinfo(info));
+    const forhold: Forhold = lagForhold(lagKarttegner(kart), (info) => sist.current.dekket || sist.current.forholdsinfo(info));
     forholdRef.current = forhold;
     brukLagRef.current = bruk;
     bruk(sist.current.lag);
@@ -619,7 +622,7 @@ export default function Kart(props: Props) {
   useEffect(() => {
     setMelding((m) => (m === UTEN_NETT ? '' : m));
     brukLagRef.current?.(lag);
-  }, [lag]);
+  }, [lag, props.dekket]);
   useEffect(() => {
     if (tid) forholdRef.current?.settTid(tid);
     else forholdRef.current?.settTid(new Date());
