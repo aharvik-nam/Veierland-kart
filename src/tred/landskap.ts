@@ -7,8 +7,8 @@ import type { LatLng } from '../veinett';
 export const RAMME = { vest: 10.3272, ost: 10.3765, sor: 59.1309, nord: 59.1731 };
 /** Selve øya, uten nabolandet: hjørnene den ligger innenfor */
 const OYA = { vest: 10.333, ost: 10.3705, sor: 59.132, nord: 59.1705 };
-/** Øya er lav, så åsene tegnes brattere enn de er for å synes */
-export const OVERDREVET = 3;
+/** Øya er lav, så åsene tegnes litt høyere enn de er. Endres tallet, må teksten i Kartbrytere.tsx følge med */
+export const OVERDREVET = 1.5;
 
 const rad = (grader: number) => (grader * Math.PI) / 180;
 const mercator = (lat: number) => Math.asinh(Math.tan(rad(lat)));

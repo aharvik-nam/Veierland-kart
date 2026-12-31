@@ -24,7 +24,7 @@ import {
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { hentTerreng } from '../forhold/terreng';
 import type { LatLng } from '../veinett';
-import { BREDDE, LENGDE, lagHoyde, punkterPaOya, tilMeter } from './landskap';
+import { BREDDE, LENGDE, OVERDREVET, lagHoyde, punkterPaOya, tilMeter } from './landskap';
 
 type Ark = { bredde: number; hoyde: number; plass: [number, number, number, number][]; star: [number, number, number, number][] };
 type Scenedata = { meterPerPiksel: number; traer: Ark; hus: Ark };
@@ -37,6 +37,8 @@ const NAERMEST = 650;
 const LENGST = 20_000;
 const FLATEST = 0.3;
 const BRATTEST = 1.45;
+/** Så mange ganger høyere er åsene når lyset regnes ut */
+const LYSHOYDE = 3;
 /** Litt fra vest, så både kysten og åsene synes. Er plassen høy og smal, ser man øya mer ovenfra, for den er lang */
 const startblikk = (bredde: number, hoyde: number) => ({
   retning: bredde > hoyde ? -0.42 : -0.14,
@@ -363,9 +365,12 @@ function lagBakke(bilde: Texture, hoydeVed: (x: number, z: number) => number) {
   form.computeVertexNormals();
   const n = form.attributes.normal;
   const sol = new Vector3(-0.55, 0.75, -0.35).normalize();
+  const flate = new Vector3();
   const lys = new Float32Array(p.count * 3);
   for (let i = 0; i < p.count; i++) {
-    const v = Math.min(1.08, Math.max(0.64, 0.64 + 0.5 * (n.getX(i) * sol.x + n.getY(i) * sol.y + n.getZ(i) * sol.z)));
+    // Lyset faller som på brattere åser, så formene synes også når de ikke er høye
+    flate.set((n.getX(i) * LYSHOYDE) / OVERDREVET, n.getY(i), (n.getZ(i) * LYSHOYDE) / OVERDREVET).normalize();
+    const v = Math.min(1.08, Math.max(0.64, 0.64 + 0.5 * flate.dot(sol)));
     lys.set([v, v * 0.985, v * 0.95], i * 3);
   }
   form.setAttribute('color', new Float32BufferAttribute(lys, 3));

@@ -73,7 +73,7 @@ export default function Kartbrytere({ lag, endre, tred }: Props) {
         {!i3D && <Bryter ikon="garder" navn="Gårder" pa={lag.garder} trykk={() => endre({ ...lag, garder: !lag.garder })} />}
       </div>
       {i3D ? (
-        <p className="blad-merknad">Åsene er tegnet tre ganger så høye som de er</p>
+        <p className="blad-merknad">Åsene er tegnet halvannen gang så høye som de er</p>
       ) : visBareOmriss(lag) ? (
         <p className="blad-merknad">{tegnet ? 'Høyder, skog, hus og gårder' : `${KARTNAVN[lag.grunn]} og gårder`} vises ikke mens sol eller vind er på.</p>
       ) : (
