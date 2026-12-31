@@ -15,6 +15,7 @@ import { lagGardsgrenser } from './gardsgrenser';
 import { leggTilKartnavn } from './kartnavnLag';
 import { lagHoydekurver } from './hoydekurver';
 import { lagGrunnkart } from './grunnkart';
+import { KREDITT } from './kartkilder';
 import { kanViseNavn, visBareOmriss, type Kartlagvalg } from './kartlag';
 import type { Naturprikker } from './natur';
 import { lagForhold, type Forhold, type Forholdsinfo } from './forhold/forhold';
@@ -239,13 +240,11 @@ export default function Kart(props: Props) {
     // zIndex holder rekkefølgen fast: grunnkart, høydekurver, skogbunn, trær, hus
     const fliser = (mappe: string, zIndex: number, attribution?: string, maxNativeZoom = 18) =>
       L.tileLayer(`/${mappe}/{z}/{x}/{y}.webp`, { minZoom: 12, maxNativeZoom, maxZoom: 18, bounds: EVENTYRKART, zIndex, attribution });
-    const lenke = (url: string, navn: string) => `&copy; <a href="${url}" target="_blank" rel="noreferrer">${navn}</a>`;
-    const kreditt = `Tegnet etter ${lenke('https://www.kartverket.no/', 'Kartverket')} · veier ${lenke('https://www.openstreetmap.org/copyright', 'OpenStreetMap')}`;
     // Grunnkartet med åser, eller bare omrisset (papir, kyst, hav, veier og stier)
     // Havet fortsetter utenfor kartbitene og blekner ut i papiret
     leggTilHav(kart);
-    const grunnkart = fliser('eventyrkart', 1, kreditt);
-    const omriss = fliser('eventyrkart-omriss', 1, kreditt);
+    const grunnkart = fliser('eventyrkart', 1, KREDITT.tegnet);
+    const omriss = fliser('eventyrkart-omriss', 1, KREDITT.tegnet);
     // De andre kartene ligger over eventyrkartet, som kommer fram under dem når kartbitene ikke kan hentes
     const andreKart = lagGrunnkart(2);
     for (const l of Object.values(andreKart)) {

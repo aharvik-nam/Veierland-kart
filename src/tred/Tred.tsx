@@ -1,11 +1,12 @@
-// Øya i 3D, over det flate kartet: snu den med en finger, og trykk på stedene som ellers.
+// Kartet man har valgt, i 3D, over det flate kartet: snu den med en finger, og trykk på stedene som ellers.
 // Selve tegningen ligger i scene.ts og hentes først når man åpner den.
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import Kompass from '../Kompass';
 import type { Valgt } from '../Kart';
 import type { Fortelling, Underveis } from '../fortellinger';
 import type { InteresseId } from '../interesser';
-import type { Kartlagvalg } from '../kartlag';
+import { KREDITT } from '../kartkilder';
+import { kanViseNavn, type Grunnkart, type Kartlagvalg } from '../kartlag';
 import { fortellingform, malform, startform, stedform } from '../markorer';
 import type { Naturprikker } from '../natur';
 import type { Rute } from '../rute';
@@ -36,6 +37,7 @@ type Props = {
   lukk: () => void;
 };
 
+const KARTET: Record<Grunnkart, string> = { tegnet: 'det tegnede kartet', friluft: 'friluftskartet', flyfoto: 'flyfotoet', historisk: 'det historiske kartet' };
 /** Piksler fingeren kan flytte seg og fortsatt være et trykk */
 const TRYKK = 8;
 const paKartet = ([lat, lng]: LatLng) => lat > RAMME.sor && lat < RAMME.nord && lng > RAMME.vest && lng < RAMME.ost;
@@ -51,6 +53,24 @@ export default function Tred(props: Props) {
   /** Tipset står til man har tatt i øya første gang */
   const [tips, setTips] = useState(true);
   const merkelagRef = useRef<ReturnType<typeof lagMerkelag> | null>(null);
+  /** Kartet som ligger på bakken nå, det som hentes, og det man sist ba om */
+  const [vist, setVist] = useState<Grunnkart>('tegnet');
+  const [henter, setHenter] = useState<Grunnkart | null>(null);
+  const bedtOm = useRef<Grunnkart | null>(null);
+  const visKart = async (s: Scene3D, grunn: Grunnkart) => {
+    bedtOm.current = grunn;
+    setHenter(grunn);
+    try {
+      setVist((await s.settKart(grunn)) ?? 'tegnet');
+    } catch (e) {
+      if (grunn === 'tegnet') throw e;
+      if (bedtOm.current !== grunn) return;
+      // Det tegnede kartet følger med appen, så det kan stå der så lenge
+      setVist((await s.settKart('tegnet')) ?? 'tegnet');
+    } finally {
+      setHenter((n) => (n === grunn ? null : n));
+    }
+  };
 
   useEffect(() => {
     let borte = false;
@@ -60,6 +80,7 @@ export default function Tred(props: Props) {
         if (borte) return;
         try {
           laget = await lagScene(flateRef.current!);
+          await visKart(laget, sist.current.lag.grunn);
         } catch (e) {
           if (!(e instanceof Uten3D)) throw e;
           return borte || setFeil('Denne enheten får ikke tegnet øya i 3D.');
@@ -82,6 +103,9 @@ export default function Tred(props: Props) {
     scene?.settBunn(bunn);
     merkelagRef.current?.settBunn(bunn);
   }, [scene, bunn]);
+  useEffect(() => {
+    if (scene && bedtOm.current !== lag.grunn) visKart(scene, lag.grunn).catch(() => {});
+  }, [scene, lag.grunn]);
   useEffect(() => scene?.settLag({ traer: lag.skog === 'traer', hus: lag.hus }), [scene, lag.skog, lag.hus]);
   useEffect(() => merkelagRef.current?.settRute(rute?.linje ?? []), [scene, rute]);
 
@@ -133,8 +157,8 @@ export default function Tred(props: Props) {
 
   useEffect(() => {
     const avType = steder.filter((s) => s.interesse === bareInteresse);
-    merkelagRef.current?.settNavn(avType.length ? avType.map((s) => ({ navn: s.navn, pos: [s.lat, s.lng] })) : lag.navn ? 'kart' : 'ingen');
-  }, [scene, lag.navn, bareInteresse]);
+    merkelagRef.current?.settNavn(avType.length ? avType.map((s) => ({ navn: s.navn, pos: [s.lat, s.lng] })) : lag.navn && kanViseNavn({ ...lag, grunn: vist }) ? 'kart' : 'ingen');
+  }, [scene, lag.navn, vist, bareInteresse]);
 
   // Kartet reiser seg når det åpnes. Senere går det dit ruten eller lista er
   const apnetRef = useRef(false);
@@ -216,9 +240,14 @@ export default function Tred(props: Props) {
     gjor[e.key]();
   };
 
-  const melding = feil || (!scene && 'Reiser øya i 3D …') || (tips && !rute && !bareInteresse && !naturprikker && !fokus && (matchMedia('(pointer: coarse)').matches ? 'Dra for å snu øya, og knip for å komme nærmere.' : 'Dra for å snu øya, og rull for å komme nærmere.'));
+  const melding =
+    feil ||
+    (!scene && 'Reiser øya i 3D …') ||
+    (henter && `Henter ${KARTET[henter]} …`) ||
+    (vist !== lag.grunn && `Får ikke hentet ${KARTET[lag.grunn]} uten nett. Du ser det tegnede så lenge.`) ||
+    (tips && !rute && !bareInteresse && !naturprikker && !fokus && (matchMedia('(pointer: coarse)').matches ? 'Dra for å snu øya, og knip for å komme nærmere.' : 'Dra for å snu øya, og rull for å komme nærmere.'));
   return (
-    <div className={scene ? 'kart-wrap tred klar' : 'kart-wrap tred'}>
+    <div className={['kart-wrap tred', scene && 'klar', vist !== 'tegnet' && 'annet-kart', vist === 'flyfoto' && 'viser-flyfoto'].filter(Boolean).join(' ')}>
       <div
         ref={flateRef}
         className="tred-flate"
@@ -243,10 +272,7 @@ export default function Tred(props: Props) {
       )}
       {scene && (
         <>
-          <p className="tred-kilder">
-            Tegnet etter &copy; <a href="https://www.kartverket.no/" target="_blank" rel="noreferrer">Kartverket</a> · veier &copy;{' '}
-            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>
-          </p>
+          <p className="tred-kilder" dangerouslySetInnerHTML={{ __html: KREDITT[vist] }} />
           <button type="button" className="posisjon-knapp" onClick={() => scene.motNord()} title="Snu mot nord" aria-label="Snu mot nord">
             <span ref={kompassRef}>
               <Kompass />

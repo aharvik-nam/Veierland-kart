@@ -1,8 +1,8 @@
-// Øya i 3D: det tegnede kartet lagt over høydemodellen, med trærne og husene fra tegningen reist opp.
-// Filene lages med verktoy/tred/lag_tred.py. three.js er stort, så denne fila lastes først når man åpner 3D.
+// Øya i 3D: kartet lagt over høydemodellen. På det tegnede er trærne og husene fra tegningen reist opp.
+// Filene til det tegnede lages med verktoy/tred/lag_tred.py. three.js er stort, så denne fila lastes først når man åpner 3D.
 // Det tegnes bare når noe endrer seg, så visningen ikke bruker strøm når den står stille.
 import {
-  Color,
+  CanvasTexture,
   DoubleSide,
   Float32BufferAttribute,
   InstancedBufferAttribute,
@@ -23,7 +23,9 @@ import {
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { hentTerreng } from '../forhold/terreng';
+import type { Grunnkart } from '../kartlag';
 import type { LatLng } from '../veinett';
+import { hentKartbilde } from './kartbilde';
 import { BREDDE, LENGDE, OVERDREVET, lagHoyde, punkterPaOya, tilMeter } from './landskap';
 
 type Ark = { bredde: number; hoyde: number; plass: [number, number, number, number][]; star: [number, number, number, number][] };
@@ -59,51 +61,93 @@ export async function lagScene(beholder: HTMLElement): Promise<Scene3D> {
     throw new Uten3D();
   }
   try {
-    const [hoydeVed, data, bilder] = await hentAlt(tegner.capabilities.maxTextureSize);
-    return settOpp(tegner, beholder, hoydeVed, data, bilder);
+    return settOpp(tegner, beholder, lagHoyde(await hentTerreng()));
   } catch (feil) {
     tegner.dispose();
     throw feil;
   }
 }
 
-type Bilder = { grunn: Texture; traer: Texture; hus: Texture };
+/** Hvor mye lyset i åsene synes. Flyfotoet har egne skygger fra før */
+const LYSSTYRKE: Record<Grunnkart, number> = { tegnet: 1, friluft: 1, flyfoto: 0.55, historisk: 0.8 };
 
-async function hentAlt(storsteBilde: number): Promise<[ReturnType<typeof lagHoyde>, Scenedata, Bilder]> {
-  const liten = Math.min(screen.width, screen.height) < 700 || storsteBilde < 8192;
-  const laster = new TextureLoader();
-  const hent = async (navn: string) => {
-    const t = await laster.loadAsync(`/tred/${navn}.webp`);
-    t.colorSpace = SRGBColorSpace;
-    return t;
-  };
-  const [terreng, data, grunn, traer, hus] = await Promise.all([
-    hentTerreng(),
+const laster = new TextureLoader();
+async function hentTegning(navn: string): Promise<Texture> {
+  const bilde = await laster.loadAsync(`/tred/${navn}.webp`);
+  bilde.colorSpace = SRGBColorSpace;
+  return bilde;
+}
+
+/** Trærne og husene, som bare hører til det tegnede kartet */
+async function hentReiste() {
+  const [data, traer, hus] = await Promise.all([
     fetch('/tred/scene.json').then((svar) => {
       if (!svar.ok) throw new Error(`HTTP ${svar.status}`);
       return svar.json() as Promise<Scenedata>;
     }),
-    hent(liten ? 'grunn-liten' : 'grunn'),
-    hent('traer'),
-    hent('hus'),
+    hentTegning('traer'),
+    hentTegning('hus'),
   ]);
-  return [lagHoyde(terreng), data, { grunn, traer, hus }];
+  return { data, traer, hus };
 }
 
-function settOpp(tegner: WebGLRenderer, beholder: HTMLElement, hoydeVed: (x: number, z: number) => number, data: Scenedata, bilder: Bilder) {
+function settOpp(tegner: WebGLRenderer, beholder: HTMLElement, hoydeVed: (x: number, z: number) => number) {
   tegner.setPixelRatio(Math.min(devicePixelRatio, 2));
   tegner.setClearAlpha(0);
   const lerret = tegner.domElement;
   beholder.prepend(lerret);
-  bilder.grunn.anisotropy = Math.min(8, tegner.capabilities.getMaxAnisotropy());
+  /** Telefoner får et mindre bilde av det tegnede kartet */
+  const liten = Math.min(screen.width, screen.height) < 700 || tegner.capabilities.maxTextureSize < 8192;
 
   const scene = new Scene();
   /** 0 er flatt som kartet, 1 er ferdig reist */
   const reist = { value: 0 };
-  const bakke = lagBakke(bilder.grunn, hoydeVed);
-  const traer = lagReiste(data.traer, bilder.traer, data.meterPerPiksel, hoydeVed, reist);
-  const hus = lagReiste(data.hus, bilder.hus, data.meterPerPiksel, hoydeVed, reist);
-  scene.add(bakke, traer, hus);
+  const lysstyrke = { value: 1 };
+  const bakke = lagBakke(hoydeVed, lysstyrke);
+  bakke.visible = false;
+  scene.add(bakke);
+
+  /** Kartet som ligger på bakken, og det som skal stå på det */
+  let kartet: Grunnkart | null = null;
+  let onsket: Grunnkart | null = null;
+  let borte = false;
+  let reiste: { traer: Mesh<InstancedBufferGeometry, ShaderMaterial>; hus: Mesh<InstancedBufferGeometry, ShaderMaterial> } | null = null;
+  let synlig = { traer: true, hus: true };
+  const visReiste = () => {
+    if (!reiste) return;
+    reiste.traer.visible = kartet === 'tegnet' && synlig.traer;
+    reiste.hus.visible = kartet === 'tegnet' && synlig.hus;
+  };
+  /** Bytter kartet på bakken når det er hentet. Det forrige ligger der så lenge. Svarer med kartet som ligger der til slutt */
+  async function settKart(nytt: Grunnkart): Promise<Grunnkart | null> {
+    onsket = nytt;
+    if (kartet === nytt) return kartet;
+    const [bilde, deler] = await Promise.all([
+      nytt === 'tegnet' ? hentTegning(liten ? 'grunn-liten' : 'grunn') : hentKartbilde(nytt).then((lerret) => new CanvasTexture(lerret)),
+      nytt === 'tegnet' && !reiste ? hentReiste() : null,
+    ]);
+    // Har man valgt et annet kart i mellomtiden, er det det som gjelder
+    if (borte || onsket !== nytt) {
+      bilde.dispose();
+      return kartet;
+    }
+    bilde.colorSpace = SRGBColorSpace;
+    bilde.anisotropy = Math.min(8, tegner.capabilities.getMaxAnisotropy());
+    if (deler && !reiste) {
+      const lag = (ark: Ark, tegning: Texture) => lagReiste(ark, tegning, deler.data.meterPerPiksel, hoydeVed, reist);
+      reiste = { traer: lag(deler.data.traer, deler.traer), hus: lag(deler.data.hus, deler.hus) };
+      scene.add(reiste.traer, reiste.hus);
+    }
+    bakke.material.map?.dispose();
+    bakke.material.map = bilde;
+    bakke.material.needsUpdate = true;
+    bakke.visible = true;
+    lysstyrke.value = LYSSTYRKE[nytt];
+    kartet = nytt;
+    visReiste();
+    be();
+    return kartet;
+  }
 
   const kamera = new PerspectiveCamera(SYNSFELT, 1, 40, 40_000);
   // Hele flaten styrer, også ikonene: man kan begynne å dra på et ikon
@@ -295,9 +339,10 @@ function settOpp(tegner: WebGLRenderer, beholder: HTMLElement, hoydeVed: (x: num
       }
       be();
     },
+    settKart,
     settLag(lag: { traer: boolean; hus: boolean }) {
-      traer.visible = lag.traer;
-      hus.visible = lag.hus;
+      synlig = lag;
+      visReiste();
       be();
     },
     /** Kartet reiser seg: fra rett ovenfra, som det flate kartet, til på skrå */
@@ -338,15 +383,17 @@ function settOpp(tegner: WebGLRenderer, beholder: HTMLElement, hoydeVed: (x: num
       return Math.log2((156_543 * Math.cos((59.15 * Math.PI) / 180)) / meter);
     },
     fjern() {
+      borte = true;
       cancelAnimationFrame(ramme);
       maal.disconnect();
       lyttere.clear();
       styring.dispose();
-      for (const o of [bakke, traer, hus]) {
-        o.geometry.dispose();
-        o.material.dispose();
+      bakke.material.map?.dispose();
+      for (const o of [bakke, reiste?.traer, reiste?.hus]) {
+        o?.geometry.dispose();
+        o?.material.dispose();
       }
-      for (const b of Object.values(bilder)) b.dispose();
+      for (const o of [reiste?.traer, reiste?.hus]) o?.material.uniforms.bilde.value.dispose();
       tegner.dispose();
       tegner.forceContextLoss();
       lerret.remove();
@@ -356,8 +403,8 @@ function settOpp(tegner: WebGLRenderer, beholder: HTMLElement, hoydeVed: (x: num
 
 const roligBevegelse = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Bakken: tegningen over høydene, med mykt lys fra nordvest som i tegningen. Den blekner ut i papiret i kanten */
-function lagBakke(bilde: Texture, hoydeVed: (x: number, z: number) => number) {
+/** Bakken: kartet over høydene, med mykt lys fra nordvest som i tegningen. Den blekner ut i papiret i kanten */
+function lagBakke(hoydeVed: (x: number, z: number) => number, lysstyrke: { value: number }) {
   const form = new PlaneGeometry(BREDDE, LENGDE, 229, 383);
   form.rotateX(-Math.PI / 2);
   const p = form.attributes.position;
@@ -374,11 +421,12 @@ function lagBakke(bilde: Texture, hoydeVed: (x: number, z: number) => number) {
     lys.set([v, v * 0.985, v * 0.95], i * 3);
   }
   form.setAttribute('color', new Float32BufferAttribute(lys, 3));
-  const farge = new MeshBasicMaterial({ map: bilde, vertexColors: true, transparent: true, color: new Color(1, 1, 1) });
+  const farge = new MeshBasicMaterial({ vertexColors: true, transparent: true });
   farge.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace(
+    s.uniforms.lysstyrke = lysstyrke;
+    s.fragmentShader = `uniform float lysstyrke;\n${s.fragmentShader}`.replace(
       '#include <color_fragment>',
-      `#include <color_fragment>
+      `diffuseColor.rgb *= mix(vec3(1.), vColor, lysstyrke);
       vec2 kant = min(vMapUv, 1. - vMapUv);
       diffuseColor.a *= smoothstep(.02, .12, min(kant.x * .75, kant.y));`,
     );

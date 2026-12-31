@@ -43,9 +43,10 @@ npm run build    # lager ferdig versjon i dist/
 | `src/Meny.tsx`, `src/forsidevalg.ts` | Velkomsten, ferga, listene over steder og bladet «Turer» |
 | `src/Natur.tsx`, `src/natur.ts` | Bladet «Natur», artslistene og artskortene |
 | `src/Kartbrytere.tsx`, `src/Vaer.tsx` | Bladene «Kart» og «Vær» |
-| `src/kartlag.ts`, `src/grunnkart.ts` | Valgene på bladet «Kart», og friluftskartet, flyfotoet og det historiske kartet |
-| `src/tred/` | Øya i 3D: `scene.ts` tegner den med three.js og lastes først når den åpnes, `merkelag.ts` legger ikonene, navnene og ruten oppå, og `landskap.ts` regner |
+| `src/kartlag.ts` | Valgene på bladet «Kart» |
+| `src/tred/` | Øya i 3D: `scene.ts` tegner den med three.js og lastes først når den åpnes, `merkelag.ts` legger ikonene, navnene og ruten oppå, `kartbilde.ts` setter sammen friluftskartet, flyfotoet og det historiske kartet til bakken, og `landskap.ts` regner |
 | `public/tred/`, `verktoy/tred/lag_tred.py` | Bakken, trærne og husene til 3D-visningen, klippet ut av eventyrkartet. Kjør skriptet når kartbitene er laget på nytt |
+| `src/kartkilder.ts`, `src/grunnkart.ts` | Hvor friluftskartet, flyfotoet og det historiske kartet hentes fra, og de samme kartene som lag på det flate kartet |
 | `src/markorer.ts` | Hvordan stedene, målet og fortellingene ser ut, likt på det flate kartet og i 3D |
 | `src/navnelapper.ts` | Hvor navnene får plass når bare én type steder vises, og i 3D |
 | `src/ferge/ferge.ts` | Fergekaiene, og neste avganger til øya og hjem |

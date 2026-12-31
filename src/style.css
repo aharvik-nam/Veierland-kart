@@ -177,7 +177,7 @@ button { font: inherit; color: inherit; }
   line-height: 1.2;
 }
 /* Oppå Friluft, Flyfoto og Historisk trenger kildene og målestokken tettere papir bak seg */
-.annet-kart .leaflet-control-attribution { background: rgba(250, 243, 225, 0.92) !important; }
+.annet-kart .leaflet-control-attribution, .annet-kart .tred-kilder { background: rgba(250, 243, 225, 0.92) !important; }
 .annet-kart .leaflet-control-scale-line { background: radial-gradient(closest-side, rgba(250, 243, 225, 0.95) 60%, rgba(250, 243, 225, 0)); }
 .leaflet-control-attribution a, .tred-kilder a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .leaflet-control-zoom a { background: var(--pergament-lys); color: var(--blekk); border-color: var(--strek) !important; }
@@ -255,6 +255,14 @@ button { font: inherit; color: inherit; }
 .meny-bryter { display: flex; border-bottom: 1.5px solid var(--strek); }
 .meny-bryter button { flex: 1; min-height: 44px; border: none; background: none; color: var(--sepia); cursor: pointer; }
 .meny-bryter button[aria-pressed='true'] { color: var(--blekk); font-weight: 700; box-shadow: inset 0 -3px 0 var(--sinober); }
+
+/* Kartene, og 3D som en egen bryter ved siden av: den virker sammen med alle */
+.kartvalg { display: flex; border-bottom: 1.5px solid var(--strek); }
+.kartvalg .meny-bryter { flex: 1; border-bottom: none; }
+.kartvalg .meny-bryter button { padding: 0 2px; }
+.bryter-3d { flex: none; min-height: 44px; padding: 0 clamp(4px, 2.6vw, 12px) 0 clamp(4px, 2vw, 8px); border: none; background: none; cursor: pointer; }
+.bryter-3d span { display: block; padding: 1px 9px 2px; border: 1.5px solid var(--sepia); border-radius: 999px; color: var(--sepia); font-weight: 700; }
+.bryter-3d[aria-pressed='true'] span { border-color: var(--blekk); background: var(--blekk); color: var(--pergament-lys); }
 
 /* Avgangene: klokkeslett, kaier og hvor lenge det er til */
 .avganger, .stedsliste { list-style: none; margin: 0; padding: 0; }
@@ -641,6 +649,8 @@ button { font: inherit; color: inherit; }
    og ikonene, navnene og ruten er de samme som på kartet, løftet litt opp fra bakken. */
 .tred { z-index: 1000; overflow: hidden; background: none; }
 .tred.klar { background: var(--pergament) url('/papir.webp'); animation: kort-fram 260ms ease-out; }
+/* Fotoet går over i mørk sjø, ikke i papir: ellers ligger det som en firkant */
+.tred.viser-flyfoto { background: linear-gradient(#22383a, #14282b 45%, #182a30); }
 .tred:not(.klar)::before, .tred:not(.klar)::after { content: none; }
 .tred-flate, .tred-flate canvas, .tred-lag, .tred-rute { position: absolute; inset: 0; }
 .tred-flate { cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -656,6 +666,7 @@ div.tred-merke { cursor: inherit; }
 /* Streken ned til stedet ikonet står på */
 .tred-merke:not(.prikk)::after { content: ''; position: absolute; top: 100%; left: 50%; width: 1.5px; height: calc(16px + var(--ekstra, 0px)); margin-left: -0.75px; background: var(--blekk); transition: height 180ms ease-out; }
 .tred-merke.bleik::after, .tred-merke.fortelling::after { background: var(--sepia); }
+.viser-flyfoto .tred-merke:not(.prikk)::after { background: var(--pergament-lys); }
 .tred-meg span { display: block; width: 100%; height: 100%; border-radius: 50%; border: 3px solid var(--pergament-lys); background: var(--indigo); box-shadow: 0 0 0 1px var(--blekk); }
 .tred-lag .kartnavn { top: 0; left: 0; transform: none; opacity: 0; transition: opacity 180ms linear; }
 .tred-lag .kartnavn.vis { opacity: 1; }
